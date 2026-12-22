@@ -39,7 +39,7 @@ export async function resizeVideo(file: File, requestedScale: 1.5 | 2, signal: A
             "-map",
             "0:v:0",
             "-map",
-            "0:a:0?",
+            "0:a?",
             "-vf",
             `scale=trunc(iw*${scale}/2)*2:trunc(ih*${scale}/2)*2:flags=lanczos`,
             "-c:v",

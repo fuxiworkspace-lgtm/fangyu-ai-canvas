@@ -14,7 +14,14 @@ export default function VideoUpscalePage() {
     const [error, setError] = useState("");
     const running = useRef<AbortController | null>(null);
 
-    useEffect(() => () => running.current?.abort(), []);
+    useEffect(
+        () => () => {
+            const controller = running.current;
+            running.current = null;
+            controller?.abort();
+        },
+        [],
+    );
     useEffect(
         () => () => {
             if (result) URL.revokeObjectURL(result.url);
@@ -29,11 +36,11 @@ export default function VideoUpscalePage() {
         setBusy(true);
         setPercent(0);
         setError("");
-        setResult(null);
         try {
             const { resizeVideo } = await import("@/services/video-resize");
             controller.signal.throwIfAborted();
             const output = await resizeVideo(file, scale, controller.signal, setPercent);
+            controller.signal.throwIfAborted();
             setResult({ url: URL.createObjectURL(output), name: output.name });
         } catch (reason) {
             if (!controller.signal.aborted) setError(reason instanceof Error ? reason.message : "放大失败");
