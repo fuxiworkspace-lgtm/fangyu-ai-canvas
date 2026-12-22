@@ -2,6 +2,8 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
     create: "nav.pageTitles.home",
     projects: "nav.pageTitles.projects",
     canvas: "nav.pageTitles.canvas",
+    "batch-redraw": "nav.pageTitles.batchRedraw",
+    "video-remake": "nav.pageTitles.videoRemake",
     tasks: "nav.pageTitles.tasks",
     assets: "nav.pageTitles.assets",
     skills: "nav.pageTitles.skills",
@@ -11,8 +13,10 @@ const PAGE_TITLE_KEYS: Record<string, string> = {
     referral: "shell.account.referral",
 };
 const TOOLBOX_TITLE_KEYS: Record<string, string> = {
+    audio: "nav.pageTitles.audioStudio",
     image: "nav.pageTitles.toolboxImage",
     video: "nav.pageTitles.toolboxVideo",
+    "video-upscale": "nav.pageTitles.videoUpscale",
     "media-parse": "nav.pageTitles.mediaParse",
 };
 

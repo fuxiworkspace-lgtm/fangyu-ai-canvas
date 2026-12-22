@@ -81,6 +81,10 @@ export const koKR: Messages = {
             toolboxImage: "이미지 생성",
             toolboxVideo: "동영상 생성",
             mediaParse: "미디어 추출",
+            batchRedraw: "이미지 일괄 스타일 변환",
+            videoRemake: "동영상 리메이크",
+            audioStudio: "오디오 스튜디오",
+            videoUpscale: "동영상 업스케일",
         },
     },
     shell: {

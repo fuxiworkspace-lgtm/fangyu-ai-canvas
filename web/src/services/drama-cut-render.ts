@@ -1,11 +1,9 @@
-import { FFmpeg } from "@ffmpeg/ffmpeg";
-import workerUrl from "@ffmpeg/ffmpeg/worker?worker&url";
-import coreUrl from "@ffmpeg/core?url";
-import wasmUrl from "@ffmpeg/core/wasm?url";
+import type { FFmpeg } from "@ffmpeg/ffmpeg";
 import { CUT_FPS, cutFadeWindow, cutFrameSize, cutLayout, cutMotionPoints, overlayPosition, type CutAsset, type EpisodeCut } from "@/lib/drama/episode-cut";
 import { paintCutCaption, paintCutTitleCard } from "@/lib/drama/cut-caption";
 import { cutCaptionFrames, cutCaptionTrack } from "@/lib/drama/cut-captions";
 import { cutAssetBlob } from "./drama-cut-media";
+import { withBrowserFFmpeg as withCutEncoder } from "./browser-ffmpeg";
 import { cutAudioFades, cutAudioMix, cutAudioSeam, sourceAudioFilters } from "@/lib/drama/cut-audio";
 
 export type CutRenderProgress = { kind: "indeterminate"; label: string } | { kind: "determinate"; label: string; percent: number };
@@ -56,31 +54,6 @@ function motionExpression(points: ReturnType<typeof cutMotionPoints>, property: 
         if (change) terms.push(`(${change})*clip((on*1000/${CUT_FPS}-${previous.offsetMs})/${current.offsetMs - previous.offsetMs},0,1)`);
     }
     return terms.join("+");
-}
-
-async function withCutEncoder<T>(signal: AbortSignal, work: (encoder: FFmpeg) => Promise<T>) {
-    signal.throwIfAborted();
-    const encoder = new FFmpeg();
-    let cancel!: () => void;
-    const cancelled = new Promise<never>((_resolve, reject) => {
-        cancel = () => {
-            reject(signal.reason);
-            encoder.terminate();
-        };
-        signal.addEventListener("abort", cancel, { once: true });
-    });
-    try {
-        const render = encoder.load({ classWorkerURL: workerUrl, coreURL: coreUrl, wasmURL: wasmUrl }).then(() => {
-            signal.throwIfAborted();
-            return work(encoder);
-        });
-        const output = await Promise.race([cancelled, render]);
-        signal.throwIfAborted();
-        return output;
-    } finally {
-        signal.removeEventListener("abort", cancel);
-        if (!signal.aborted) encoder.terminate();
-    }
 }
 
 async function encodeWithCutProgress(encoder: FFmpeg, args: string[], label: string, span: { start: number; end: number; total: number }, progress: (value: CutRenderProgress) => void, signal: AbortSignal) {

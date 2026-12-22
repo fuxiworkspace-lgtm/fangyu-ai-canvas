@@ -81,6 +81,10 @@ export const jaJP: Messages = {
             toolboxImage: "画像生成",
             toolboxVideo: "動画生成",
             mediaParse: "素材解析",
+            batchRedraw: "画像の一括スタイル変換",
+            videoRemake: "動画リメイク",
+            audioStudio: "オーディオスタジオ",
+            videoUpscale: "動画アップスケール",
         },
     },
     shell: {

@@ -1,5 +1,5 @@
 import { Popover } from "antd";
-import { ChevronRight, ChevronsUpDown, CircleUserRound, Clock3, ImagePlay, Link2, MonitorSmartphone, PanelLeftClose, PanelLeftOpen, Store, UsersRound, Video, Wallet, FileText } from "lucide-react";
+import { AudioLines, ChevronRight, ChevronsUpDown, CircleUserRound, Clapperboard, Clock3, Expand, ImagePlay, Layers, Link2, MonitorSmartphone, PanelLeftClose, PanelLeftOpen, Store, UsersRound, Video, Wallet, FileText } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { mediaParseQuery } from "@/services/api/media-parse";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
@@ -74,6 +74,8 @@ function buildNav(features: FeatureAvailability, t: TFunction, canUseSkills: boo
                 { ...toolItem("canvas", "/canvas", t), title: t("nav.sidebar.canvas") },
                 ...(features.teamsEnabled ? [{ id: "teams", title: "公司与团队", collapsedTitle: "团队", icon: UsersRound, to: "/teams" }] : []),
                 ...(features.shortDramaEnabled ? [{ ...toolItem("projects", "/projects", t), title: t("nav.sidebar.projects") }] : []),
+                ...(features.imageWorkbenchEnabled ? [{ id: "batch-redraw", title: t("nav.pageTitles.batchRedraw"), icon: Layers, to: "/batch-redraw" }] : []),
+                ...(features.videoWorkbenchEnabled ? [{ id: "video-remake", title: t("nav.pageTitles.videoRemake"), icon: Clapperboard, to: "/video-remake" }] : []),
                 ...(features.ecommerceEnabled ? [{ id: "ecommerce", title: t("nav.sidebar.ecommerce"), icon: Store, to: "/ecommerce" }] : []),
             ],
         },
@@ -82,6 +84,8 @@ function buildNav(features: FeatureAvailability, t: TFunction, canUseSkills: boo
             items: [
                 ...(features.imageWorkbenchEnabled ? [{ id: "toolbox-image", title: t("nav.sidebar.toolboxImage"), icon: ImagePlay, to: "/toolbox/image" }] : []),
                 ...(features.videoWorkbenchEnabled ? [{ id: "toolbox-video", title: t("nav.sidebar.toolboxVideo"), icon: Video, to: "/toolbox/video" }] : []),
+                { id: "toolbox-audio", title: t("nav.pageTitles.audioStudio"), icon: AudioLines, to: "/toolbox/audio" },
+                { id: "toolbox-video-upscale", title: t("nav.pageTitles.videoUpscale"), icon: Expand, to: "/toolbox/video-upscale" },
                 ...(showParser ? [{ id: "toolbox-media-parse", title: t("nav.pageTitles.mediaParse"), icon: Link2, to: "/toolbox/media-parse" }] : []),
                 ...(canUseSkills ? [{ ...toolItem("skills", "/skills", t), title: t("nav.sidebar.skills") }] : []),
                 ...(features.pluginCenterEnabled ? [{ ...toolItem("plugins", "/plugins", t), title: t("nav.sidebar.plugins") }] : []),
@@ -166,7 +170,7 @@ function WorkspaceSwitcher({ collapsed, onNavigate, onExpand, onCollapse }: { co
     return (
         <div className={cn("app-workspace-sidebar-brand-row relative shrink-0", collapsed && "is-collapsed")}>
             {user && teamsEnabled && !collapsed ? (
-                <TeamSpaceSwitcher collapsed={false} onNavigate={onNavigate} />
+                <TeamSpaceSwitcher collapsed={false} onNavigate={onNavigate} personalMark={mark} />
             ) : (
                 <Link to="/" onClick={onNavigate} className="app-workspace-sidebar-brand-button group" aria-label={t("shell.brandHome", { brand: appearance.brandName })}>
                     {mark}

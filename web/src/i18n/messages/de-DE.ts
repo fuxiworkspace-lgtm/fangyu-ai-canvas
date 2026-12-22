@@ -81,6 +81,10 @@ export const deDE: Messages = {
             toolboxImage: "Bildgenerierung",
             toolboxVideo: "Videogenerierung",
             mediaParse: "Medien extrahieren",
+            batchRedraw: "Bilder im Stapel umgestalten",
+            videoRemake: "Video neu erstellen",
+            audioStudio: "Audiostudio",
+            videoUpscale: "Video hochskalieren",
         },
     },
     shell: {

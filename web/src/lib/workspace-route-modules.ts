@@ -6,11 +6,13 @@ export const workspaceRoutePages = {
     assets: preloadableLazy(() => import("@/pages/assets")),
     canvas: preloadableLazy(() => import("@/pages/canvas")),
     canvasProject: preloadableLazy(() => import("@/pages/canvas/project")),
+    canvasTool: preloadableLazy(() => import("@/pages/workbench/canvas-tool-page")),
     create: preloadableLazy(() => import("@/pages/create")),
     ecommerce: preloadableLazy(() => import("@/pages/ecommerce")),
     imageWorkbench: preloadableLazy(() => import("@/pages/workbench/image-workbench-route")),
     mediaParse: preloadableLazy(() => import("@/pages/workbench/media-parse-page")),
     videoWorkbench: preloadableLazy(() => import("@/pages/workbench/video-workbench-page")),
+    videoUpscale: preloadableLazy(() => import("@/pages/workbench/video-upscale-page")),
     projects: preloadableLazy(() => import("@/pages/projects")),
     projectDetail: preloadableLazy(() => import("@/pages/projects/detail")),
     projectCreate: preloadableLazy(() => import("@/pages/projects/create")),
@@ -30,6 +32,8 @@ export const loadCanvasProjectPage = workspaceRoutePages.canvasProject.preload;
 const workspaceRouteSlugs: Record<string, keyof typeof workspaceRoutePages> = {
     create: "create",
     canvas: "canvas",
+    "batch-redraw": "canvasTool",
+    "video-remake": "canvasTool",
     assets: "assets",
     projects: "projects",
     tasks: "tasks",
@@ -65,9 +69,11 @@ export function preloadWorkspaceRoute(pathnameOrSlug: string) {
         return;
     }
     if (slug === "toolbox") {
+        if (segments[1] === "audio") warm("canvasTool");
         if (segments[1] === "image") warm("imageWorkbench");
         if (segments[1] === "media-parse") warm("mediaParse");
         if (segments[1] === "video") warm("videoWorkbench");
+        if (segments[1] === "video-upscale") warm("videoUpscale");
         return;
     }
     const key = workspaceRouteSlugs[slug];

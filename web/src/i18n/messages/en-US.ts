@@ -80,6 +80,10 @@ export const enUS: Messages = {
             toolboxImage: "Image generation",
             toolboxVideo: "Video generation",
             mediaParse: "Media parser",
+            batchRedraw: "Batch image restyling",
+            videoRemake: "Video remake",
+            audioStudio: "Audio studio",
+            videoUpscale: "Video resize",
         },
     },
     shell: {

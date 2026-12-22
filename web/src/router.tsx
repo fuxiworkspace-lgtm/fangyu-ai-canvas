@@ -69,6 +69,7 @@ const LoginPage = preloadableLazy(() => import("@/pages/auth/login"));
 const RegisterPage = preloadableLazy(() => import("@/pages/auth/register"));
 const ForgotPasswordPage = preloadableLazy(() => import("@/pages/auth/forgot-password"));
 const CanvasPage = workspaceRoutePages.canvas;
+const CanvasToolPage = workspaceRoutePages.canvasTool;
 const CanvasProjectPage = workspaceRoutePages.canvasProject;
 const SharedCanvasPage = preloadableLazy(() => import("@/pages/canvas/shared"));
 const ArkPortraitResultPage = preloadableLazy(() => import("@/pages/ark-portrait-result"));
@@ -77,6 +78,7 @@ const EcommercePage = workspaceRoutePages.ecommerce;
 const ImageWorkbenchPage = workspaceRoutePages.imageWorkbench;
 const MediaParsePage = workspaceRoutePages.mediaParse;
 const VideoWorkbenchPage = workspaceRoutePages.videoWorkbench;
+const VideoUpscalePage = workspaceRoutePages.videoUpscale;
 const NotFound = preloadableLazy(() => import("@/pages/not-found"));
 const SkillsPage = workspaceRoutePages.skills;
 const SkillWorkbenchPage = workspaceRoutePages.skillWorkbench;
@@ -169,6 +171,24 @@ const routes: RouteObject[] = [
             { path: "/", element: deferred(<CreatePage />) },
             { path: "/create", element: deferred(<CreatePage />) },
             { path: "/ecommerce", element: <RequireAuth>{deferred(<EcommercePage />)}</RequireAuth> },
+            {
+                path: "/batch-redraw",
+                element: (
+                    <RequireAuth>
+                        <RequireFeature feature="imageWorkbenchEnabled">{deferred(<CanvasToolPage key="batch-redraw" kind="batch-redraw" />)}</RequireFeature>
+                    </RequireAuth>
+                ),
+            },
+            {
+                path: "/video-remake",
+                element: (
+                    <RequireAuth>
+                        <RequireFeature feature="videoWorkbenchEnabled">{deferred(<CanvasToolPage key="video-remake" kind="video-remake" />)}</RequireFeature>
+                    </RequireAuth>
+                ),
+            },
+            { path: "/toolbox/audio", element: <RequireAuth>{deferred(<CanvasToolPage key="audio-studio" kind="audio-studio" />)}</RequireAuth> },
+            { path: "/toolbox/video-upscale", element: <RequireAuth>{deferred(<VideoUpscalePage />)}</RequireAuth> },
             { path: "/toolbox/media-parse", element: <RequireAuth>{deferred(<MediaParsePage />)}</RequireAuth> },
             {
                 path: "/toolbox/image",

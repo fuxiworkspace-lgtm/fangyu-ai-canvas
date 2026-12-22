@@ -82,6 +82,10 @@ export const zhCN = {
             toolboxImage: "图像工作台",
             toolboxVideo: "视频生成",
             mediaParse: "素材解析",
+            batchRedraw: "批量转绘",
+            videoRemake: "视频复刻",
+            audioStudio: "音频工作室",
+            videoUpscale: "视频放大",
         },
     },
     shell: {

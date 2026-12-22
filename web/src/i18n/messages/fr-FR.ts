@@ -81,6 +81,10 @@ export const frFR: Messages = {
             toolboxImage: "Génération d'images",
             toolboxVideo: "Génération de vidéos",
             mediaParse: "Extraction de médias",
+            batchRedraw: "Restylage d’images par lot",
+            videoRemake: "Recréation vidéo",
+            audioStudio: "Studio audio",
+            videoUpscale: "Agrandissement vidéo",
         },
     },
     shell: {
