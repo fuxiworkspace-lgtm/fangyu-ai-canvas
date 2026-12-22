@@ -402,7 +402,7 @@ export function WorkbenchGallery({
         <section className="wb-gallery" aria-label="作品">
             <header className="wb-gallery-head">
                 <div className="wb-gallery-title">
-                    <h2>作品</h2>
+                    <h2>{kind === "image" ? "图像作品" : "作品"}</h2>
                     <span>
                         {totals.outputs} {unit}
                         {totals.generating ? ` · ${totals.generating} ${unit}生成中` : ""}
@@ -451,8 +451,8 @@ export function WorkbenchGallery({
                         <WorkspaceState
                             compact
                             icon="assets"
-                            title={kind === "image" ? "上传商品图，一次生成整套商品图" : "用一张商品图，批量生成商品视频"}
-                            description={kind === "image" ? "选好出品场景，上传商品原图，设置数量后生成。主图、场景图、模特图按批次保存在这里。" : "选好镜头场景，上传商品首帧，一次可并行生成多条。生成的视频按批次保存在这里。"}
+                            title={kind === "image" ? "从角色设定到分镜画面" : "用一张商品图，批量生成商品视频"}
+                            description={kind === "image" ? "选择场景模板，或直接描述画面。生成结果在这里按批次保存，可下载或用作下一张图的参考。" : "选好镜头场景，上传商品首帧，一次可并行生成多条。生成的视频按批次保存在这里。"}
                             action={
                                 <Button type="primary" onClick={onOpenLibrary}>
                                     选择出品场景

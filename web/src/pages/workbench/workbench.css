@@ -263,8 +263,40 @@
     padding: var(--space-3) var(--space-3) var(--space-2) var(--space-4);
 }
 .wb-composer-title {
+    margin: 0;
     font-size: var(--fs-heading);
     font-weight: 600;
+}
+.wb-image-heading {
+    display: flex;
+    flex: 1 1 auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-width: 0;
+}
+.wb-image-heading-icon {
+    display: grid;
+    flex: 0 0 36px;
+    height: 36px;
+    place-items: center;
+    border-radius: var(--r-lg);
+    background: var(--wb-selected-bg);
+    color: var(--wb-selected-fg);
+}
+.wb-image-heading-icon svg {
+    width: 18px;
+    height: 18px;
+}
+.wb-image-heading h1 {
+    margin: 0;
+    font-size: var(--fs-heading);
+    font-weight: 650;
+    letter-spacing: var(--ls-title);
+}
+.wb-image-heading p {
+    margin: 2px 0 0;
+    color: var(--wb-ink-2);
+    font-size: var(--fs-caption);
 }
 .wb-kind-switch {
     display: inline-flex;

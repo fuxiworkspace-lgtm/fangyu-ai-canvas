@@ -1,7 +1,7 @@
 import { App, Button } from "antd";
 import { Clapperboard, Image as ImageIcon, RotateCcw } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
-import { useNavigate, useSearchParams } from "react-router";
+import { Link, useNavigate, useSearchParams } from "react-router";
 
 import { CanvasResourceMentionTextarea } from "@/components/canvas/canvas-resource-mention-textarea";
 import { ImageSizePicker } from "@/components/image-size-picker";
@@ -156,6 +156,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const updateConfig = useConfigStore((state) => state.updateConfig);
     const isAiConfigReady = useConfigStore((state) => state.isAiConfigReady);
     const features = useUserStore((state) => state.features);
+    const isAdmin = useUserStore((state) => state.user?.role === "admin");
     const creditsEnabled = features.creditsEnabled;
     const activeTaskLimit = useUserStore((state) => state.runtimeLimits.activeTaskLimit);
     const [searchParams, setSearchParams] = useSearchParams();
@@ -230,7 +231,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const plan = useMemo(() => planWorkbenchBatch(kind, requestedCount, maxOutputsPerTask), [kind, maxOutputsPerTask, requestedCount]);
     const promptMaxChars = kind === "image" ? imageProfile?.references.promptMaxChars || 32000 : videoProfile?.references.promptMaxChars || 8000;
     const unslottedLimit = kind === "image" ? imageProfile?.references.maxImages || 0 : (videoProfile?.references.maxImages || 0) + (videoProfile?.references.maxVideos || 0) + (videoProfile?.references.maxAudios || 0);
-    const quickTools = useMemo(() => workbenchQuickTools(tools), [tools]);
+    const quickTools = useMemo(() => workbenchQuickTools(kind, tools), [kind, tools]);
     const promptRequired = workbenchPromptRequired(tool);
     const missingInput = missingWorkbenchInput(tool, references);
     const kindLabel = kind === "image" ? "图片" : "视频";
@@ -1478,21 +1479,31 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 </div>
                 <aside className="wb-composer" aria-label={`${kindLabel}创作面板`} onPasteCapture={handlePaste}>
                     <header className="wb-composer-head">
-                        <h1 className="sr-only">{kindLabel}生成</h1>
+                        {kind === "image" ? (
+                            <div className="wb-image-heading">
+                                <span className="wb-image-heading-icon" aria-hidden="true">
+                                    <ImageIcon />
+                                </span>
+                                <div>
+                                    <h1>图像工作台</h1>
+                                    <p>{references.length ? "参考图生成" : "文字生成"}</p>
+                                </div>
+                            </div>
+                        ) : (
+                            <h1 className="wb-composer-title">商品视频</h1>
+                        )}
                         {bothKinds ? (
                             <nav className="wb-kind-switch" aria-label="切换生成类型">
                                 <button type="button" aria-pressed={kind === "image"} className={kind === "image" ? "is-active" : ""} onClick={() => kind !== "image" && navigate("/toolbox/image")}>
                                     <ImageIcon />
-                                    商品图片
+                                    图片
                                 </button>
                                 <button type="button" aria-pressed={kind === "video"} className={kind === "video" ? "is-active" : ""} onClick={() => kind !== "video" && navigate("/toolbox/video")}>
                                     <Clapperboard />
-                                    商品视频
+                                    视频
                                 </button>
                             </nav>
-                        ) : (
-                            <strong className="wb-composer-title">{kind === "image" ? "商品图片" : "商品视频"}</strong>
-                        )}
+                        ) : null}
                         <Tooltip title="清空场景、素材、描述和参数（作品不受影响）">
                             <button type="button" className="wb-icon-button" data-icon-only aria-label="重置创作面板" onClick={resetComposer}>
                                 <RotateCcw />
@@ -1540,7 +1551,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                                     onSubmit={() => void submit()}
                                     sendOnEnter={false}
                                     style={{ color: "var(--wb-ink)" }}
-                                    placeholder={kind === "image" ? "例如：白色陶瓷马克杯放在浅色原木桌面上，清晨自然窗光，背景简洁，商品居中，保留杯身印花与把手细节" : "例如：镜头从商品正面缓慢推近，柔和光线从左向右扫过瓶身，结尾停在完整包装上 1 秒"}
+                                    placeholder={kind === "image" ? "例如：夜雨中的老街，侧逆光照亮主角的轮廓，低机位，保留参考图中的服装和发型" : "例如：镜头从商品正面缓慢推近，柔和光线从左向右扫过瓶身，结尾停在完整包装上 1 秒"}
                                     maxLength={promptMaxChars}
                                 />
                             }
@@ -1566,9 +1577,9 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                             ) : (
                                 <div className="wb-inline-error">
                                     <span>暂无可用的{kindLabel}模型</span>
-                                    <a href="/settings?section=models" target="_blank" rel="noreferrer">
-                                        去模型设置
-                                    </a>
+                                    <Link to={isAdmin ? "/admin/channels" : "/settings?section=models"} target="_blank" rel="noreferrer">
+                                        {isAdmin ? "配置模型渠道" : "去模型设置"}
+                                    </Link>
                                 </div>
                             )}
                             {selectedModel ? (

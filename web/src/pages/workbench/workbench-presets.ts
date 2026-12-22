@@ -112,10 +112,17 @@ export function workbenchPageCategories(tools: WorkbenchTool[]) {
     return [...known, ...unknown].map((value) => ({ value, label: value === "recommended" ? "推荐" : workbenchCategoryLabel(value) }));
 }
 
-/** 快捷场景：后台标为推荐的电商工具优先，其次电商与商品分类。 */
-export function workbenchQuickTools(tools: WorkbenchTool[], limit = 6) {
+/** 图像工作台优先展示短剧的角色、场景与分镜入口，其余沿用后台推荐顺序。 */
+export function workbenchQuickTools(kind: WorkbenchKind, tools: WorkbenchTool[], limit = 6) {
     const score = (tool: WorkbenchTool) => (tool.recommended ? 0 : 2) + (tool.categoryId === "ecommerce" || tool.categoryId === "product" ? 0 : 1);
-    return [...tools].sort((a, b) => score(a) - score(b) || (a.recommendationOrder ?? a.sortOrder) - (b.recommendationOrder ?? b.sortOrder)).slice(0, limit);
+    const ranked = [...tools].sort((a, b) => score(a) - score(b) || (a.recommendationOrder ?? a.sortOrder) - (b.recommendationOrder ?? b.sortOrder));
+    if (kind !== "image") return ranked.slice(0, limit);
+
+    const featured = ["drama-character", "drama-scene", "storyboard"].flatMap((category) => {
+        const tool = ranked.find((candidate) => candidate.categoryId === category);
+        return tool ? [tool] : [];
+    });
+    return [...featured, ...ranked.filter((tool) => !featured.includes(tool))].slice(0, limit);
 }
 
 export type SceneTone = "product" | "people" | "scene" | "detail" | "marketing" | "video" | "creative";
