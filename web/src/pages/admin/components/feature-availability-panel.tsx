@@ -581,7 +581,7 @@ function HomeHallModeRow({ draft, saving, onChange }: { draft: FeatureAvailabili
         draft.homeHallMode === "discover"
             ? "首页下半区展示「发现广场」，支持只读预览画布节点与一键同款深拷贝。"
             : draft.homeHallMode === "both"
-              ? "首页同时提供「发现广场」与「灵感大厅」两个 Tab，供用户自由切换。"
+              ? "进入创作首页时默认展示「灵感大厅」，可切换到「发现广场」查看画布模板。"
               : "首页下半区展示老版「灵感大厅」（内置目录 + GitHub 同步提示词）。";
 
     return (

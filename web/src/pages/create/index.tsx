@@ -194,7 +194,7 @@ export default function CreatePage() {
     const storeInspirationSourcesVisible = useUserStore((state) => state.features.inspirationSourcesVisible);
     const storeHomeHallMode = useUserStore((state) => state.features.homeHallMode);
     const [publicHomeHall, setPublicHomeHall] = useState<{ homeHallMode: HomeHallMode; inspirationSourcesVisible: boolean } | null>(null);
-    const [bothActiveHall, setBothActiveHall] = useState<"discover" | "inspirations">("discover");
+    const [bothActiveHall, setBothActiveHall] = useState<"discover" | "inspirations">("inspirations");
 
     useEffect(() => {
         if (workspaceTeamId || userId) {
@@ -1401,6 +1401,7 @@ export default function CreatePage() {
         if (busy || openingCanvas || !conversationStorageReady) return activeId;
         const next = newConversation();
         setAgentMode(false);
+        setBothActiveHall("inspirations");
         followLatestMessageRef.current = true;
         setConversations((current) => [next, ...current]);
         setActiveId(next.id);
