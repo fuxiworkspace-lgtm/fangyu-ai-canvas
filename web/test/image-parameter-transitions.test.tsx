@@ -1,8 +1,9 @@
 import { describe, expect, test } from "bun:test";
 import { renderToStaticMarkup } from "react-dom/server";
 import { ImageParameterSizeEditor } from "../src/components/image-parameter-fields";
+import { ImageSizePicker } from "../src/components/image-size-picker";
 import { imageParameterRequest, projectImageParameters, resolveImageParameters, updateImageParameterSchema, updateImageParameterSize, type ImageParameter } from "../src/lib/image-parameters";
-import { IMAGE_RATIOS, imagePresetForRatio, imageSizeConfigWithPresets } from "../src/lib/image-size-presets";
+import { commonImageRatioSize, IMAGE_RATIOS, imagePresetForRatio, imageSizeConfigWithPresets } from "../src/lib/image-size-presets";
 import { defaultImageCapabilityConfig, type ImageCapabilityConfig } from "../src/lib/model-capabilities";
 import { projectLogicalCapability } from "../src/lib/user-session";
 import { capabilitySpecFromChannelModel } from "../src/pages/admin/logical-models/model-routing-capabilities";
@@ -38,6 +39,23 @@ function expectRatios(profile: ImageCapabilityConfig, tier: string, ratios = IMA
 }
 
 describe("图片尺寸与分辨率配置顺序", () => {
+    test("不填宽高即可将混合尺寸缩为单档常用比例，切换自动和跟随仍保留比例", () => {
+        const values = ["auto", "1:1", "16:9", "9:16", "1024x1024", "1600x900", "2048x2048"];
+        const initial = projectImageParameters({ ...defaultImageCapabilityConfig(), size: { ...defaultImageCapabilityConfig().size, presets: [] } }, [{ ...definitions[0], values, default: "1:1" }]);
+        const configured = updateImageParameterSize(initial, commonImageRatioSize(initial)!);
+        expect(configured.size.values).toEqual(["auto", "1:1", "16:9"]);
+        expect(configured.size.default).toBe("auto");
+        expect(configured.size.presets?.map((p) => p.size)).toEqual(["1024x1024", "1600x900"]);
+        for (const value of [undefined, "16:9", "auto"]) {
+            const next = change(configured, "size", { default: value });
+            expect(next.size.presets).toEqual(configured.size.presets);
+            expect(next.size.values).toEqual(configured.size.values);
+            const html = renderToStaticMarkup(<ImageSizePicker profile={next} size={next.size.default} onChange={() => {}} />);
+            expect(html).toContain("自动尺寸");
+            expect(html).toContain(">16:9</span>");
+        }
+        expect(change(initial, "size", { default: "auto" }).size.values).toEqual(values);
+    });
     for (const encoding of ["pixels", "ratio"] as const) {
         test(`${encoding}: 两种开关顺序得到相同的完整配置`, () => {
             const initial = disabledProfile(encoding);

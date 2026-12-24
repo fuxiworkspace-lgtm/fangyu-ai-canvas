@@ -12,6 +12,7 @@ export function ImageSizePresetsEditor({
     profile,
     disabled,
     onChange,
+    onSelectDefault,
     onClearDefault,
     tiers,
     ratios: allowedRatios,
@@ -22,6 +23,7 @@ export function ImageSizePresetsEditor({
     profile: ImageCapabilityConfig;
     disabled?: boolean;
     onChange: (size: ImageCapabilityConfig["size"]) => void;
+    onSelectDefault?: (value: string) => void;
     onClearDefault?: () => void;
     tiers?: string[];
     ratios?: string[];
@@ -251,7 +253,15 @@ export function ImageSizePresetsEditor({
                         const preset = presets.find((item) => presetValue(item) === value);
                         const label = value === "auto" ? "自动" : preset && profile.size.parameter === "size" ? `${grouped ? preset.tier.toUpperCase() + " · " : ""}${preset.ratio}` : value;
                         return (
-                            <button key={value} type="button" disabled={disabled} aria-pressed={defaultSize === value} title={value} aria-label={`默认输出 ${label} ${value}`} onClick={() => onChange({ ...profile.size, default: value })}>
+                            <button
+                                key={value}
+                                type="button"
+                                disabled={disabled}
+                                aria-pressed={defaultSize === value}
+                                title={value}
+                                aria-label={`默认输出 ${label} ${value}`}
+                                onClick={() => (onSelectDefault ? onSelectDefault(value) : onChange({ ...profile.size, default: value }))}
+                            >
                                 {label}
                             </button>
                         );

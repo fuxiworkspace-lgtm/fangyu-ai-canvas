@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { ImageSizePresetsEditor } from "./image-size-presets-editor";
 import { ImageSizePicker } from "./image-size-picker";
 import { protocolImageSizePresets } from "@/lib/protocol-image-presets";
-import { imageSingleSizeTier, imageSizeConfigWithPresets, imageSizePresets } from "@/lib/image-size-presets";
+import { commonImageRatioSize, imageSingleSizeTier, imageSizeConfigWithPresets, imageSizePresets } from "@/lib/image-size-presets";
 import { Select } from "@/components/ui/base/select";
 import { commonImageParameter, imageHostControls, imageParameterAccepts, parseImageParameters, updateImageParameterSchema, updateImageParameterSize, type ImageParameter, type ImageParameterValue } from "@/lib/image-parameters";
 import type { ImageCapabilityConfig } from "@/lib/model-capabilities";
@@ -419,7 +419,8 @@ export function ImageParameterSizeEditor({
     const field = profile.parameters!.find((p) => p.name === "size")!;
     const pixelSize = field.encoding === "pixels";
     const grouped = profile.resolution.supported;
-    const singleTier = imageSingleSizeTier(profile);
+    const commonSize = commonImageRatioSize(profile);
+    const singleTier = imageSingleSizeTier(profile) ?? commonSize?.defaultTier;
     const tiers = grouped ? profile.resolution.values.filter((tier) => tier !== "auto") : [singleTier ?? ""];
     const updateField = (patch: Partial<ImageParameter>) =>
         onChange(
@@ -463,6 +464,16 @@ export function ImageParameterSizeEditor({
                 </div>
                 <Switch aria-label={`启用${field.label}`} disabled={disabled || definition.required} checked={field.enabled !== false} onChange={(enabled) => updateField({ enabled })} />
             </div>
+            {commonSize && (
+                <div className="flex flex-wrap items-center gap-2">
+                    <button type="button" className="rounded-md border border-border px-3 py-1 text-sm font-medium" disabled={disabled} onClick={() => onChange(updateImageParameterSize(profile, commonSize))}>
+                        仅用常用比例
+                    </button>
+                    <span className="text-xs text-muted-foreground">
+                        使用已有的 {commonSize.defaultTier?.toUpperCase()} 尺寸，自动匹配 {commonSize.presets?.length} 个比例。
+                    </span>
+                </div>
+            )}
             {!grouped && pixelSize && singleTier === undefined && (profile.size.presets?.length ?? 0) > 0 ? (
                 <p role="alert" className="image-size-error">
                     已有多组尺寸，请先开启分辨率并设置默认档位，再关闭分辨率。
@@ -493,6 +504,7 @@ export function ImageParameterSizeEditor({
                         defaultPresets={protocolImageSizePresets(protocol)}
                         allowCustomRatio={!definition.values?.length}
                         disabled={disabled}
+                        onSelectDefault={(value) => updateField({ default: value })}
                         onClearDefault={!definition.required ? () => updateField({ default: undefined }) : undefined}
                         onChange={updateSize}
                     />

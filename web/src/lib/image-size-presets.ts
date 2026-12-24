@@ -24,6 +24,20 @@ export function imageSingleSizeTier(profile: ImageCapabilityConfig): string | un
     const tiers = [...new Set(profile.size.presets?.map((p) => p.tier))];
     return tiers.length === 1 ? tiers[0] : undefined;
 }
+
+/** 单档快捷配置只采用模型已有的精确尺寸，避免为像素协议猜测上游规格。 */
+export function commonImageRatioSize(profile: ImageCapabilityConfig): ImageCapabilityConfig["size"] | undefined {
+    if (profile.resolution.supported || !profile.parameters?.some((field) => field.name === "size" && field.encoding === "pixels" && field.enabled !== false)) return;
+    const saved = profile.size.presets || [];
+    const pixels = buildImageResolutionOptions(profile.size.values);
+    const tier = imageSingleSizeTier(profile) ?? (!saved.length ? pixels[0]?.tier : undefined);
+    if (!tier) return;
+    const candidates = [...saved, ...pixels].filter((preset) => preset.tier === tier && preset.width > 0 && preset.height > 0 && preset.size);
+    const presets = DEFAULT_IMAGE_RATIOS.flatMap((ratio) => candidates.find((preset) => preset.ratio === ratio) || []);
+    if (!presets.length) return;
+    const size = imageSizeConfigWithPresets(profile, presets);
+    return { ...size, defaultTier: tier, default: size.values.includes("auto") ? "auto" : size.default };
+}
 const standardSizes: Record<string, string[]> = {
     "1:1": ["1024x1024", "2048x2048", "2880x2880"],
     "16:9": ["1824x1024", "2752x1536", "3840x2160"],
