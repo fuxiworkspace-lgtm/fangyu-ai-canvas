@@ -5,7 +5,7 @@ export type CanvasAppearance = {
     welcomeTitle: string;
     welcomeDescription: string;
     inputPlaceholder: string;
-    avatarType: "orb" | "live2d" | "bundle" | "image";
+    avatarType: "brand" | "orb" | "live2d" | "bundle" | "image";
     avatarAssetScope?: "personal";
     avatarImage?: string;
     live2dResourceId: string;
@@ -107,13 +107,13 @@ export function suggestedAgentAvatarClipStates(manifest: AgentAvatarBundleManife
 }
 
 export const DEFAULT_CANVAS_APPEARANCE: CanvasAppearance = {
-    agentName: "影策",
-    launcherLabel: "Agent",
-    panelTitle: "画布助手",
+    agentName: "FZ漫场助手",
+    launcherLabel: "FZ 助手",
+    panelTitle: "FZ漫场助手",
     welcomeTitle: "在这里，和{agentName}让灵感，慢慢成形",
     welcomeDescription: "从一个想法开始，和{agentName}一起创作。",
     inputPlaceholder: "输入操作指导；用 @ 引用画布节点，用 / 或 、 引用 Skills",
-    avatarType: "bundle",
+    avatarType: "brand",
     live2dResourceId: "",
     live2dEntry: "",
     avatarBundleResourceId: "",

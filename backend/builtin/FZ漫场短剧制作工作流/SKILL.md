@@ -1,9 +1,9 @@
 ---
-name: 影策短剧制作工作流
-description: 把小说章节、故事大纲或剧本交给小影，在影策画布上整理原作事实、改编场次，并把每一镜关联到角色卡、场景和道具。可停在文字剧本、分镜表或多宫格分镜板，也可在素材就绪并获授权后逐段生成视频，按镜核对动作和接戏。
+name: FZ漫场短剧制作工作流
+description: 把小说章节、故事大纲或剧本交给FZ漫场助手，在FZ漫场画布上整理原作事实、改编场次，并把每一镜关联到角色卡、场景和道具。可停在文字剧本、分镜表或多宫格分镜板，也可在素材就绪并获授权后逐段生成视频，按镜核对动作和接戏。
 metadata:
-  version: "1.8.2"
-  author: 影策
+  version: "1.8.3"
+  author: FZ漫场
   owner: yingce-system
   skillId: "yingce-short-drama-workflow"
   tag: drama
@@ -11,7 +11,9 @@ metadata:
   source: 3
 ---
 
-# 影策短剧制作工作流
+# FZ漫场短剧制作工作流
+
+本平台版本沿用上游开源项目 [open-ai-canvas](https://github.com/ddcat-ai/open-ai-canvas) 的短剧制作工作流。
 
 ## 系统执行合同
 

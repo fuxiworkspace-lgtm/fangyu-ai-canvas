@@ -104,6 +104,10 @@ func TestInstalledDramaWorkflowUpgradeExposesStudioMethods(t *testing.T) {
 		t.Fatal(err)
 	}
 	installed, err := svc.AddedSkills("studio-reader")
+	row, lookupErr := svc.repo.SkillAnyStatus(workflowID)
+	if lookupErr != nil || row.Name != "FZ漫场短剧制作工作流" || row.AuthorName != "FZ漫场" {
+		t.Fatalf("upgraded archive did not retain the current catalog identity: %v", lookupErr)
+	}
 	if err != nil || len(installed) != 1 || installed[0].SkillID != workflowID || installed[0].VersionID == previous.VersionID || installed[0].Version == previous.Version {
 		t.Fatalf("installed workflow after upgrade: %+v, %v", installed, err)
 	}
@@ -128,7 +132,7 @@ func TestInstalledDramaWorkflowUpgradeExposesStudioMethods(t *testing.T) {
 			t.Fatalf("writing method preview unreadable: %s, %v", path, err)
 		}
 	}
-	shipped, err := builtin.FS.ReadFile("影策短剧制作工作流/" + segmentPath)
+	shipped, err := builtin.FS.ReadFile("FZ漫场短剧制作工作流/" + segmentPath)
 	if err != nil {
 		t.Fatal(err)
 	}

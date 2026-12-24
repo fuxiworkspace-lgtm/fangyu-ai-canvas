@@ -1,4 +1,5 @@
 import { useSkillLibraryAccess } from "@/lib/skill-access";
+import { BrandLogo } from "@/components/brand/brand-logo";
 // 画布 Agent 面板的展示组件：悬浮入口、标题栏、上下文用量环、历史会话、对话区、
 // 输入区控件与审批卡片。
 //
@@ -199,7 +200,9 @@ export const AgentLauncher = memo(function AgentLauncher({
             >
                 {hitInset ? <span className="canvas-agent-launcher-hit" aria-hidden="true" style={{ inset: `${hitInset.top * 100}% ${hitInset.side * 100}% ${hitInset.bottom * 100}%` }} {...pointerHandlers} /> : null}
                 {showBuiltinPoster ? <img src="/doll/mascot-idle.webp" className="canvas-agent-launcher-poster" alt="" aria-hidden="true" draggable={false} width={320} height={288} /> : null}
-                {capsule ? (
+                {appearance.avatarType === "brand" ? (
+                    <BrandLogo className={collapsed ? "size-8 rounded-lg" : "size-12 rounded-xl"} fallback={<AgentOrb state={agentOrbStateForAvatar(avatarState)} size={collapsed ? 30 : 48} />} />
+                ) : capsule ? (
                     <>
                         <AgentOrb state={agentOrbStateForAvatar(avatarState)} size={22} />
                         <span className="canvas-agent-launcher-capsule-text">{capsuleText}</span>
@@ -365,7 +368,7 @@ export function AgentHeader({
             <div className="min-w-0 flex-1">
                 <button type="button" className="agent-panel-title-button" onClick={onHistory} aria-label={`历史对话，当前：${title}`} title="切换历史对话">
                     <span className="agent-panel-mark" aria-hidden="true">
-                        <Clapperboard className="size-4" />
+                        <BrandLogo className="size-5 rounded" fallback={<Clapperboard className="size-4" />} />
                     </span>
                     <span className="agent-panel-title">{title}</span>
                     <ChevronDown className="size-3.5 shrink-0" aria-hidden="true" />

@@ -118,3 +118,26 @@ func TestCloudAgentIdentityRejectsUnreadableAppearance(t *testing.T) {
 		t.Fatal("unreadable saved identity silently fell back to another name")
 	}
 }
+
+func TestFZBrandAppearanceFeedsAgentIdentity(t *testing.T) {
+	for _, stored := range []string{
+		`{"brandName":"FZ漫场"}`,
+		`{"schemaVersion":12,"brandName":"影策","brandSlug":"open-ai-canvas","canvas":{"agentName":"影策","launcherLabel":"Agent","panelTitle":"画布助手","avatarType":"bundle"}}`,
+	} {
+		s, db, _, _ := creationTestService(t)
+		if err := db.Create(&model.SystemSetting{Key: appearanceSettingKey, ValueJSON: stored}).Error; err != nil {
+			t.Fatal(err)
+		}
+		appearance, err := s.Appearance()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if appearance.BrandName != "FZ漫场" || appearance.BrandSlug != "fz-manchang" || appearance.Canvas.AgentName != "FZ漫场助手" || appearance.Canvas.PanelTitle != "FZ漫场助手" || appearance.Canvas.AvatarType != "brand" {
+			t.Fatalf("unexpected site or assistant identity: %+v", appearance.Canvas)
+		}
+		prompt, _, err := compileCloudAgentPolicies(agentTestRequest(), appearance.Canvas.AgentName, "", cloudAgentProfileSnapshot{})
+		if err != nil || !strings.Contains(prompt, `"agentIdentity":{"name":"FZ漫场助手"}`) {
+			t.Fatalf("agent prompt did not receive site assistant identity: %v", err)
+		}
+	}
+}

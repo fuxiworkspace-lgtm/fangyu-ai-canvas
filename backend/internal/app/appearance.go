@@ -35,20 +35,21 @@ const (
 
 const (
 	appearanceThemePackLibraryVersion       = 12
-	appearanceSchemaVersion                 = appearanceThemePackLibraryVersion
+	appearanceBrandVersion                  = 13
+	appearanceSchemaVersion                 = appearanceBrandVersion
 	appearanceLogoMaxBytes            int64 = 5 << 20
 	appearancePosterMaxBytes          int64 = 10 << 20
 	appearanceVideoMaxBytes           int64 = 256 << 20
 )
 
 const (
-	defaultAppearanceBrandName = "影策"
-	defaultAppearanceBrandSlug = "open-ai-canvas"
+	defaultAppearanceBrandName = "FZ漫场"
+	defaultAppearanceBrandSlug = "fz-manchang"
 	defaultAppearanceSkinID    = "classic"
 	defaultAppearanceLogoURL   = "/fz-mark.png"
 	defaultAppearanceVideoURL  = "https://boss-shjd.biliapi.net/updream/aniforge/video/video_bbcb00bd-650d-4249-9346-5cd21fd2484c_m1hc-u0-1pu13x-3v1s.mp4"
 	defaultAppearancePosterURL = "https://i0.hdslb.com/bfs/aitool/aniforge/image/02933f26-5f1b-49ff-a811-b7f95ee5e5b8_m1hc-u0-sau.jpg"
-	defaultAppearanceHeroTitle = "让一个故事，\n从文字走向银幕。"
+	defaultAppearanceHeroTitle = "一站式设计创作平台"
 	defaultRedeemPurchaseURL   = "" // 默认不配置购买链接，前端为空时不展示入口
 )
 
@@ -298,7 +299,7 @@ func (s *Service) ResetAppearance(actor *model.User) (*AdminAppearanceSetting, e
 		return nil, err
 	}
 	after := defaultAppearanceSetting()
-	if err := s.appendAdminAudit(actor, "appearance.reset", "system_setting", appearanceSettingKey, "恢复影策默认品牌标识", map[string]any{"before": before, "after": after}); err != nil {
+	if err := s.appendAdminAudit(actor, "appearance.reset", "system_setting", appearanceSettingKey, "恢复默认品牌外观", map[string]any{"before": before, "after": after}); err != nil {
 		return nil, err
 	}
 	return s.AdminAppearance(actor)
@@ -456,6 +457,24 @@ func (s *Service) readAppearance() (*model.SystemSetting, AppearanceSetting, err
 	value.BrandSlug = strings.ToLower(strings.TrimSpace(value.BrandSlug))
 	if value.BrandSlug == "" {
 		value.BrandSlug = defaultAppearanceBrandSlug
+	}
+	if storedSchemaVersion < appearanceBrandVersion {
+		if value.BrandName == "影策" && (value.BrandSlug == "open-ai-canvas" || value.BrandSlug == defaultAppearanceBrandSlug) {
+			value.BrandName, value.BrandSlug = defaultAppearanceBrandName, defaultAppearanceBrandSlug
+		}
+		if value.BrandName == defaultAppearanceBrandName && (value.Canvas.AgentName == "影策" || value.Canvas.AgentName == "小影") {
+			defaults := defaultCanvasAppearance()
+			value.Canvas.AgentName = defaults.AgentName
+			if value.Canvas.LauncherLabel == "Agent" {
+				value.Canvas.LauncherLabel = defaults.LauncherLabel
+			}
+			if value.Canvas.PanelTitle == "画布助手" {
+				value.Canvas.PanelTitle = defaults.PanelTitle
+			}
+			if value.Canvas.AvatarType == "bundle" && value.Canvas.AvatarBundleResourceID == "" {
+				value.Canvas.AvatarType = defaults.AvatarType
+			}
+		}
 	}
 	value.AuthHeroTitle = normalizeAppearanceCopy(value.AuthHeroTitle)
 	if value.AuthHeroTitle == "" {
@@ -808,12 +827,18 @@ func effectiveAppearanceSEOTitle(value AppearanceSetting) string {
 	if value.SEOTitle != "" {
 		return value.SEOTitle
 	}
+	if value.BrandName == defaultAppearanceBrandName {
+		return defaultAppearanceBrandName + "｜" + defaultAppearanceHeroTitle
+	}
 	return value.BrandName
 }
 
 func effectiveAppearanceSEODescription(value AppearanceSetting) string {
 	if value.SEODescription != "" {
 		return value.SEODescription
+	}
+	if value.BrandName == defaultAppearanceBrandName {
+		return defaultAppearanceBrandName + "，" + defaultAppearanceHeroTitle + "。"
 	}
 	return value.BrandName + "，面向 AI 影视与短剧创作的工作台。"
 }

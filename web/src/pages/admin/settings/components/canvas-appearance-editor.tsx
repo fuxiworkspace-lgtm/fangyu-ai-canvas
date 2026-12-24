@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Alert, App, Button, Form, Input, InputNumber, Radio, Select } from "antd";
 import { ExternalLink, Upload } from "lucide-react";
 import { useReducedMotion } from "motion/react";
+import { BrandLogo } from "@/components/brand/brand-logo";
 import { Live2DAvatar } from "@/components/canvas/live2d-avatar";
 import { AgentOrb } from "@/components/ui/agent-orb";
 import {
@@ -134,7 +135,8 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
                     value={value.avatarType}
                     disabled={disabled || uploading}
                     options={[
-                        { label: "默认动态球", value: "orb" },
+                        { label: "网站 Logo", value: "brand" },
+                        { label: "动态球", value: "orb" },
                         { label: "Live2D", value: "live2d", disabled: !url || readyURL !== url },
                         { label: "状态动画包", value: "bundle" },
                     ]}
@@ -273,7 +275,9 @@ export function CanvasAppearanceEditor({ value, onChange, disabled, onUploading 
                     px
                 </label>
                 <div className="grid justify-items-center gap-3 rounded-xl border border-border bg-background p-5" aria-label="Agent 形象预览">
-                    {url ? (
+                    {value.avatarType === "brand" ? (
+                        <BrandLogo className="size-14 rounded-xl" fallback={<AgentOrb size={56} />} />
+                    ) : url ? (
                         <Live2DAvatar
                             key={`${url}-${attempt}`}
                             url={url}

@@ -33,6 +33,12 @@ func (r *Repository) AddSkillVersion(skill *model.Skill, version *model.SkillVer
 				return err
 			}
 		}
+		if skill.SourceType == "builtin" {
+			// Catalog metadata is synchronized separately and may contain administrator edits.
+			return tx.Model(skill).Select("current_version_id", "version_label", "content_hash", "file_count", "total_bytes",
+				"source_type", "source_url", "source_ref", "source_subdir", "source_commit", "sync_status", "sync_error",
+				"auto_update", "last_checked_at", "last_synced_at").Updates(skill).Error
+		}
 		return tx.Omit(skillStatusColumn).Save(skill).Error
 	})
 }
