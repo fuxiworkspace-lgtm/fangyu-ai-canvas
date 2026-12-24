@@ -36,6 +36,7 @@ export {
 } from "./model-capabilities-workflow";
 
 export type ModelCapabilityConfig = {
+    audio?: { studioMode: "tts" | "music" };
     mediaTransport?: import("./media-transport").ReferenceMediaTransport;
     version: number;
     text?: TextCapabilityConfig;

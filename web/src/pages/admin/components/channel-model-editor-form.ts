@@ -56,7 +56,9 @@ export function initialChannelModelValues(item: ChannelModel | null, protocols: 
     const rawCapabilityConfig = item?.capabilityConfig || defaultModelCapabilityConfig(protocol, upstreamModel);
     let capabilityConfig =
         capability === "audio"
-            ? undefined
+            ? item?.capabilityConfig?.audio
+                ? { version: 1, audio: item.capabilityConfig.audio }
+                : undefined
             : (() => {
                   const normalized = normalizeModelCapabilityConfig(rawCapabilityConfig);
                   return normalized.image ? { ...normalized, image: normalizeLegacyImageResolutionConfig(protocol, normalized.image) } : normalized;
@@ -146,7 +148,10 @@ export function changeChannelModelProtocol(values: ChannelModelFormValues, proto
         ...values,
         protocol,
         protocolRelease: protocols.find((p) => p.value === protocol)?.releases?.find((release) => release.current)?.sha256,
-        capabilityConfig: values.capabilityConfig || (values.capability === "audio" ? undefined : defaultModelCapabilityConfig(protocol, values.providerModelKey?.trim() || values.modelKey.trim())),
+        capabilityConfig:
+            values.capability === "audio" && protocol !== values.protocol
+                ? undefined
+                : values.capabilityConfig || (values.capability === "audio" ? undefined : defaultModelCapabilityConfig(protocol, values.providerModelKey?.trim() || values.modelKey.trim())),
     };
     const resolved = updateChannelModelUpstreamCapabilities(next, protocols);
     if (values.capability === "image" && resolved.capabilityConfig?.image?.parameters && !values.capabilityConfig?.image?.parameters) {

@@ -7,6 +7,7 @@ export const workspaceRoutePages = {
     canvas: preloadableLazy(() => import("@/pages/canvas")),
     canvasProject: preloadableLazy(() => import("@/pages/canvas/project")),
     canvasTool: preloadableLazy(() => import("@/pages/workbench/canvas-tool-page")),
+    audioStudio: preloadableLazy(() => import("@/pages/workbench/audio-studio-page")),
     create: preloadableLazy(() => import("@/pages/create")),
     ecommerce: preloadableLazy(() => import("@/pages/ecommerce")),
     imageWorkbench: preloadableLazy(() => import("@/pages/workbench/image-workbench-route")),
@@ -69,7 +70,7 @@ export function preloadWorkspaceRoute(pathnameOrSlug: string) {
         return;
     }
     if (slug === "toolbox") {
-        if (segments[1] === "audio") warm("canvasTool");
+        if (segments[1] === "audio") warm(segments[2] === "canvas" ? "canvasTool" : "audioStudio");
         if (segments[1] === "image") warm("imageWorkbench");
         if (segments[1] === "media-parse") warm("mediaParse");
         if (segments[1] === "video") warm("videoWorkbench");

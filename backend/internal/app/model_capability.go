@@ -15,9 +15,14 @@ import (
 type ModelCapabilityConfig struct {
 	MediaTransport *ReferenceMediaTransport `json:"mediaTransport,omitempty"`
 	Version        int                      `json:"version"`
+	Audio          *AudioStudioCapability   `json:"audio,omitempty"`
 	Text           *TextCapabilityConfig    `json:"text,omitempty"`
 	Image          *ImageCapabilityConfig   `json:"image,omitempty"`
 	Video          *VideoCapabilityConfig   `json:"video,omitempty"`
+}
+
+type AudioStudioCapability struct {
+	StudioMode string `json:"studioMode"`
 }
 
 type TextCapabilityConfig struct {
@@ -234,9 +239,6 @@ func normalizedChannelModelCapability(channelModel *model.ChannelModel, registri
 		}
 		registry = release.Registry
 	}
-	if channelModel.Capability == "audio" {
-		return nil, nil
-	}
 	config, err := DecodeModelCapabilityConfig(channelModel.CapabilityConfigJSON)
 	if err != nil {
 		return nil, fmt.Errorf("解析渠道模型能力配置失败：%w", err)
@@ -268,7 +270,20 @@ func customMediaCapability(mode string, config providerConfig, registry *protoco
 
 func NormalizeModelCapabilityConfigForModel(capability string, protocol string, modelName string, input *ModelCapabilityConfig, registries ...*protocolcontract.Registry) (*ModelCapabilityConfig, error) {
 	if capability == "audio" {
-		return nil, nil
+		if input == nil || input.Audio == nil {
+			return nil, nil
+		}
+		mode := input.Audio.StudioMode
+		if mode != "tts" && mode != "music" {
+			return nil, BadAuthRequest("请选择有效的音频工作室用途")
+		}
+		switch protocol {
+		case "openai-audio", "minimax-speech", "doubao-streaming-tts", "evolink-seed-audio", "evolink-qwen-audio-tts", "async-audio":
+			if mode == "music" {
+				return nil, BadAuthRequest("当前协议用于语音合成，请为音乐模型绑定支持音乐生成的协议")
+			}
+		}
+		return &ModelCapabilityConfig{Version: 1, Audio: &AudioStudioCapability{StudioMode: mode}}, nil
 	}
 	if capability != "text" && capability != "image" && capability != "video" {
 		return nil, BadAuthRequest("不支持的渠道模型能力：" + capability)
@@ -572,7 +587,7 @@ func applyModelSpecificVideoCapability(profile *VideoCapabilityConfig, protocol 
 // 渠道模型能力参数是唯一事实来源，前台模型供应线路直接引用该规格。
 func CapabilitySpecFromModelCapabilityConfig(config *ModelCapabilityConfig, capability string) (CapabilitySpec, error) {
 	spec := CapabilitySpec{Version: 1, Capability: capability, Inputs: map[string]InputConstraint{}, Options: map[string]OptionConstraint{}}
-	// 音频模型当前没有可编辑的渠道能力 JSON，使用空能力规格表示“无额外路由约束”。
+	// 工作室用途用于公开目录分组，不改变既有音频路由的参数约束。
 	if capability == "audio" {
 		return spec, nil
 	}

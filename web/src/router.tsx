@@ -70,6 +70,7 @@ const RegisterPage = preloadableLazy(() => import("@/pages/auth/register"));
 const ForgotPasswordPage = preloadableLazy(() => import("@/pages/auth/forgot-password"));
 const CanvasPage = workspaceRoutePages.canvas;
 const CanvasToolPage = workspaceRoutePages.canvasTool;
+const AudioStudioPage = workspaceRoutePages.audioStudio;
 const CanvasProjectPage = workspaceRoutePages.canvasProject;
 const SharedCanvasPage = preloadableLazy(() => import("@/pages/canvas/shared"));
 const ArkPortraitResultPage = preloadableLazy(() => import("@/pages/ark-portrait-result"));
@@ -187,7 +188,8 @@ const routes: RouteObject[] = [
                     </RequireAuth>
                 ),
             },
-            { path: "/toolbox/audio", element: <RequireAuth>{deferred(<CanvasToolPage key="audio-studio" kind="audio-studio" />)}</RequireAuth> },
+            { path: "/toolbox/audio", element: <RequireAuth>{deferred(<AudioStudioPage />)}</RequireAuth> },
+            { path: "/toolbox/audio/canvas", element: <RequireAuth>{deferred(<CanvasToolPage key="audio-studio" kind="audio-studio" />)}</RequireAuth> },
             { path: "/toolbox/video-upscale", element: <RequireAuth>{deferred(<VideoUpscalePage />)}</RequireAuth> },
             { path: "/toolbox/media-parse", element: <RequireAuth>{deferred(<MediaParsePage />)}</RequireAuth> },
             {

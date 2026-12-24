@@ -698,3 +698,23 @@ func TestValidateVideoTaskRequiresDeclaredMinimumImages(t *testing.T) {
 		t.Fatalf("validateVideoTask() error = %v", err)
 	}
 }
+
+func TestAudioStudioCapabilityMatching(t *testing.T) {
+	for _, c := range []struct {
+		protocol, mode string
+		valid          bool
+	}{
+		{"openai-audio", "tts", true},
+		{"openai-audio", "music", false},
+		{"volcengine-ark-audio", "music", true},
+		{"volcengine-ark-audio", "invalid", false},
+	} {
+		got, err := NormalizeModelCapabilityConfig("audio", c.protocol, &ModelCapabilityConfig{Audio: &AudioStudioCapability{StudioMode: c.mode}})
+		if c.valid && (err != nil || got == nil || got.Audio.StudioMode != c.mode) || !c.valid && err == nil {
+			t.Errorf("protocol=%s, mode=%s: got %v, err %v", c.protocol, c.mode, got, err)
+		}
+	}
+	if got, err := NormalizeModelCapabilityConfig("audio", "openai-audio", nil); err != nil || got != nil {
+		t.Fatalf("legacy model: got %v, err %v", got, err)
+	}
+}

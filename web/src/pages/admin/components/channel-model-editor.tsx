@@ -1,3 +1,4 @@
+import { isStudioSpeechProtocol } from "@/lib/audio-studio";
 import { useEffect, useId, useRef, useState, type ReactNode } from "react";
 import { Alert, App, Button, Form, Input, Segmented, Select, Switch, Tabs } from "antd";
 import { useUserStore } from "@/stores/use-user-store";
@@ -214,7 +215,11 @@ export function ChannelModelEditor({
         if (!values || useUserStore.getState().user?.id !== openedBy) return;
         const upstreamModel = values.providerModelKey?.trim() || values.modelKey.trim();
         const capabilityConfig =
-            values.capability === "text" || values.capability === "image" || values.capability === "video" ? normalizeModelCapabilityConfig(values.capabilityConfig || defaultModelCapabilityConfig(values.protocol, upstreamModel)) : undefined;
+            values.capability === "audio"
+                ? values.capabilityConfig?.audio?.studioMode
+                    ? { version: 1, audio: values.capabilityConfig.audio }
+                    : undefined
+                : normalizeModelCapabilityConfig(values.capabilityConfig || defaultModelCapabilityConfig(values.protocol, upstreamModel));
         busyRef.current = true;
         setSaving(true);
         try {
@@ -260,7 +265,11 @@ export function ChannelModelEditor({
         if (!values || useUserStore.getState().user?.id !== openedBy) return;
         const upstreamModel = values.providerModelKey?.trim() || values.modelKey.trim();
         const capabilityConfig =
-            values.capability === "text" || values.capability === "image" || values.capability === "video" ? normalizeModelCapabilityConfig(values.capabilityConfig || defaultModelCapabilityConfig(values.protocol, upstreamModel)) : undefined;
+            values.capability === "audio"
+                ? values.capabilityConfig?.audio?.studioMode
+                    ? { version: 1, audio: values.capabilityConfig.audio }
+                    : undefined
+                : normalizeModelCapabilityConfig(values.capabilityConfig || defaultModelCapabilityConfig(values.protocol, upstreamModel));
         busyRef.current = true;
         setTesting(true);
         try {
@@ -543,7 +552,18 @@ export function ChannelModelEditor({
                                             ))
                                         }
                                     />
-                                    {modelCapability === "audio" && <Alert type="info" title="音频模型无需额外配置引用与参数" description="调用协议和积分定价仍需在对应分组中配置。" />}
+                                    {modelCapability === "audio" && (
+                                        <Form.Item name={["capabilityConfig", "audio", "studioMode"]} label="音频工作室用途" extra="工作室按用途展示已上线的模型。请根据上游接口实际支持的能力选择。">
+                                            <Select
+                                                allowClear
+                                                placeholder={isStudioSpeechProtocol(modelProtocol) ? "文字转语音（跟随协议）" : "选择工作室用途"}
+                                                options={[
+                                                    { value: "tts", label: "文字转语音" },
+                                                    { value: "music", label: "音乐创作", disabled: isStudioSpeechProtocol(modelProtocol) },
+                                                ]}
+                                            />
+                                        </Form.Item>
+                                    )}
                                 </div>
                             ),
                         },

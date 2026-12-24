@@ -1,0 +1,91 @@
+.fz-upscale {
+    --studio-accent: #3c558e;
+}
+.dark .fz-upscale {
+    --studio-accent: #99b5ff;
+}
+.fz-upscale .fz-audio-primary {
+    background: #364f88;
+}
+.fz-upscale-drop {
+    display: grid;
+    place-items: center;
+    gap: 8px;
+    min-height: 115px;
+    padding: 16px;
+    margin-top: -10px;
+    border: 1px dashed var(--studio-accent);
+    border-radius: 10px;
+    background: var(--studio-tint);
+}
+.fz-upscale-drop[data-drag="true"] {
+    outline: 2px solid var(--studio-accent);
+}
+.fz-upscale-drop svg {
+    color: var(--studio-accent);
+}
+.fz-upscale-drop strong {
+    overflow-wrap: anywhere;
+}
+.fz-upscale legend {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 580;
+}
+.fz-upscale-spec {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: 8px 16px;
+    border-block: 1px solid var(--border);
+    padding: 12px 0;
+    font-size: 13px;
+}
+.fz-upscale-spec span {
+    color: var(--studio-muted);
+}
+.fz-upscale-spec b {
+    text-align: right;
+    font-weight: 540;
+}
+.fz-upscale-compare {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(190px, 100%), 1fr));
+    gap: 12px;
+    margin: auto 0;
+    padding: 20px 0;
+}
+.fz-upscale-compare video {
+    width: 100%;
+    max-height: 46vh;
+    background: #121418;
+    border-radius: 8px;
+}
+.fz-upscale-compare figcaption {
+    color: var(--studio-muted);
+    font-size: 12px;
+    padding-bottom: 6px;
+}
+.fz-upscale-progress {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.fz-upscale-tiers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 6px;
+}
+.fz-upscale-tiers button {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    border: 1px solid var(--border);
+    border-radius: 7px;
+}
+.fz-upscale-tiers button[aria-pressed="true"] {
+    border-color: var(--studio-accent);
+    background: var(--studio-tint);
+}

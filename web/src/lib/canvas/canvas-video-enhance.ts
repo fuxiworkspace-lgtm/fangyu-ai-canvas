@@ -39,7 +39,7 @@ export function videoEnhanceResolutionShortEdge(resolution: string) {
 }
 
 /** MediaKit 视频画质增强工具输入规格：短边 [360,1080]、长边 [360,1920]、时长不超过后台上限。 */
-export function videoEnhanceSourceError(node: CanvasNodeData, maxSourceSeconds: number) {
+export function videoEnhanceSourceError(node: Pick<CanvasNodeData, "metadata">, maxSourceSeconds: number) {
     const metadata = node.metadata;
     if (!metadata?.storageKey && !metadata?.content) return "视频节点为空，无法画质增强";
     const durationMs = metadata.durationMs || 0;

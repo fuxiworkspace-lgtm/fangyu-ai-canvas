@@ -154,6 +154,8 @@ type CreateTaskRequest struct {
 }
 
 type TaskListOptions struct {
+	Operation     string
+	TaskType      string
 	Limit         int
 	ProjectID     string
 	ActiveOnly    bool
@@ -289,7 +291,7 @@ func (s *Service) Tasks(userID string, limit int) ([]TaskSummary, error) {
 }
 
 func (s *Service) TasksWithOptions(userID string, options TaskListOptions) ([]TaskSummary, error) {
-	tasks, err := s.repo.TasksWithWorkbenchKind(userID, options.Limit, options.ProjectID, options.ActiveOnly, options.WorkbenchKind)
+	tasks, err := s.repo.TasksWithFilters(userID, options.Limit, options.ProjectID, options.ActiveOnly, options.WorkbenchKind, options.TaskType, options.Operation)
 	if err != nil {
 		return nil, err
 	}

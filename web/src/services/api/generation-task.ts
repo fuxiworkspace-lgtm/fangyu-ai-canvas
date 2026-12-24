@@ -459,12 +459,16 @@ export function backendProviderConfig(config: AiConfig, mode: BackendGenerationM
         videoWatermark: mode === "video" && !profile.video?.watermark.supported ? undefined : config.videoWatermark,
         videoArkPrivateAssetUpload: config.videoArkPrivateAssetUpload,
         audioMode: config.audioMode,
-        audioVoice: normalizeAudioVoiceForConfig(config, config.audioVoice),
-        audioFormat: normalizeAudioFormatForConfig(config, config.audioFormat),
-        audioSpeed: config.audioSpeed,
-        audioLanguage: config.audioLanguage,
-        audioDialect: config.audioDialect,
-        audioInstructions: config.audioInstructions,
+        ...(mode === "audio" && config.audioMode === "music"
+            ? {}
+            : {
+                  audioVoice: normalizeAudioVoiceForConfig(config, config.audioVoice),
+                  audioFormat: normalizeAudioFormatForConfig(config, config.audioFormat),
+                  audioSpeed: config.audioSpeed,
+                  audioLanguage: config.audioLanguage,
+                  audioDialect: config.audioDialect,
+                  audioInstructions: config.audioInstructions,
+              }),
         systemPrompt: config.systemPrompt,
     };
     if (logicalModelIDForConfig(config)) return generationOptions;
@@ -545,7 +549,7 @@ function logicalCapabilityOptions(config: AiConfig, mode: BackendGenerationMode)
             ? { size: config.size, quality: omittedImageQuality(config.quality), transparentBackground: config.transparentBackground === "true", count: Number(config.count) }
             : mode === "video"
               ? { size: config.size, videoSeconds: Number(config.videoSeconds), vquality: config.vquality, videoGenerateAudio: config.videoGenerateAudio === "true", videoWatermark: config.videoWatermark === "true" }
-              : mode === "audio"
+              : mode === "audio" && config.audioMode !== "music"
                 ? { audioVoice: config.audioVoice, audioFormat: config.audioFormat, audioSpeed: Number(config.audioSpeed), audioLanguage: config.audioLanguage, audioDialect: config.audioDialect }
                 : {};
     const filtered = Object.fromEntries(Object.entries(candidates).filter(([key]) => Boolean(spec?.options?.[key])));

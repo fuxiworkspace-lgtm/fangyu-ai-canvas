@@ -199,7 +199,7 @@ func (s *Service) SaveAdminChannelModel(actor *model.User, channelID string, id 
 	if id != "" && (req.ExpectedUpdatedAt.IsZero() || !req.ExpectedUpdatedAt.Equal(item.UpdatedAt) || req.ExpectedPriceVersion != item.PriceVersion) {
 		return nil, BadAuthRequest("模型已被修改或缺少编辑版本，请刷新后重新编辑；本次未保存任何修改")
 	}
-	if capability == "text" || capability == "image" || capability == "video" {
+	if capability == "text" || capability == "image" || capability == "video" || capability == "audio" {
 		validated, validateErr := NormalizeModelCapabilityConfigForModel(capability, string(protocol), providerModelKey, req.CapabilityConfig, release.Registry)
 		if validateErr != nil {
 			return nil, validateErr
@@ -255,7 +255,7 @@ func (s *Service) SaveAdminChannelModel(actor *model.User, channelID string, id 
 		item.PriceCurrency = model.PriceCurrencyCredits
 	}
 	s.applyChannelModelPriceTierSummary(item, tiers)
-	if capability == "text" || capability == "image" || capability == "video" {
+	if req.CapabilityConfig != nil {
 		encoded, encodeErr := json.Marshal(req.CapabilityConfig)
 		if encodeErr != nil {
 			return nil, encodeErr

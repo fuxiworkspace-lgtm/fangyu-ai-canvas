@@ -1,6 +1,7 @@
 import { withBrowserFFmpeg } from "./browser-ffmpeg";
 
-export const videoResizeMaxBytes = 160 * 1024 * 1024;
+import { localUpscaleFactor, videoResizeMaxBytes } from "@/lib/video-upscale";
+export { videoResizeMaxBytes };
 
 export async function resizeVideo(file: File, requestedScale: 1.5 | 2, signal: AbortSignal, onProgress: (percent: number) => void) {
     if (!file.size || file.size > videoResizeMaxBytes) throw new Error("请选择 160 MB 以内的视频");
@@ -22,8 +23,8 @@ export async function resizeVideo(file: File, requestedScale: 1.5 | 2, signal: A
         const duration = Number(probe.format?.duration);
         if (!source?.width || !source.height || !Number.isFinite(duration) || duration <= 0) throw new Error("文件没有可处理的视频轨");
         if (duration > 120) throw new Error("本机放大支持 2 分钟以内的视频，请先截取所需片段");
-        const scale = Math.min(requestedScale, 3840 / Math.max(source.width, source.height), 2160 / Math.min(source.width, source.height));
-        if (scale <= 1) throw new Error("源视频已达到本机放大的 4K 上限");
+        const scale = localUpscaleFactor(source.width, source.height, requestedScale);
+        if (!scale) throw new Error("源视频已达到本机放大的 4K 上限");
 
         let reported = 0;
         encoder.on("progress", ({ time }) => {
