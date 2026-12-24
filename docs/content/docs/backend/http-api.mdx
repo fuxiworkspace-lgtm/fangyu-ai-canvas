@@ -273,6 +273,9 @@ Agent 通过 `mcp_list_tools` 分三步读取连接目录、指定连接的工�
 | `DELETE /api/admin/channel-websites/:id` | 仅允许删除空网站，返回 `data.ok` |
 | `POST /api/admin/channels`、`PATCH /api/admin/channels/:id` | 原合同增加 `websiteId`；编辑可携带 `expectedUpdatedAt`。关联网站后公共连接从网站取得，Key 凭据和模型独立 |
 | `GET /api/admin/channels/:id/catalog-status` | 返回最近目录 `models/readAt?/stale`，不请求上游 |
+| `GET/PUT /api/admin/channel-websites/:id/merchant-catalog` | 读取或保存网站挂牌接口 `endpoint`，空字符串恢复自动发现。GET 子路径 `/test?upstream=型号` 可在导入模型前测试。 |
+| `GET /api/admin/channels/:id/models/:modelId/merchant-listings` | 读取上游型号和页码对应的公开挂牌。接口未发现返回 `unsupported`，访问错误返回 502。 |
+| `PUT /api/admin/channels/:id/models/:modelId/merchant-mark` | 自动标记保存时重新核对挂牌。手动标记提交 `upstream/kind=manual/merchantName/sourceUrl`，两个挂牌编号同时为零可清除。 |
 | `POST /api/admin/channels/:id/models/fetch` | 读取该 Key 的目录，返回 `models/added/retained/missing/firstRead/baselineReset/readAt/previousReadAt?`；缺失型号不会自动删除 |
 | `GET /api/admin/channels/:id/protocol-suggestion` | 查询参数 `providerModelKey/capability`；返回 `protocol?`、`source`（`selection/history/conflict/none/invalid`）、`candidates`、`reason?`、`selectedAt?`。建议不等于明确选择 |
 | `POST /api/admin/channels/:id/models/batch-update`、`POST /api/admin/channel-models/batch-update` | `{models:[{modelId,priceVersion,capabilityVersion,updatedAt,changes}]}`，分别限定单 Key 或允许跨 Key；返回 `data.updated` |

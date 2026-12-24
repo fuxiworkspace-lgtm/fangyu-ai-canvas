@@ -5,12 +5,9 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
-	"io"
 	"net/http"
 	"net/url"
-	"strconv"
 	"strings"
-	"time"
 
 	"yingce/backend/internal/model"
 )
@@ -18,14 +15,16 @@ import (
 const a6MarketURL = "https://a6api.cc/api/marketplace/public/channels/search"
 
 type a6MerchantMark struct {
+	Base    string                  `json:"base,omitempty"`
 	ModelID string                  `json:"modelId"`
 	Listing model.A6MerchantListing `json:"listing"`
 }
 
 type A6MerchantPage struct {
-	Items []model.A6MerchantListing `json:"items"`
-	Total int                       `json:"total"`
-	Stale bool                      `json:"stale"`
+	Unsupported bool                      `json:"unsupported,omitempty"`
+	Items       []model.A6MerchantListing `json:"items"`
+	Total       int                       `json:"total"`
+	Stale       bool                      `json:"stale"`
 }
 
 func a6MarketChannel(base string) bool {
@@ -63,12 +62,12 @@ func a6MarkKey(channelID, modelID, upstream string) string {
 }
 
 func (s *Service) attachA6Marks(channel *model.ModelChannel, items []model.ChannelModel) error {
-	if !a6MarketChannel(channel.BaseURL) || len(items) == 0 {
+	if len(items) == 0 {
 		return nil
 	}
 	byID := make(map[string]*model.ChannelModel, len(items))
 	for i := range items {
-		items[i].A6Market = true
+		items[i].A6Market = a6MarketChannel(channel.BaseURL)
 		byID[items[i].ID] = &items[i]
 	}
 	settings, err := s.repo.SystemSettingsWithPrefix(a6MarkPrefix(channel.ID), -1)
@@ -81,6 +80,9 @@ func (s *Service) attachA6Marks(channel *model.ModelChannel, items []model.Chann
 			return err
 		}
 		item := byID[mark.ModelID]
+		if (mark.Base == "" && !a6MarketChannel(channel.BaseURL)) || (mark.Base != "" && mark.Base != merchantBaseID(channel.BaseURL)) {
+			continue
+		}
 		if item == nil || !a6HasModel(item, mark.Listing.ModelName) {
 			continue
 		}
@@ -92,103 +94,92 @@ func (s *Service) attachA6Marks(channel *model.ModelChannel, items []model.Chann
 	return nil
 }
 
-func (s *Service) checkA6MerchantModel(actor *model.User, channelID, modelID, upstream string) error {
+func (s *Service) merchantModelChannel(actor *model.User, channelID, modelID, upstream string) (*model.ModelChannel, error) {
 	if err := s.RequireAdmin(actor); err != nil {
-		return err
+		return nil, err
 	}
 	channel, err := s.repo.AdminSystemChannel(channelID)
 	if err != nil {
-		return err
-	}
-	if !a6MarketChannel(channel.BaseURL) {
-		return BadAuthRequest("该渠道未使用 A6API")
+		return nil, err
 	}
 	item, err := s.repo.ChannelModelByID(channelID, modelID)
 	if err != nil {
-		return err
-	}
-	if !a6HasModel(item, upstream) {
-		return BadAuthRequest("上游型号已变化，请刷新模型列表")
-	}
-	return nil
-}
-
-func fetchA6Listings(ctx context.Context, client *http.Client, endpoint, upstream string, page int, channelID int64) (*A6MerchantPage, error) {
-	ctx, cancel := context.WithTimeout(ctx, 12*time.Second)
-	defer cancel()
-	q := url.Values{"model": {upstream}, "page": {strconv.Itoa(page)}, "page_size": {"20"}}
-	if channelID > 0 {
-		q.Set("channel_id", strconv.FormatInt(channelID, 10))
-	}
-	req, err := http.NewRequestWithContext(ctx, http.MethodGet, endpoint+"?"+q.Encode(), nil)
-	if err != nil {
 		return nil, err
 	}
-	resp, err := client.Do(req)
-	if err != nil {
-		return nil, NewAppError(502, "暂时无法连接 A6API 模型广场，请重试")
+	if !a6HasModel(item, upstream) {
+		return nil, BadAuthRequest("上游型号已变化，请刷新模型列表")
 	}
-	defer resp.Body.Close()
-	var payload struct {
-		Success bool `json:"success"`
-		Data    *struct {
-			Items []struct {
-				model.A6MerchantListing
-				Availability int `json:"listing_availability"`
-			} `json:"items"`
-			Total int  `json:"total"`
-			Stale bool `json:"stale"`
-		} `json:"data"`
-	}
-	if resp.StatusCode != http.StatusOK || json.NewDecoder(io.LimitReader(resp.Body, 4<<20)).Decode(&payload) != nil || !payload.Success || payload.Data == nil || payload.Data.Items == nil {
-		return nil, NewAppError(502, "A6API 未返回有效的商家清单，请重试")
-	}
-	result := &A6MerchantPage{Items: []model.A6MerchantListing{}, Total: payload.Data.Total, Stale: payload.Data.Stale}
-	for _, row := range payload.Data.Items {
-		if row.ModelName == upstream && row.Availability == 1 && row.ListingID > 0 && row.SupplierID > 0 && row.ChannelID > 0 && (channelID == 0 || row.ChannelID == channelID) {
-			result.Items = append(result.Items, row.A6MerchantListing)
-		}
-	}
-	return result, nil
+	return channel, nil
 }
 
 var a6PublicClient = &http.Client{CheckRedirect: func(*http.Request, []*http.Request) error { return http.ErrUseLastResponse }}
 
 func (s *Service) AdminA6Listings(ctx context.Context, actor *model.User, channelID, modelID, upstream string, page int) (*A6MerchantPage, error) {
-	if err := s.checkA6MerchantModel(actor, channelID, modelID, upstream); err != nil {
+	channel, err := s.merchantModelChannel(actor, channelID, modelID, upstream)
+	if err != nil {
 		return nil, err
 	}
-	if page < 1 || page > 1000 {
-		return nil, BadAuthRequest("页码无效")
+	return s.publicMerchantListings(ctx, channel.WebsiteID, channel.BaseURL, upstream, page, 0)
+}
+
+func (s *Service) persistMerchant(actor *model.User, channel *model.ModelChannel, modelID string, listing model.A6MerchantListing) (*model.A6MerchantListing, error) {
+	body, err := json.Marshal(a6MerchantMark{Base: merchantBaseID(channel.BaseURL), ModelID: modelID, Listing: listing})
+	if err != nil {
+		return nil, err
 	}
-	return fetchA6Listings(ctx, a6PublicClient, a6MarketURL, upstream, page, 0)
+	err = s.repo.SaveSystemSetting(&model.SystemSetting{Key: a6MarkKey(channel.ID, modelID, listing.ModelName), ValueJSON: string(body), UpdatedBy: actor.ID})
+	return &listing, err
 }
 
 func (s *Service) SetAdminA6Mark(ctx context.Context, actor *model.User, channelID, modelID, upstream string, listingID, supplierChannelID int64) (*model.A6MerchantListing, error) {
-	if err := s.checkA6MerchantModel(actor, channelID, modelID, upstream); err != nil {
+	channel, err := s.merchantModelChannel(actor, channelID, modelID, upstream)
+	if err != nil {
 		return nil, err
 	}
-	key := a6MarkKey(channelID, modelID, upstream)
 	if listingID == 0 && supplierChannelID == 0 {
-		return nil, s.repo.DeleteSystemSetting(key)
+		return nil, s.repo.DeleteSystemSetting(a6MarkKey(channelID, modelID, upstream))
 	}
 	if listingID <= 0 || supplierChannelID <= 0 {
 		return nil, BadAuthRequest("请选择有效商家挂牌")
 	}
-	page, err := fetchA6Listings(ctx, a6PublicClient, a6MarketURL, upstream, 1, supplierChannelID)
+	page, err := s.publicMerchantListings(ctx, channel.WebsiteID, channel.BaseURL, upstream, 1, supplierChannelID)
 	if err != nil {
 		return nil, err
 	}
 	for _, listing := range page.Items {
-		if listing.ListingID != listingID {
-			continue
+		if listing.ListingID == listingID && listing.ChannelID == supplierChannelID {
+			return s.persistMerchant(actor, channel, modelID, listing)
 		}
-		body, err := json.Marshal(a6MerchantMark{ModelID: modelID, Listing: listing})
-		if err != nil {
-			return nil, err
-		}
-		err = s.repo.SaveSystemSetting(&model.SystemSetting{Key: key, ValueJSON: string(body), UpdatedBy: actor.ID})
-		return &listing, err
 	}
 	return nil, BadAuthRequest("这条挂牌已变化，请重新查询商家")
+}
+
+func (s *Service) SetMerchantReference(ctx context.Context, actor *model.User, channelID, modelID, upstream, ref string, page int) (*model.A6MerchantListing, error) {
+	channel, err := s.merchantModelChannel(actor, channelID, modelID, upstream)
+	if err != nil {
+		return nil, err
+	}
+	listings, err := s.publicMerchantListings(ctx, channel.WebsiteID, channel.BaseURL, upstream, page, 0)
+	if err != nil {
+		return nil, err
+	}
+	for _, listing := range listings.Items {
+		if ref != "" && listing.Reference == ref {
+			return s.persistMerchant(actor, channel, modelID, listing)
+		}
+	}
+	return nil, BadAuthRequest("这条挂牌已变化，请重新查询商家")
+}
+
+func (s *Service) SetManualMerchant(actor *model.User, channelID, modelID, upstream, name, link string) (*model.A6MerchantListing, error) {
+	channel, err := s.merchantModelChannel(actor, channelID, modelID, upstream)
+	if err != nil {
+		return nil, err
+	}
+	name = strings.TrimSpace(name)
+	link = merchantLink(strings.TrimSpace(link))
+	if name == "" || len([]rune(name)) > 120 || link == "" {
+		return nil, BadAuthRequest("请填写商家名称（最多 120 字）和完整的 HTTP 或 HTTPS 来源链接")
+	}
+	return s.persistMerchant(actor, channel, modelID, model.A6MerchantListing{Kind: "manual", ModelName: upstream, SupplierName: name, SourceURL: link})
 }

@@ -274,6 +274,8 @@ SQLite 写事务与 PostgreSQL 行锁串行化同一对话的修订检查；读�
 
 版本 97 `channel_websites` 新增网站、模型目录快照和协议选择记录，并为 `model_channels` 增加带索引的 `website_id`。迁移保留原渠道、模型、价格档、加密凭据和业务引用的 ID，不改写既有 1–96 版本的迁移校验和。
 
+公开挂牌接口的自定义地址保存在 `system_settings`，按网站 ID 和连接地址摘要区分。自动和手动商家标记沿用 `a6mark:` 存储键，按渠道、模型和上游型号保存。新标记记录连接地址摘要，历史 A6API 标记仍可读取。
+
 | 表 / 列 | 用途 | 边界 |
 | --- | --- | --- |
 | `channel_websites` | 网站名称、完整 Base URL、目录格式、代理和公共请求头 | 不存 Key；只有 `Anthropic-Version`、`OpenAI-Beta` 可作为公共头跨组共享 |

@@ -25,6 +25,7 @@ import "./channels-page.css";
 import { Select } from "@/components/ui/base/select";
 import { listAdminChannelWebsites, deleteAdminChannelWebsite, type ChannelWebsite } from "@/services/api/channel-websites";
 import { ChannelWebsiteDialog } from "./channel-website-dialog";
+import { MerchantSiteSettings } from "./merchant-site-settings";
 import { CreationModelCatalogDialog } from "./creation-model-catalog-dialog";
 import { useChannelKeySort } from "./use-channel-key-sort";
 
@@ -557,6 +558,7 @@ export default function ChannelsPage() {
                                         <p className="truncate text-xs text-foreground/50">{selectedWebsite.baseUrl}</p>
                                     </div>
                                     <Button onClick={() => setWebsiteDialog(selectedWebsite)}>编辑网站</Button>
+                                    <MerchantSiteSettings key={selectedWebsite.id} website={selectedWebsite} />
                                     {selectedWebsite.keyCount === 0 && (
                                         <Button
                                             danger

@@ -86,6 +86,9 @@ export type CreditPolicy = {
 };
 
 export type A6MerchantListing = {
+    kind?: "catalog" | "manual";
+    reference?: string;
+    source_url?: string;
     listing_id: number;
     supplier_id: number;
     channel_id: number;
@@ -435,10 +438,13 @@ function merchantModelPath(item: Pick<ChannelModel, "id" | "channelId">) {
     return `/admin/channels/${encodeURIComponent(item.channelId)}/models/${encodeURIComponent(item.id)}`;
 }
 export function getA6MerchantListings(item: ChannelModel, upstream: string, page: number) {
-    return http.get<{ items: A6MerchantListing[]; total: number; stale: boolean }>(`${merchantModelPath(item)}/merchant-listings?${new URLSearchParams({ upstream, page: String(page) })}`);
+    return http.get<MerchantPage>(`${merchantModelPath(item)}/merchant-listings?${new URLSearchParams({ upstream, page: String(page) })}`);
 }
-export function saveA6MerchantMark(item: ChannelModel, upstream: string, listing: A6MerchantListing | null) {
-    return http.put<{ mark: A6MerchantListing | null }>(`${merchantModelPath(item)}/merchant-mark`, { upstream, listingId: listing?.listing_id ?? 0, supplierChannelId: listing?.channel_id ?? 0 });
+export type MerchantPage = { items: A6MerchantListing[]; total: number; stale: boolean; unsupported?: boolean };
+export type ManualMerchant = { kind: "manual"; merchantName: string; sourceUrl: string };
+export function saveA6MerchantMark(item: ChannelModel, upstream: string, listing: A6MerchantListing | ManualMerchant | null, page: number) {
+    const details = listing && "merchantName" in listing ? listing : listing?.reference ? { kind: "catalog", reference: listing.reference, page } : { listingId: listing?.listing_id ?? 0, supplierChannelId: listing?.channel_id ?? 0 };
+    return http.put<{ mark: A6MerchantListing | null }>(`${merchantModelPath(item)}/merchant-mark`, { upstream, ...details });
 }
 
 export function listAdminChannelModels(channelId: string) {

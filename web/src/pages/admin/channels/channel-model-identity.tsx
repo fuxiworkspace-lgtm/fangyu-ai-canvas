@@ -32,7 +32,7 @@ export function ChannelModelIdentity({ item, onMerchantSaved }: { item: ChannelM
                         )
                     }
                 />
-                {item.a6Market && <A6MerchantMarker item={item} onSaved={onMerchantSaved} />}
+                <A6MerchantMarker item={item} onSaved={onMerchantSaved} />
             </div>
         </div>
     );
