@@ -85,7 +85,19 @@ export type CreditPolicy = {
     modelMultiplierBasisPoints: Record<string, number>;
 };
 
+export type A6MerchantListing = {
+    listing_id: number;
+    supplier_id: number;
+    channel_id: number;
+    model_name: string;
+    supplier_name: string;
+    channel_name: string;
+    description: string;
+};
+
 export type ChannelModel = {
+    a6Market?: boolean;
+    a6Marks?: Record<string, A6MerchantListing>;
     id: string;
     channelId: string;
     modelKey: string;
@@ -417,6 +429,16 @@ export function getAdminEmailSetting() {
 
 export function updateAdminEmailSetting(input: Partial<EmailSetting>) {
     return http.patch<{ setting: EmailSetting }>("/admin/settings/email", input);
+}
+
+function merchantModelPath(item: Pick<ChannelModel, "id" | "channelId">) {
+    return `/admin/channels/${encodeURIComponent(item.channelId)}/models/${encodeURIComponent(item.id)}`;
+}
+export function getA6MerchantListings(item: ChannelModel, upstream: string, page: number) {
+    return http.get<{ items: A6MerchantListing[]; total: number; stale: boolean }>(`${merchantModelPath(item)}/merchant-listings?${new URLSearchParams({ upstream, page: String(page) })}`);
+}
+export function saveA6MerchantMark(item: ChannelModel, upstream: string, listing: A6MerchantListing | null) {
+    return http.put<{ mark: A6MerchantListing | null }>(`${merchantModelPath(item)}/merchant-mark`, { upstream, listingId: listing?.listing_id ?? 0, supplierChannelId: listing?.channel_id ?? 0 });
 }
 
 export function listAdminChannelModels(channelId: string) {

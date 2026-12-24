@@ -108,7 +108,8 @@ func (s *Service) AdminChannelModels(actor *model.User, channelID string) ([]mod
 	if err := s.RequireAdmin(actor); err != nil {
 		return nil, err
 	}
-	if _, err := s.adminSystemChannel(channelID); err != nil {
+	channel, err := s.adminSystemChannel(channelID)
+	if err != nil {
 		return nil, err
 	}
 	items, err := s.ensureChannelModels(channelID, true)
@@ -126,7 +127,7 @@ func (s *Service) AdminChannelModels(actor *model.User, channelID string) ([]mod
 			return nil, err
 		}
 	}
-	return items, nil
+	return items, s.attachA6Marks(channel, items)
 }
 
 func (s *Service) SystemChannelModel(channelID string, modelKey string) (*model.ChannelModel, error) {

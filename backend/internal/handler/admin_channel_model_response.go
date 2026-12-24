@@ -9,6 +9,8 @@ type adminChannelModelPriceTier struct {
 }
 
 type adminChannelModelResponse struct {
+	A6Market bool                               `json:"a6Market,omitempty"`
+	A6Marks  map[string]model.A6MerchantListing `json:"a6Marks,omitempty"`
 	model.ChannelModel
 	PriceTiers []adminChannelModelPriceTier `json:"priceTiers"`
 }
@@ -18,7 +20,7 @@ func adminChannelModel(item model.ChannelModel) adminChannelModelResponse {
 	for _, tier := range item.PriceTiers {
 		tiers = append(tiers, adminChannelModelPriceTier{ChannelModelPriceTier: tier, CostPricing: tier.CostPricing})
 	}
-	return adminChannelModelResponse{ChannelModel: item, PriceTiers: tiers}
+	return adminChannelModelResponse{ChannelModel: item, PriceTiers: tiers, A6Market: item.A6Market, A6Marks: item.A6Marks}
 }
 
 type adminChannelModelListResponse struct {

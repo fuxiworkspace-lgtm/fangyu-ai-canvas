@@ -4424,6 +4424,42 @@ paths:
         "400": {$ref: "#/components/responses/Error"}
         "401": {$ref: "#/components/responses/Error"}
         "403": {$ref: "#/components/responses/Error"}
+  /admin/channels/{id}/models/{modelId}/merchant-listings:
+    parameters:
+      - {in: path, name: id, required: true, schema: {type: string}}
+      - {in: path, name: modelId, required: true, schema: {type: string}}
+    get:
+      tags: [admin]
+      summary: 按模型或规格使用的上游型号查询 A6API 公开商家挂牌
+      parameters:
+        - {in: query, name: upstream, required: true, schema: {type: string}}
+        - {in: query, name: page, schema: {type: integer, minimum: 1, maximum: 1000, default: 1}}
+      responses:
+        "200": {description: 返回 items、total、stale。每页最多 20 条挂牌。}
+        "403": {$ref: "#/components/responses/Error"}
+        "502": {$ref: "#/components/responses/Error"}
+  /admin/channels/{id}/models/{modelId}/merchant-mark:
+    parameters:
+      - {in: path, name: id, required: true, schema: {type: string}}
+      - {in: path, name: modelId, required: true, schema: {type: string}}
+    put:
+      tags: [admin]
+      summary: 核对公开挂牌并保存管理员渠道标记，两个编号均为零时清除
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [upstream, listingId, supplierChannelId]
+              properties:
+                upstream: {type: string}
+                listingId: {type: integer, minimum: 0}
+                supplierChannelId: {type: integer, minimum: 0}
+      responses:
+        "200": {description: 信封 data.mark 为已保存的公开挂牌信息或 null。标记仅用于后台反查。}
+        "400": {$ref: "#/components/responses/Error"}
+        "403": {$ref: "#/components/responses/Error"}
   /admin/channels/{id}/catalog-status:
     get:
       tags: [admin]

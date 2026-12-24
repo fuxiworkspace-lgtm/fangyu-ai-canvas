@@ -1,3 +1,4 @@
+import { a6MerchantSearchText } from "./a6-merchant-marker";
 import { App, Button, Grid, Space } from "antd";
 import type { ColumnsType } from "antd/es/table";
 import { ListOrdered, Pencil, Power, Search } from "lucide-react";
@@ -223,7 +224,7 @@ export function AllChannelModelsPanel({
         return items
             .filter((item) => {
                 if (groupFilter && (item.displayName?.trim() || "未分类") !== groupFilter) return false;
-                if (query && !`${item.modelKey} ${item.providerModelKey} ${item.displayName} ${item.channelLabel || ""}`.toLowerCase().includes(query)) return false;
+                if (query && !`${item.modelKey} ${item.providerModelKey} ${item.displayName} ${item.channelLabel || ""} ${a6MerchantSearchText(item)}`.toLowerCase().includes(query)) return false;
                 if (capability !== "all" && item.capability !== capability) return false;
                 if (channelFilter !== "all" && item.channelId !== channelFilter) return false;
                 if (status === "enabled" && !(item.enabled && item.channelEnabled)) return false;
@@ -284,7 +285,7 @@ export function AllChannelModelsPanel({
             title: "模型",
             width: 254,
             fixed: screens.md ? "left" : undefined,
-            render: (_, item) => <ChannelModelIdentity item={item} />,
+            render: (_, item) => <ChannelModelIdentity item={item} onMerchantSaved={refreshSavedModels} />,
         },
         {
             title: "渠道",

@@ -1,3 +1,4 @@
+import { a6MarketLink, a6MerchantSearchText, isA6MarketChannel } from "../channels/a6-merchant-marker";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { App, Button, Checkbox, Grid, Input, Space } from "antd";
 import { AdminModal } from "@/pages/admin/ui/overlays";
@@ -327,7 +328,7 @@ export function ChannelModelManager({
         {
             title: "模型",
             width: 260,
-            render: (_, item) => <ChannelModelIdentity item={item} />,
+            render: (_, item) => <ChannelModelIdentity item={item} onMerchantSaved={() => reload(true)} />,
         },
         { title: "描述 / 标签", key: "details", width: 200, render: (_, item) => <ChannelModelDetailsCell description={item.description} tags={item.tags} /> },
         {
@@ -370,7 +371,7 @@ export function ChannelModelManager({
 
     const filteredItems = items.filter((item) => {
         const query = keyword.trim().toLowerCase();
-        if (query && !`${item.modelKey} ${item.providerModelKey} ${item.displayName} ${item.channelLabel || ""}`.toLowerCase().includes(query)) return false;
+        if (query && !`${item.modelKey} ${item.providerModelKey} ${item.displayName} ${item.channelLabel || ""} ${a6MerchantSearchText(item)}`.toLowerCase().includes(query)) return false;
         if (capability !== "all" && item.capability !== capability) return false;
         if (status === "enabled" && !item.enabled) return false;
         if (status === "disabled" && item.enabled) return false;
@@ -389,10 +390,16 @@ export function ChannelModelManager({
     const visibleFetchModels = filterImportModels(fetchPreviewModels, fetchKeyword);
     const allVisibleFetchModelsSelected = visibleFetchModels.length > 0 && visibleFetchModels.every((name) => selectedFetchModels.includes(name));
     const selectedVisibleFetchCount = visibleFetchModels.filter((name) => selectedFetchModels.includes(name)).length;
+    const showMarketLinks = isA6MarketChannel(channel.baseUrl);
     const fetchModelOptions = visibleFetchModels.map((name) => ({
         label: (
             <span className="break-all">
                 {name}
+                {showMarketLinks && (
+                    <a className="ml-2 text-xs" href={a6MarketLink(name)} target="_blank" rel="noreferrer" onClick={(event) => event.stopPropagation()}>
+                        查看商家
+                    </a>
+                )}
                 {catalogDiff?.added?.includes(name) ? " · 新增" : catalogDiff?.retained?.includes(name) ? " · 仍在目录" : ""}
             </span>
         ),

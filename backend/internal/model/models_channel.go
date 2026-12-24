@@ -41,24 +41,26 @@ type ChannelModelTag struct {
 }
 
 type ChannelModel struct {
-	ID                           string               `json:"id" gorm:"primaryKey;size:36"`
-	ChannelID                    string               `json:"channelId" gorm:"size:36;index;uniqueIndex:idx_channel_model_key_active,priority:1,where:deleted_at IS NULL"`
-	ModelKey                     string               `json:"modelKey" gorm:"size:120;uniqueIndex:idx_channel_model_key_active,priority:2,where:deleted_at IS NULL"`
-	ProviderModelKey             string               `json:"providerModelKey" gorm:"size:120"`
-	DisplayName                  string               `json:"displayName" gorm:"size:160"`
-	ChannelLabel                 string               `json:"channelLabel" gorm:"size:80;not null;default:''"`
-	Tags                         []ChannelModelTag    `json:"tags" gorm:"serializer:json;type:text;not null;default:'[]'"`
-	Description                  string               `json:"description" gorm:"size:500;not null;default:''"`
-	SortOrder                    int                  `json:"sortOrder" gorm:"not null;default:0"`
-	Icon                         string               `json:"icon" gorm:"size:80"`
-	Capability                   string               `json:"capability" gorm:"size:32;index"`
-	Protocol                     ChannelInterfaceType `json:"protocol" gorm:"size:64;index"`
-	ProtocolRelease              string               `json:"protocolRelease,omitempty" gorm:"size:64;index"`
-	BillingMode                  string               `json:"billingMode" gorm:"size:32"`
-	UnitPriceMicrocredits        int64                `json:"unitPriceMicrocredits"`
-	InputTokenPriceMicrocredits  int64                `json:"inputTokenPriceMicrocredits"`
-	OutputTokenPriceMicrocredits int64                `json:"outputTokenPriceMicrocredits"`
-	CachedTokenPriceMicrocredits int64                `json:"cachedTokenPriceMicrocredits"`
+	A6Market                     bool                         `json:"-" gorm:"-"`
+	A6Marks                      map[string]A6MerchantListing `json:"-" gorm:"-"`
+	ID                           string                       `json:"id" gorm:"primaryKey;size:36"`
+	ChannelID                    string                       `json:"channelId" gorm:"size:36;index;uniqueIndex:idx_channel_model_key_active,priority:1,where:deleted_at IS NULL"`
+	ModelKey                     string                       `json:"modelKey" gorm:"size:120;uniqueIndex:idx_channel_model_key_active,priority:2,where:deleted_at IS NULL"`
+	ProviderModelKey             string                       `json:"providerModelKey" gorm:"size:120"`
+	DisplayName                  string                       `json:"displayName" gorm:"size:160"`
+	ChannelLabel                 string                       `json:"channelLabel" gorm:"size:80;not null;default:''"`
+	Tags                         []ChannelModelTag            `json:"tags" gorm:"serializer:json;type:text;not null;default:'[]'"`
+	Description                  string                       `json:"description" gorm:"size:500;not null;default:''"`
+	SortOrder                    int                          `json:"sortOrder" gorm:"not null;default:0"`
+	Icon                         string                       `json:"icon" gorm:"size:80"`
+	Capability                   string                       `json:"capability" gorm:"size:32;index"`
+	Protocol                     ChannelInterfaceType         `json:"protocol" gorm:"size:64;index"`
+	ProtocolRelease              string                       `json:"protocolRelease,omitempty" gorm:"size:64;index"`
+	BillingMode                  string                       `json:"billingMode" gorm:"size:32"`
+	UnitPriceMicrocredits        int64                        `json:"unitPriceMicrocredits"`
+	InputTokenPriceMicrocredits  int64                        `json:"inputTokenPriceMicrocredits"`
+	OutputTokenPriceMicrocredits int64                        `json:"outputTokenPriceMicrocredits"`
+	CachedTokenPriceMicrocredits int64                        `json:"cachedTokenPriceMicrocredits"`
 	// CacheWriteTokenPriceMicrocredits 是写入提示词缓存（Anthropic cache_creation 等）的每百万 Token 价格，0 表示不单独收费。
 	CacheWriteTokenPriceMicrocredits int64 `json:"cacheWriteTokenPriceMicrocredits" gorm:"not null;default:0"`
 	PriceConfigured                  bool  `json:"priceConfigured" gorm:"index"`
