@@ -173,14 +173,14 @@ export function NewRemakeForm({ userId, admin, onClose, onCreated }: FormProps &
                     </p>
                 </div>
             </section>
-            <section className="min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-6" aria-label="拆解设置">
+            <section className="@container min-w-0 space-y-4 rounded-2xl border border-border bg-card p-4 sm:p-6" aria-label="拆解设置">
                 <h2 className="text-lg font-semibold">拆解设置</h2>
-                <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
-                    <label className="text-sm">
-                        成片比例
+                <div className="grid grid-cols-1 gap-3 @min-[24rem]:grid-cols-3">
+                    <label className="grid min-w-0 content-start gap-1 text-sm leading-5">
+                        <span>成片比例</span>
                         <Select
                             aria-label="成片比例"
-                            className="mt-1 w-full"
+                            className="!w-full"
                             value={ratio}
                             disabled={busy}
                             options={["9:16", "16:9", "1:1", "3:4", "4:3"].map((value) => ({ value, label: value }))}
@@ -190,10 +190,10 @@ export function NewRemakeForm({ userId, admin, onClose, onCreated }: FormProps &
                             }}
                         />
                     </label>
-                    <label className="text-sm">
-                        目标段长（秒）
+                    <label className="grid min-w-0 content-start gap-1 text-sm leading-5">
+                        <span>目标段长（秒）</span>
                         <InputNumber
-                            className="mt-1 w-full"
+                            className="!w-full"
                             value={seconds}
                             min={4}
                             max={60}
@@ -205,10 +205,10 @@ export function NewRemakeForm({ userId, admin, onClose, onCreated }: FormProps &
                             }}
                         />
                     </label>
-                    <label className="text-sm">
-                        {layout === "whole" || (layout === "auto" && files.length === 1) ? "原片预算（积分）" : "每集预算（积分）"}
+                    <label className="grid min-w-0 content-start gap-1 text-sm leading-5">
+                        <span>{layout === "whole" || (layout === "auto" && files.length === 1) ? "原片预算（积分）" : "每集预算（积分）"}</span>
                         <InputNumber
-                            className="mt-1 w-full"
+                            className="!w-full"
                             value={budget}
                             min={0.000001}
                             max={1_000_000}
@@ -220,11 +220,11 @@ export function NewRemakeForm({ userId, admin, onClose, onCreated }: FormProps &
                         />
                     </label>
                 </div>
-                <label className="block text-sm">
-                    视频理解模型
+                <label className="grid min-w-0 gap-1 text-sm leading-5">
+                    <span>视频理解模型</span>
                     <Select
                         aria-label="视频理解模型"
-                        className="mt-1 w-full"
+                        className="!w-full"
                         value={choice ? modelKey(choice.choice) : undefined}
                         disabled={busy}
                         loading={catalog.isPending}
