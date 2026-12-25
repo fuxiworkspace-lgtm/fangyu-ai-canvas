@@ -181,6 +181,16 @@ export const frFR: DeepStringRecord<typeof zhCN> = {
     },
     assets: {
         official: {
+            topicLabel: "Usage créatif",
+            topics: {
+                people: "Personnages et jeu",
+                sets: "Décors et accessoires",
+                style: "Styles et effets",
+                camera: "Prise de vues",
+                sound: "Voix et son",
+                examples: "Exemples et modèles",
+                other: "Autres ressources",
+            },
             source: "Source des ressources",
             personal: "Mes ressources",
             title: "Ressources officielles",

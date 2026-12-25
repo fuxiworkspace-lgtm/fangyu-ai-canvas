@@ -27,6 +27,8 @@ import type { AssetCategory } from "@/lib/asset-category";
 import type { ProjectCharacterDetail } from "@/services/api/projects";
 
 export type OfficialAssetMediaType = "image" | "video" | "audio" | "entity";
+export const officialAssetTopics = ["people", "sets", "style", "camera", "sound", "examples", "other"] as const;
+export type OfficialAssetTopic = (typeof officialAssetTopics)[number];
 export type OfficialAssetStatus = "draft" | "published" | "unpublished";
 
 export type OfficialAsset = {
@@ -36,6 +38,7 @@ export type OfficialAsset = {
     description: string;
     mediaType: OfficialAssetMediaType;
     category: AssetCategory;
+    browseTopic?: OfficialAssetTopic;
     tags: string[];
     sourceName: string;
     sourceUrl: string;
@@ -60,6 +63,7 @@ export type OfficialAssetPage = {
     items: OfficialAsset[];
     kindCounts: Record<string, number>;
     categoryCounts: Record<string, number>;
+    topicCounts?: Partial<Record<OfficialAssetTopic, number>>;
     page: number;
     pageSize: number;
     total: number;
@@ -73,6 +77,7 @@ export type OfficialAssetListParams = {
     q?: string;
     mediaType?: OfficialAssetMediaType | "all";
     category?: AssetCategory | "all";
+    topic?: OfficialAssetTopic | "all";
     tag?: string;
 };
 
@@ -179,6 +184,7 @@ export async function fetchOfficialAssets(params: OfficialAssetListParams, signa
         params: compactApiParams({
             page: params.page,
             pageSize: params.pageSize,
+            topic: params.topic,
             q: params.q,
             mediaType: params.mediaType === "all" ? undefined : params.mediaType,
             category: params.category === "all" ? undefined : params.category,

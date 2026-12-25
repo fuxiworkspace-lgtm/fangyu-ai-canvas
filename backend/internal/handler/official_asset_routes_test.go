@@ -295,6 +295,52 @@ func TestOfficialAssetMediaFilterSupportsPublishedKinds(t *testing.T) {
 	}
 }
 
+func TestOfficialAssetBrowseTopics(t *testing.T) {
+	env := setupOfficialAssetTestEnv(t)
+	for _, tc := range []struct{ kind, category, tags, want string }{
+		{"image", "material", `["音色头像","内置配音音色"]`, "people"},
+		{"audio", "character", `["内置配音音色"]`, "sound"},
+		{"image", "prop", `[]`, "sets"},
+		{"image", "material", `["平台示例","运镜模板"]`, "camera"},
+		{"image", "material", `["原始风格"]`, "style"},
+		{"image", "material", `["营销模板"]`, "examples"},
+		{"image", "material", `["风格未确认"]`, "other"},
+	} {
+		if err := env.db.Model(&model.OfficialAsset{}).Where("id = ?", "oa-published-image").Updates(map[string]any{
+			"media_type": tc.kind, "category": tc.category, "tags_json": tc.tags,
+		}).Error; err != nil {
+			t.Fatal(err)
+		}
+		path := "/api/official-assets?topic=" + tc.want + "&mediaType=" + tc.kind + "&pageSize=1"
+		status, envelope := env.call(t, http.MethodGet, path, nil, env.userCookie)
+		var page struct {
+			Items       []struct{ BrowseTopic string }
+			Total       int
+			TopicCounts map[string]int
+		}
+		if err := json.Unmarshal(envelope.Data, &page); err != nil {
+			t.Fatal(err)
+		}
+		if status != http.StatusOK || page.Total != 1 || len(page.Items) != 1 || page.Items[0].BrowseTopic != tc.want || page.TopicCounts[tc.want] != 1 || len(page.TopicCounts) != 1 {
+			t.Fatalf("%s: %d %s", path, status, envelope.Data)
+		}
+	}
+	status, envelope := env.call(t, http.MethodGet, "/api/official-assets?topic=sets&pageSize=1", nil, env.userCookie)
+	var page struct {
+		Total       int
+		TopicCounts map[string]int
+	}
+	if err := json.Unmarshal(envelope.Data, &page); err != nil {
+		t.Fatal(err)
+	}
+	if status != http.StatusOK || page.Total != 1 || page.TopicCounts["sets"] != 1 || page.TopicCounts["other"] != 1 || len(page.TopicCounts) != 2 {
+		t.Fatalf("published sibling counts: %s", envelope.Data)
+	}
+	if status, _ := env.call(t, http.MethodGet, "/api/official-assets?topic=unknown", nil, env.userCookie); status != http.StatusBadRequest {
+		t.Fatalf("invalid topic: %d", status)
+	}
+}
+
 func TestOfficialAssetsAdminForbidden(t *testing.T) {
 	env := setupOfficialAssetTestEnv(t)
 	env.requireOfficialAssetPluginGate(t)

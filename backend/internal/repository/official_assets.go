@@ -29,10 +29,24 @@ import (
 type OfficialAssetPageFilter struct {
 	MediaType string
 	Category  string
+	Topic     string
 	Tag       string
 	Query     string
 	Status    string
 }
+
+// 浏览用途独立于导入个人库时使用的业务分类。整标签匹配，避免片名、
+// 描述和配音台词中偶然出现的词改变归属。列表、计数和详情共用同一规则。
+const officialAssetTopicSQL = `CASE
+ WHEN media_type = 'audio' THEN 'sound'
+ WHEN media_type = 'entity' OR category = 'character' OR tags_json LIKE '%"音色头像"%' OR tags_json LIKE '%"人物参考图"%' OR tags_json LIKE '%"姿势"%' OR tags_json LIKE '%"表情"%' THEN 'people'
+ WHEN category IN ('environment','prop') OR tags_json LIKE '%"场景参考图"%' OR tags_json LIKE '%"道具参考图"%' THEN 'sets'
+ WHEN tags_json LIKE '%"摄影与提示词"%' OR tags_json LIKE '%"运镜模板"%' OR tags_json LIKE '%"镜头运动"%' OR tags_json LIKE '%"拍摄技法"%' OR tags_json LIKE '%"构图"%' OR tags_json LIKE '%"灯光"%' THEN 'camera'
+ WHEN tags_json LIKE '%"风格"%' OR tags_json LIKE '%"原始风格"%' OR tags_json LIKE '%"特效"%' OR tags_json LIKE '%"手绘稿"%' THEN 'style'
+ WHEN tags_json LIKE '%"平台示例"%' OR tags_json LIKE '%"营销模板"%' OR tags_json LIKE '%"创作案例"%' THEN 'examples'
+ ELSE 'other' END`
+
+const officialAssetColumns = "official_assets.*, " + officialAssetTopicSQL + " AS browse_topic"
 
 // officialAssetFilteredQuery 给官方素材查询叠加过滤条件。
 // 关键词命中 title / description / tags_json；标签用带引号的 LIKE，
@@ -51,6 +65,9 @@ func officialAssetFilteredQuery(query *gorm.DB, filter OfficialAssetPageFilter, 
 	}
 	if value := strings.TrimSpace(filter.Category); value != "" {
 		query = query.Where("category = ?", value)
+	}
+	if filter.Topic != "" && filter.Topic != "all" {
+		query = query.Where("("+officialAssetTopicSQL+") = ?", filter.Topic)
 	}
 	if value := strings.TrimSpace(filter.Tag); value != "" {
 		pattern := `%"` + escapeLikeValue(value) + `"%`
@@ -78,8 +95,17 @@ func (r *Repository) OfficialAssetsPage(page int, pageSize int, filter OfficialA
 	if err := query.Count(&total).Error; err != nil {
 		return nil, 0, err
 	}
-	err := query.Order("sort_order ASC, updated_at DESC, id DESC").Offset((page - 1) * pageSize).Limit(pageSize).Find(&assets).Error
+	err := query.Select(officialAssetColumns).Order("sort_order ASC, updated_at DESC, id DESC").Offset((page - 1) * pageSize).Limit(pageSize).Find(&assets).Error
 	return assets, total, err
+}
+
+// 保留搜索词、媒体类型与发布范围，统计每个用途在这些条件下可浏览的总数。
+func (r *Repository) OfficialAssetTopicCounts(filter OfficialAssetPageFilter, publishedOnly bool) ([]UserAssetFacetRow, error) {
+	filter.Topic = ""
+	query := officialAssetFilteredQuery(r.db.Model(&model.OfficialAsset{}), filter, publishedOnly)
+	var rows []UserAssetFacetRow
+	err := query.Select(officialAssetTopicSQL + " AS key, COUNT(*) AS count").Group("key").Scan(&rows).Error
+	return rows, err
 }
 
 // OfficialAssetFacets 返回官方素材的媒体类型与分类计数，
@@ -103,7 +129,7 @@ func (r *Repository) OfficialAssetFacets(publishedOnly bool) ([]UserAssetFacetRo
 // （草稿/已下架是否可见由 service 层判断；找不到返回 gorm.ErrRecordNotFound）。
 func (r *Repository) OfficialAssetByID(id string) (*model.OfficialAsset, error) {
 	var asset model.OfficialAsset
-	if err := r.db.First(&asset, "id = ?", strings.TrimSpace(id)).Error; err != nil {
+	if err := r.db.Select(officialAssetColumns).First(&asset, "id = ?", strings.TrimSpace(id)).Error; err != nil {
 		return nil, err
 	}
 	return &asset, nil

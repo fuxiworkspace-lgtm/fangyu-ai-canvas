@@ -180,6 +180,16 @@ export const zhCN = {
     },
     assets: {
         official: {
+            topicLabel: "创作用途",
+            topics: {
+                people: "人物与表演",
+                sets: "场景与道具",
+                style: "画风与特效",
+                camera: "摄影与运镜",
+                sound: "配音与配乐",
+                examples: "案例与模板",
+                other: "综合素材",
+            },
             source: "素材来源",
             personal: "我的素材",
             title: "官方素材",

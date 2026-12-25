@@ -79,6 +79,7 @@ func listOfficialAssetsHandler(svc *service.Service) gin.HandlerFunc {
 		filter := service.OfficialAssetPageFilter{
 			MediaType: c.Query("mediaType"),
 			Category:  c.Query("category"),
+			Topic:     c.Query("topic"),
 			Tag:       c.Query("tag"),
 			Query:     c.Query("q"),
 		}

@@ -38,6 +38,7 @@ const PluginOfficialAssetLibrary = "official-asset-library"
 type OfficialAssetPageFilter struct {
 	MediaType string
 	Category  string
+	Topic     string
 	Tag       string
 	Query     string
 	Status    string
@@ -48,6 +49,7 @@ type OfficialAssetPage struct {
 	Items          []OfficialAssetDetail `json:"items"`
 	KindCounts     map[string]int64      `json:"kindCounts"`
 	CategoryCounts map[string]int64      `json:"categoryCounts"`
+	TopicCounts    map[string]int64      `json:"topicCounts,omitempty"`
 	Page           int                   `json:"page"`
 	PageSize       int                   `json:"pageSize"`
 	Total          int64                 `json:"total"`
@@ -64,6 +66,7 @@ type OfficialAssetDetail struct {
 	Description     string                    `json:"description"`
 	MediaType       string                    `json:"mediaType"`
 	Category        model.AssetCategory       `json:"category"`
+	BrowseTopic     string                    `json:"browseTopic,omitempty"`
 	Tags            []string                  `json:"tags"`
 	SourceName      string                    `json:"sourceName"`
 	SourceURL       string                    `json:"sourceUrl"`
@@ -174,7 +177,7 @@ func officialAssetDetail(asset model.OfficialAsset, resource *model.Resource, im
 	}
 	detail := OfficialAssetDetail{
 		ID: asset.ID, ResourceID: asset.ResourceID, Title: asset.Title,
-		Description: asset.Description, MediaType: asset.MediaType, Category: asset.Category,
+		Description: asset.Description, MediaType: asset.MediaType, Category: asset.Category, BrowseTopic: asset.BrowseTopic,
 		Tags: tags, SourceName: asset.SourceName, SourceURL: asset.SourceURL,
 		LicenseNote: asset.LicenseNote, UsageNote: asset.UsageNote, Status: asset.Status,
 		SortOrder: asset.SortOrder, CoverStorageKey: "resource:" + asset.ResourceID,
@@ -249,9 +252,15 @@ func validateOfficialAssetPageFilter(filter OfficialAssetPageFilter, admin bool)
 	out := repository.OfficialAssetPageFilter{
 		MediaType: strings.TrimSpace(filter.MediaType),
 		Category:  strings.TrimSpace(filter.Category),
+		Topic:     strings.TrimSpace(filter.Topic),
 		Tag:       strings.TrimSpace(filter.Tag),
 		Query:     strings.TrimSpace(filter.Query),
 		Status:    strings.TrimSpace(filter.Status),
+	}
+	switch out.Topic {
+	case "", "all", "people", "sets", "camera", "style", "sound", "examples", "other":
+	default:
+		return out, BadAuthRequest("官方素材用途无效")
 	}
 	if out.MediaType != "" {
 		if err := validateOfficialAssetMediaType(out.MediaType); err != nil {
@@ -299,6 +308,14 @@ func (s *Service) officialAssetsPage(userID string, page int, pageSize int, filt
 	if err != nil {
 		return OfficialAssetPage{}, err
 	}
+	var topicCounts map[string]int64
+	if repoFilter.Topic != "" {
+		rows, err := s.repo.OfficialAssetTopicCounts(repoFilter, publishedOnly)
+		if err != nil {
+			return OfficialAssetPage{}, err
+		}
+		topicCounts = assetFacetMap(rows)
+	}
 	resources := s.officialAssetResources(assets)
 	ids := make([]string, 0, len(assets))
 	for _, asset := range assets {
@@ -320,7 +337,7 @@ func (s *Service) officialAssetsPage(userID string, page int, pageSize int, filt
 		items = append(items, detail)
 	}
 	return OfficialAssetPage{
-		Items: items, KindCounts: assetFacetMap(mediaTypeRows), CategoryCounts: assetFacetMap(categoryRows),
+		Items: items, KindCounts: assetFacetMap(mediaTypeRows), CategoryCounts: assetFacetMap(categoryRows), TopicCounts: topicCounts,
 		Page: page, PageSize: pageSize, Total: total, HasMore: int64(page*pageSize) < total,
 	}, nil
 }

@@ -181,6 +181,16 @@ export const deDE: DeepStringRecord<typeof zhCN> = {
     },
     assets: {
         official: {
+            topicLabel: "Verwendungszweck",
+            topics: {
+                people: "Figuren & Darstellung",
+                sets: "Szenen & Requisiten",
+                style: "Stile & Effekte",
+                camera: "Kamera & Bildgestaltung",
+                sound: "Stimmen & Ton",
+                examples: "Beispiele & Vorlagen",
+                other: "Weitere Materialien",
+            },
             source: "Materialquelle",
             personal: "Meine Materialien",
             title: "Offizielle Materialien",

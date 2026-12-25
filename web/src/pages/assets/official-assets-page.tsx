@@ -8,10 +8,8 @@ import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { CollectionGrid, PaginationBar, WorkspacePage } from "@/components/layout/workspace-page";
 import { WorkspaceErrorState, WorkspaceLoadingState, WorkspaceNoResultsState, WorkspaceState } from "@/components/layout/workspace-state";
 import { ListSearchInput } from "@/components/ui/base/list-search-input";
-import { Select } from "@/components/ui/base/select";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
-import { ASSET_ASSIGNABLE_CATEGORY_OPTIONS, type AssetCategory } from "@/lib/asset-category";
-import { fetchOfficialAssets, importOfficialAssetToLibrary, type OfficialAssetMediaType } from "@/services/api/official-assets";
+import { fetchOfficialAssets, importOfficialAssetToLibrary, officialAssetTopics, type OfficialAssetMediaType, type OfficialAssetTopic } from "@/services/api/official-assets";
 
 export function AssetLibrarySources({ userId, official }: { userId: string; official: boolean }) {
     const { t } = useTranslation();
@@ -42,6 +40,20 @@ export function AssetLibrarySources({ userId, official }: { userId: string; offi
 
 const mediaTypes = ["image", "video", "audio", "entity"] as const;
 
+function FilterRow<T extends string>({ label, options, value, onChange }: { label: string; options: { value: T; label: string; count?: number }[]; value: T; onChange: (value: T) => void }) {
+    return (
+        <div role="group" aria-label={label} className="flex flex-wrap items-center gap-1">
+            <span className="mr-2 text-xs text-foreground/65">{label}</span>
+            {options.map((option) => (
+                <button key={option.value} type="button" aria-pressed={option.value === value} onClick={() => onChange(option.value)} className={`assets-filter-item !w-auto ${option.value === value ? "is-active" : ""}`}>
+                    {option.label}
+                    {option.count !== undefined ? <span className="assets-filter-count">{option.count}</span> : null}
+                </button>
+            ))}
+        </div>
+    );
+}
+
 export function OfficialAssetsPage({ userId, sources }: { userId: string; sources: ReactNode }) {
     const { t } = useTranslation();
     const { message } = App.useApp();
@@ -49,12 +61,12 @@ export function OfficialAssetsPage({ userId, sources }: { userId: string; source
     const [keyword, setKeyword] = useState("");
     const q = useDebouncedValue(keyword.trim(), 250);
     const [mediaType, setMediaType] = useState<OfficialAssetMediaType | "all">("all");
-    const [category, setCategory] = useState<AssetCategory | "all">("all");
+    const [topic, setTopic] = useState<OfficialAssetTopic | "all">("all");
     const [page, setPage] = useState(1);
     const [pageSize, setPageSize] = useState(24);
     const catalog = useQuery({
-        queryKey: ["official-library", userId, mediaType, category, q, page, pageSize],
-        queryFn: ({ signal }) => fetchOfficialAssets({ mediaType, category, q, page, pageSize }, signal),
+        queryKey: ["official-library", userId, mediaType, topic, q, page, pageSize],
+        queryFn: ({ signal }) => fetchOfficialAssets({ mediaType, topic, q, page, pageSize }, signal),
         retry: false,
     });
     const add = useMutation({
@@ -65,11 +77,12 @@ export function OfficialAssetsPage({ userId, sources }: { userId: string; source
         },
         onError: (error) => message.error(error.message),
     });
-    const filtered = Boolean(keyword || mediaType !== "all" || category !== "all");
+    const counts = catalog.data?.topicCounts;
+    const filtered = Boolean(keyword || mediaType !== "all" || topic !== "all");
     const clear = () => {
         setKeyword("");
         setMediaType("all");
-        setCategory("all");
+        setTopic("all");
         setPage(1);
     };
     return (
@@ -94,33 +107,32 @@ export function OfficialAssetsPage({ userId, sources }: { userId: string; source
                             setPage(1);
                         }}
                     />
-                    <label className="sr-only" htmlFor="official-library-media">
-                        {t("library.assets.page.kindFilter")}
-                    </label>
-                    <Select
-                        id="official-library-media"
-                        aria-label={t("library.assets.page.kindFilter")}
+                </CollectionToolbar>
+                <div className="grid gap-2">
+                    <FilterRow
+                        label={t("library.assets.official.topicLabel")}
+                        value={topic}
+                        options={[
+                            { value: "all" as const, label: t("library.assets.allCategories"), count: catalog.data ? Object.values(counts ?? {}).reduce((sum, n) => sum + n, 0) : undefined },
+                            ...officialAssetTopics
+                                .filter((key) => key !== "other" || counts?.other || topic === "other")
+                                .map((key) => ({ value: key, label: t(`library.assets.official.topics.${key}`), count: catalog.data ? (counts?.[key] ?? 0) : undefined })),
+                        ]}
+                        onChange={(value) => {
+                            setTopic(value);
+                            setPage(1);
+                        }}
+                    />
+                    <FilterRow
+                        label={t("library.assets.page.kindFilter")}
                         value={mediaType}
-                        options={[{ label: t("library.assets.official.allMedia"), value: "all" as const }, ...mediaTypes.map((kind) => ({ label: t(`library.assets.kind.${kind}`), value: kind }))]}
+                        options={[{ value: "all" as const, label: t("library.assets.official.allMedia") }, ...mediaTypes.map((kind) => ({ value: kind, label: t(`library.assets.kind.${kind}`) }))]}
                         onChange={(value) => {
                             setMediaType(value);
                             setPage(1);
                         }}
                     />
-                    <label className="sr-only" htmlFor="official-library-category">
-                        {t("library.assets.page.filters")}
-                    </label>
-                    <Select
-                        id="official-library-category"
-                        aria-label={t("library.assets.page.filters")}
-                        value={category}
-                        options={[{ label: t("library.assets.allCategories"), value: "all" as const }, ...ASSET_ASSIGNABLE_CATEGORY_OPTIONS]}
-                        onChange={(value) => {
-                            setCategory(value);
-                            setPage(1);
-                        }}
-                    />
-                </CollectionToolbar>
+                </div>
             </div>
             <section className="min-w-0" aria-label={t("library.assets.official.title")}>
                 {catalog.isError ? (

@@ -181,6 +181,16 @@ export const jaJP: DeepStringRecord<typeof zhCN> = {
     },
     assets: {
         official: {
+            topicLabel: "制作用途",
+            topics: {
+                people: "人物・演技",
+                sets: "背景・小道具",
+                style: "画風・エフェクト",
+                camera: "撮影・カメラワーク",
+                sound: "音声・音楽",
+                examples: "作例・テンプレート",
+                other: "その他の素材",
+            },
             source: "素材の提供元",
             personal: "マイ素材",
             title: "公式素材",

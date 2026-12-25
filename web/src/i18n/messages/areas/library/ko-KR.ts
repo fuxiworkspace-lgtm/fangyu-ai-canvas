@@ -181,6 +181,16 @@ export const koKR: DeepStringRecord<typeof zhCN> = {
     },
     assets: {
         official: {
+            topicLabel: "창작 용도",
+            topics: {
+                people: "인물·연기",
+                sets: "배경·소품",
+                style: "화풍·효과",
+                camera: "촬영·카메라워크",
+                sound: "음성·음악",
+                examples: "사례·템플릿",
+                other: "기타 소재",
+            },
             source: "소재 출처",
             personal: "내 소재",
             title: "공식 소재",

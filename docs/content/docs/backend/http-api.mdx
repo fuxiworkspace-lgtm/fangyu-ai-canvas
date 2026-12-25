@@ -171,6 +171,8 @@ description: 信封、错误码与 OpenAPI
 
 用户浏览和详情使用 `/api/official-assets`，画布通过 `/api/official-assets/:id/reference` 获取引用；管理员管理使用 `/api/admin/official-assets`，发布、下架为对应资源的 PATCH 操作。推荐提交、详情和审核由官方素材推荐路由提供，保留登录及管理员鉴权。角色引用不自动创建个人素材副本。
 
+官方库的素材列表和详情用 `browseTopic` 表示创作用途。个人浏览列表接受 `topic=all|people|sets|style|camera|sound|examples|other`，可叠加 `q` 和 `mediaType`。传入 `topic` 时，`topicCounts` 统计当前搜索和媒体类型下各用途的已发布素材数量，空组按零处理。每份素材归入一个用途。用途由媒体类型、业务分类和完整标签推导，标签或分类调整后立即生效。
+
 ## 系统更新来源
 
 以下接口仅管理员可用，使用登录 Cookie 和统一业务信封，由 Backend 通过已认证 Unix Socket 调用宿主机 Host Updater。

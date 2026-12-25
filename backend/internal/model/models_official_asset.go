@@ -95,6 +95,8 @@ type OfficialAsset struct {
 	Description string        `json:"description" gorm:"type:text"`
 	MediaType   string        `json:"mediaType" gorm:"index;size:24"`
 	Category    AssetCategory `json:"category" gorm:"index;size:32"`
+	// BrowseTopic 由官方库查询按创作用途推导，不写入资产表。
+	BrowseTopic string `json:"-" gorm:"->;-:migration"`
 	// TagsJSON 存 JSON 数组（如 `["a","b"]`），对外以 tags: string[] 呈现。
 	// 编解码用本文件的 EncodeOfficialAssetTags / DecodeOfficialAssetTags，
 	// 不要在 repository 里手写 LIKE 拼接。

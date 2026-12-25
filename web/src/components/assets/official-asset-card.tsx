@@ -39,7 +39,7 @@ export function OfficialAssetCard({ item, importing, onImport, actionLabel, disa
             <div className="asset-picker-card-copy">
                 <strong>{item.title}</strong>
                 <span>
-                    {assetCategoryLabel(item.category)}
+                    {item.browseTopic ? t(`library.assets.official.topics.${item.browseTopic}`) : assetCategoryLabel(item.category)}
                     {item.sourceName ? ` · ${item.sourceName}` : ""}
                 </span>
                 {item.licenseNote || item.usageNote ? (
