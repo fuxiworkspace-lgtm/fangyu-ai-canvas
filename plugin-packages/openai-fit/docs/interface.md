@@ -8,6 +8,14 @@
 | GPT 图片 | POST /v1/images/generations 或 /v1/images/edits | JSON 文生图；有参考图时提交编辑，读取 data 中的 URL 或 Base64 |
 | Gemini 原生图片 | POST /v1beta/models/{model}:generateContent | 使用 contents.parts 和 generationConfig，读取 candidates 的图片内容 |
 | 视频任务 | POST /v1/videos | 以任务 ID 查询 GET /v1/videos/{id}，完成后使用同一密钥下载 GET /v1/videos/{id}/content |
+| Suno 音乐创作 | POST /v1/audio/generations | 每 7 秒 GET /v1/audio/generations/{task_id}，按 audios 数组使用同一渠道密钥获取每首 MP3 |
+
+音乐使用默认分组的 openai.fit Key。在「渠道与模型」选择「音频 → openai.fit · Suno 音乐创作」。两个型号分别配置按次售价，一次受理可能返回多个版本。公开价格档并启用模型后，在「音频工作室 → 音乐创作」使用。
+
+- `suno-aladfar` 支持描述、填写歌词和创作助手三种模式。填写歌词时可选 10–360 秒的目标时长。助手模式按描述创作，可附参考歌词与参考风格。
+- `suno-v6` 支持描述和填写歌词两种模式，时长由模型决定。填写歌词模式可传歌名、风格、歌词及纯音乐选项；上游返回的歌名可能为空。
+- 对接工作台以外的调用方可在 `metadata.providerOptions.openai-fit-music` 指定 `mode`、`instrumental`。默认 `simple` 读取任务描述。`advanced` 读取 `lyrics`、`tags`、`title`，Aladfar 另支持 `duration` 和可选的 `prompt`。`agent` 读取任务描述及可选的 `attached_lyrics`、`attached_styles`。
+- 保存任务 ID 后只查询原任务。若提交超时且没有收到 ID，先在上游任务日志确认受理情况，避免重复付费。
 
 GPT 编辑按顺序发送多张原图，Flare Stable 和 Sunburst Stable 使用 JSON images[].image_url。Gemini 使用画幅和分辨率参数，每次一张。视频按型号匹配时长及参考字段；Seedance 指定型号使用 content，wan3.0-video 使用 media，常规型号使用 image_urls、video_urls 和 audio_urls。MiniMax H3-self 使用编号参考图，可灵 Girtab 使用首尾帧字段。 视频及音频参考需要上游可访问的链接。仅对支持首尾帧的型号启用相应输入模式。
 
@@ -23,9 +31,9 @@ GPT 编辑按顺序发送多张原图，Flare Stable 和 Sunburst Stable 使用 
   "apiVersion": "yingce.plugin/v2",
   "id": "openai-fit",
   "name": "openai.fit 中转协议",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "FZ漫场",
-  "description": "openai.fit 的文本对话、GPT 图片生成与编辑、Gemini 原生图片和异步视频任务。",
+  "description": "openai.fit 的文本对话、GPT 与 Gemini 图片、视频任务和 Suno 音乐创作。",
   "permissions": [
     "generation.run",
     "media.read"
@@ -2736,6 +2744,752 @@ GPT 编辑按顺序发送多张原图，Flare Stable 和 Sunburst Stable 使用 
           "headers": {
             "Accept": "video/mp4"
           }
+        }
+      },
+      {
+        "id": "openai-fit-music",
+        "label": "openai.fit · Suno 音乐创作",
+        "capabilities": [
+          "audio"
+        ],
+        "scopes": [
+          "admin.system-channel",
+          "user.custom-channel",
+          "canvas",
+          "creation"
+        ],
+        "baseUrl": "https://openai.fit",
+        "auth": {
+          "type": "bearer",
+          "field": "apiKey"
+        },
+        "parameters": [
+          {
+            "name": "model",
+            "type": "string",
+            "required": true,
+            "mapping": "model",
+            "description": "suno-aladfar 或 suno-v6。"
+          },
+          {
+            "name": "prompt",
+            "type": "string",
+            "required": false,
+            "mapping": "prompt",
+            "description": "描述和助手模式的创作要求。"
+          },
+          {
+            "name": "providerOptions",
+            "type": "object",
+            "required": false,
+            "mapping": "provider-specific fields",
+            "description": "根据模式传入歌词、风格、歌名、纯音乐或时长。"
+          }
+        ],
+        "validations": [
+          {
+            "assert": {
+              "$in": [
+                {
+                  "$ref": "request.model"
+                },
+                [
+                  "suno-aladfar",
+                  "suno-v6"
+                ]
+              ]
+            },
+            "message": "请选择 suno-aladfar 或 suno-v6。"
+          },
+          {
+            "assert": {
+              "$in": [
+                {
+                  "$coalesce": [
+                    {
+                      "$ref": "request.providerOptions.openai-fit-music.mode"
+                    },
+                    "simple"
+                  ]
+                },
+                {
+                  "$if": {
+                    "condition": {
+                      "$eq": [
+                        {
+                          "$ref": "request.model"
+                        },
+                        "suno-aladfar"
+                      ]
+                    },
+                    "then": [
+                      "simple",
+                      "advanced",
+                      "agent"
+                    ],
+                    "else": [
+                      "simple",
+                      "advanced"
+                    ]
+                  }
+                }
+              ]
+            },
+            "message": "该音乐模型不支持所选创作模式。"
+          },
+          {
+            "assert": {
+              "$or": [
+                {
+                  "$eq": [
+                    {
+                      "$coalesce": [
+                        {
+                          "$ref": "request.providerOptions.openai-fit-music.mode"
+                        },
+                        "simple"
+                      ]
+                    },
+                    "advanced"
+                  ]
+                },
+                {
+                  "$gt": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$ref": "request.prompt"
+                        }
+                      }
+                    },
+                    0
+                  ]
+                }
+              ]
+            },
+            "message": "请输入音乐描述。"
+          },
+          {
+            "assert": {
+              "$or": [
+                {
+                  "$not": {
+                    "$eq": [
+                      {
+                        "$coalesce": [
+                          {
+                            "$ref": "request.providerOptions.openai-fit-music.mode"
+                          },
+                          "simple"
+                        ]
+                      },
+                      "advanced"
+                    ]
+                  }
+                },
+                {
+                  "$gt": [
+                    {
+                      "$len": {
+                        "$trim": {
+                          "$ref": "request.providerOptions.openai-fit-music.lyrics"
+                        }
+                      }
+                    },
+                    0
+                  ]
+                },
+                {
+                  "$and": [
+                    {
+                      "$eq": [
+                        {
+                          "$ref": "request.providerOptions.openai-fit-music.instrumental"
+                        },
+                        true
+                      ]
+                    },
+                    {
+                      "$gt": [
+                        {
+                          "$len": {
+                            "$trim": {
+                              "$ref": "request.providerOptions.openai-fit-music.tags"
+                            }
+                          }
+                        },
+                        0
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "message": "自定义模式需填写歌词，纯音乐也可只填写风格。"
+          },
+          {
+            "assert": {
+              "$or": [
+                {
+                  "$eq": [
+                    {
+                      "$ref": "request.providerOptions.openai-fit-music.duration"
+                    },
+                    null
+                  ]
+                },
+                {
+                  "$and": [
+                    {
+                      "$eq": [
+                        {
+                          "$ref": "request.model"
+                        },
+                        "suno-aladfar"
+                      ]
+                    },
+                    {
+                      "$eq": [
+                        {
+                          "$coalesce": [
+                            {
+                              "$ref": "request.providerOptions.openai-fit-music.mode"
+                            },
+                            "simple"
+                          ]
+                        },
+                        "advanced"
+                      ]
+                    },
+                    {
+                      "$eq": [
+                        {
+                          "$toInt": {
+                            "$ref": "request.providerOptions.openai-fit-music.duration"
+                          }
+                        },
+                        {
+                          "$ref": "request.providerOptions.openai-fit-music.duration"
+                        }
+                      ]
+                    },
+                    {
+                      "$gte": [
+                        {
+                          "$ref": "request.providerOptions.openai-fit-music.duration"
+                        },
+                        10
+                      ]
+                    },
+                    {
+                      "$lte": [
+                        {
+                          "$ref": "request.providerOptions.openai-fit-music.duration"
+                        },
+                        360
+                      ]
+                    }
+                  ]
+                }
+              ]
+            },
+            "message": "仅 suno-aladfar 自定义模式可指定 10–360 秒的整数时长。"
+          },
+          {
+            "assert": {
+              "$or": [
+                {
+                  "$eq": [
+                    {
+                      "$ref": "request.providerOptions.openai-fit-music.instrumental"
+                    },
+                    null
+                  ]
+                },
+                {
+                  "$in": [
+                    {
+                      "$ref": "request.providerOptions.openai-fit-music.instrumental"
+                    },
+                    [
+                      false,
+                      true
+                    ]
+                  ]
+                }
+              ]
+            },
+            "message": "纯音乐选项必须是布尔值。"
+          },
+          {
+            "assert": {
+              "$and": [
+                {
+                  "$lte": [
+                    {
+                      "$len": {
+                        "$if": {
+                          "condition": {
+                            "$eq": [
+                              {
+                                "$coalesce": [
+                                  {
+                                    "$ref": "request.providerOptions.openai-fit-music.mode"
+                                  },
+                                  "simple"
+                                ]
+                              },
+                              "advanced"
+                            ]
+                          },
+                          "then": {
+                            "$if": {
+                              "condition": {
+                                "$eq": [
+                                  {
+                                    "$ref": "request.model"
+                                  },
+                                  "suno-aladfar"
+                                ]
+                              },
+                              "then": {
+                                "$ref": "request.providerOptions.openai-fit-music.prompt"
+                              },
+                              "else": null
+                            }
+                          },
+                          "else": {
+                            "$ref": "request.prompt"
+                          }
+                        }
+                      }
+                    },
+                    5000
+                  ]
+                },
+                {
+                  "$lte": [
+                    {
+                      "$len": {
+                        "$if": {
+                          "condition": {
+                            "$eq": [
+                              {
+                                "$coalesce": [
+                                  {
+                                    "$ref": "request.providerOptions.openai-fit-music.mode"
+                                  },
+                                  "simple"
+                                ]
+                              },
+                              "advanced"
+                            ]
+                          },
+                          "then": {
+                            "$ref": "request.providerOptions.openai-fit-music.lyrics"
+                          },
+                          "else": null
+                        }
+                      }
+                    },
+                    5000
+                  ]
+                },
+                {
+                  "$lte": [
+                    {
+                      "$len": {
+                        "$if": {
+                          "condition": {
+                            "$eq": [
+                              {
+                                "$coalesce": [
+                                  {
+                                    "$ref": "request.providerOptions.openai-fit-music.mode"
+                                  },
+                                  "simple"
+                                ]
+                              },
+                              "advanced"
+                            ]
+                          },
+                          "then": {
+                            "$ref": "request.providerOptions.openai-fit-music.tags"
+                          },
+                          "else": null
+                        }
+                      }
+                    },
+                    1000
+                  ]
+                },
+                {
+                  "$lte": [
+                    {
+                      "$len": {
+                        "$if": {
+                          "condition": {
+                            "$eq": [
+                              {
+                                "$coalesce": [
+                                  {
+                                    "$ref": "request.providerOptions.openai-fit-music.mode"
+                                  },
+                                  "simple"
+                                ]
+                              },
+                              "advanced"
+                            ]
+                          },
+                          "then": {
+                            "$ref": "request.providerOptions.openai-fit-music.title"
+                          },
+                          "else": null
+                        }
+                      }
+                    },
+                    100
+                  ]
+                },
+                {
+                  "$lte": [
+                    {
+                      "$len": {
+                        "$if": {
+                          "condition": {
+                            "$eq": [
+                              {
+                                "$coalesce": [
+                                  {
+                                    "$ref": "request.providerOptions.openai-fit-music.mode"
+                                  },
+                                  "simple"
+                                ]
+                              },
+                              "agent"
+                            ]
+                          },
+                          "then": {
+                            "$ref": "request.providerOptions.openai-fit-music.attached_lyrics"
+                          },
+                          "else": null
+                        }
+                      }
+                    },
+                    5000
+                  ]
+                },
+                {
+                  "$lte": [
+                    {
+                      "$len": {
+                        "$if": {
+                          "condition": {
+                            "$eq": [
+                              {
+                                "$coalesce": [
+                                  {
+                                    "$ref": "request.providerOptions.openai-fit-music.mode"
+                                  },
+                                  "simple"
+                                ]
+                              },
+                              "agent"
+                            ]
+                          },
+                          "then": {
+                            "$ref": "request.providerOptions.openai-fit-music.attached_styles"
+                          },
+                          "else": null
+                        }
+                      }
+                    },
+                    1000
+                  ]
+                }
+              ]
+            },
+            "message": "音乐描述或歌词最多 5000 字，风格最多 1000 字，歌名最多 100 字。"
+          }
+        ],
+        "create": {
+          "method": "POST",
+          "path": "/v1/audio/generations",
+          "contentType": "application/json",
+          "body": {
+            "model": {
+              "$ref": "request.model"
+            },
+            "mode": {
+              "$coalesce": [
+                {
+                  "$ref": "request.providerOptions.openai-fit-music.mode"
+                },
+                "simple"
+              ]
+            },
+            "prompt": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": {
+                    "$eq": [
+                      {
+                        "$coalesce": [
+                          {
+                            "$ref": "request.providerOptions.openai-fit-music.mode"
+                          },
+                          "simple"
+                        ]
+                      },
+                      "advanced"
+                    ]
+                  },
+                  "then": {
+                    "$if": {
+                      "condition": {
+                        "$eq": [
+                          {
+                            "$ref": "request.model"
+                          },
+                          "suno-aladfar"
+                        ]
+                      },
+                      "then": {
+                        "$ref": "request.providerOptions.openai-fit-music.prompt"
+                      },
+                      "else": null
+                    }
+                  },
+                  "else": {
+                    "$ref": "request.prompt"
+                  }
+                }
+              }
+            },
+            "instrumental": {
+              "$omitEmpty": {
+                "$ref": "request.providerOptions.openai-fit-music.instrumental"
+              }
+            },
+            "lyrics": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": {
+                    "$eq": [
+                      {
+                        "$coalesce": [
+                          {
+                            "$ref": "request.providerOptions.openai-fit-music.mode"
+                          },
+                          "simple"
+                        ]
+                      },
+                      "advanced"
+                    ]
+                  },
+                  "then": {
+                    "$ref": "request.providerOptions.openai-fit-music.lyrics"
+                  },
+                  "else": null
+                }
+              }
+            },
+            "tags": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": {
+                    "$eq": [
+                      {
+                        "$coalesce": [
+                          {
+                            "$ref": "request.providerOptions.openai-fit-music.mode"
+                          },
+                          "simple"
+                        ]
+                      },
+                      "advanced"
+                    ]
+                  },
+                  "then": {
+                    "$ref": "request.providerOptions.openai-fit-music.tags"
+                  },
+                  "else": null
+                }
+              }
+            },
+            "title": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": {
+                    "$eq": [
+                      {
+                        "$coalesce": [
+                          {
+                            "$ref": "request.providerOptions.openai-fit-music.mode"
+                          },
+                          "simple"
+                        ]
+                      },
+                      "advanced"
+                    ]
+                  },
+                  "then": {
+                    "$ref": "request.providerOptions.openai-fit-music.title"
+                  },
+                  "else": null
+                }
+              }
+            },
+            "duration": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": {
+                    "$and": [
+                      {
+                        "$eq": [
+                          {
+                            "$coalesce": [
+                              {
+                                "$ref": "request.providerOptions.openai-fit-music.mode"
+                              },
+                              "simple"
+                            ]
+                          },
+                          "advanced"
+                        ]
+                      },
+                      {
+                        "$eq": [
+                          {
+                            "$ref": "request.model"
+                          },
+                          "suno-aladfar"
+                        ]
+                      }
+                    ]
+                  },
+                  "then": {
+                    "$ref": "request.providerOptions.openai-fit-music.duration"
+                  },
+                  "else": null
+                }
+              }
+            },
+            "attached_styles": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": {
+                    "$eq": [
+                      {
+                        "$coalesce": [
+                          {
+                            "$ref": "request.providerOptions.openai-fit-music.mode"
+                          },
+                          "simple"
+                        ]
+                      },
+                      "agent"
+                    ]
+                  },
+                  "then": {
+                    "$ref": "request.providerOptions.openai-fit-music.attached_styles"
+                  },
+                  "else": null
+                }
+              }
+            },
+            "attached_lyrics": {
+              "$omitEmpty": {
+                "$if": {
+                  "condition": {
+                    "$eq": [
+                      {
+                        "$coalesce": [
+                          {
+                            "$ref": "request.providerOptions.openai-fit-music.mode"
+                          },
+                          "simple"
+                        ]
+                      },
+                      "agent"
+                    ]
+                  },
+                  "then": {
+                    "$ref": "request.providerOptions.openai-fit-music.attached_lyrics"
+                  },
+                  "else": null
+                }
+              }
+            }
+          }
+        },
+        "poll": {
+          "method": "GET",
+          "path": "/v1/audio/generations/{{taskId}}",
+          "intervalSeconds": 7
+        },
+        "response": {
+          "taskIdPaths": [
+            "task_id",
+            "id"
+          ],
+          "statusPaths": [
+            "status"
+          ],
+          "errorPaths": [
+            "error.code"
+          ],
+          "messagePaths": [
+            "error.message"
+          ],
+          "audios": {
+            "$if": {
+              "condition": {
+                "$eq": [
+                  {
+                    "$ref": "response.status"
+                  },
+                  "completed"
+                ]
+              },
+              "then": {
+                "$if": {
+                  "condition": {
+                    "$gt": [
+                      {
+                        "$len": {
+                          "$ref": "response.audios"
+                        }
+                      },
+                      0
+                    ]
+                  },
+                  "then": {
+                    "$map": {
+                      "from": {
+                        "$ref": "response.audios"
+                      },
+                      "as": "song",
+                      "in": {
+                        "url": {
+                          "$ref": "song.url"
+                        },
+                        "name": {
+                          "$ref": "song.title"
+                        },
+                        "mimeType": "audio/mpeg"
+                      }
+                    }
+                  },
+                  "else": {
+                    "$ref": "response.url"
+                  }
+                }
+              },
+              "else": null
+            }
+          },
+          "resultEphemeral": true
         }
       }
     ]

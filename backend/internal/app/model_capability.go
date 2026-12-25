@@ -270,6 +270,9 @@ func customMediaCapability(mode string, config providerConfig, registry *protoco
 
 func NormalizeModelCapabilityConfigForModel(capability string, protocol string, modelName string, input *ModelCapabilityConfig, registries ...*protocolcontract.Registry) (*ModelCapabilityConfig, error) {
 	if capability == "audio" {
+		if protocol == "openai-fit-music" {
+			return &ModelCapabilityConfig{Version: 1, Audio: &AudioStudioCapability{StudioMode: "music"}}, nil
+		}
 		if input == nil || input.Audio == nil {
 			return nil, nil
 		}

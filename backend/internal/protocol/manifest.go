@@ -380,7 +380,7 @@ func ValidateManifest(manifest Manifest) error {
 		}
 		if provider.Poll != nil {
 			backend := strings.TrimSpace(manifest.Runtime.Backend)
-			allowInterval := (backend == "" || backend == "declarative") && !provider.DetachedPolling && hasCapability(provider.Capabilities, CapabilityVideo)
+			allowInterval := (backend == "" || backend == "declarative") && !provider.DetachedPolling && (hasCapability(provider.Capabilities, CapabilityVideo) || hasCapability(provider.Capabilities, CapabilityAudio))
 			if err := validateManifestOperation(*provider.Poll, allowInterval); err != nil {
 				return fmt.Errorf("provider %q poll operation: %w", provider.ID, err)
 			}
@@ -628,7 +628,7 @@ func operationSummaryPtr(operation *ManifestOperation) string {
 func validateManifestOperation(operation ManifestOperation, allowPollInterval bool) error {
 	if seconds := operation.IntervalSeconds; seconds != nil {
 		if !allowPollInterval {
-			return fmt.Errorf("intervalSeconds is only supported on a non-detached declarative video poll operation")
+			return fmt.Errorf("intervalSeconds requires a non-detached declarative video or audio poll operation")
 		}
 		if *seconds < 5 || *seconds > 300 {
 			return fmt.Errorf("intervalSeconds must be between 5 and 300")

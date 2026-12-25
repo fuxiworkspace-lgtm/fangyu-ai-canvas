@@ -10,6 +10,7 @@ export function isStudioSpeechProtocol(protocol?: string) {
 
 export function audioStudioMode(protocol?: string, declared?: AudioStudioMode): AudioStudioMode | undefined {
     if (isStudioSpeechProtocol(protocol)) return "tts";
+    if (protocol === "openai-fit-music") return "music";
     return declared;
 }
 

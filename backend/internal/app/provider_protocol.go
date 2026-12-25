@@ -44,8 +44,12 @@ func declarativeProtocolPollPolicy(mode string, intervalSeconds int) videoPollPo
 		}
 		return policy
 	}
+	interval := 2500 * time.Millisecond
+	if mode == "audio" && intervalSeconds > 0 {
+		interval = time.Duration(intervalSeconds) * time.Second
+	}
 	return videoPollPolicy{
-		Interval:            2500 * time.Millisecond,
+		Interval:            interval,
 		MaxNotFoundMisses:   1,
 		MaxDownloadTries:    3,
 		TransientRetryLimit: asyncPollTransientRetries(),

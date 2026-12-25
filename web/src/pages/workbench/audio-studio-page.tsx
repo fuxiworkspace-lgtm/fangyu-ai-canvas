@@ -20,6 +20,7 @@ import { downloadBrowserMedia } from "@/services/browser-download";
 import { modelOptionLabel, resolveModelChannel, resolveModelRequestConfig, useEffectiveConfig } from "@/stores/use-config-store";
 import { useUserStore } from "@/stores/use-user-store";
 import "./audio-studio.css";
+import { emptySunoDraft, SunoMusicFields, sunoSubmission, type SunoDraft } from "./suno-music-fields";
 
 const modes = { tts: "文字转语音", music: "音乐创作" } as const;
 const statuses = { queued: "排队中", running: "生成中", succeeded: "已完成", failed: "失败", cancelled: "已取消" };
@@ -39,6 +40,7 @@ function AudioStudio({ userId }: { userId?: string }) {
     const client = useQueryClient();
     const [mode, setMode] = useState<AudioStudioMode>("tts");
     const [drafts, setDrafts] = useState({ tts: "", music: "" });
+    const [songDrafts, setSongDrafts] = useState<Record<string, SunoDraft>>({});
     const [choices, setChoices] = useState({ tts: "", music: "" });
     const [settings, setSettings] = useState<Record<string, { voice?: string; format?: string; speed?: string }>>({});
     const [selected, setSelected] = useState("");
@@ -50,7 +52,11 @@ function AudioStudio({ userId }: { userId?: string }) {
     const attempt = useRef({ signature: "", key: "" });
     const models = audioStudioModels(config, mode);
     const model = models.includes(choices[mode]) ? choices[mode] : models[0] || "";
-    const protocol = model ? resolveModelRequestConfig(config, model).interfaceType : undefined;
+    const modelRequest = model ? resolveModelRequestConfig(config, model) : undefined;
+    const protocol = modelRequest?.interfaceType;
+    const suno = mode === "music" && protocol === "openai-fit-music";
+    const aladfar = modelRequest?.model === "suno-aladfar";
+    const draft = songDrafts[model] || emptySunoDraft;
     const speechControls = mode === "tts" && isStudioSpeechProtocol(protocol);
     const selectedConfig = { ...config, model, audioModel: model, taskWorkflowProvider: "model" as const, audioMode: mode, count: "1" };
     const params = settings[model] || {};
@@ -60,7 +66,8 @@ function AudioStudio({ userId }: { userId?: string }) {
     const format = speechControls ? normalizeAudioFormatForConfig(selectedConfig, params.format || "") : "";
     const speed = params.speed || "1";
     const generation = { ...selectedConfig, audioVoice: voice, audioFormat: format, audioSpeed: speed, audioInstructions: "", audioLanguage: "", audioDialect: "" };
-    const prompt = drafts[mode].trim();
+    const song = suno ? sunoSubmission(draft, drafts.music.trim(), aladfar) : undefined;
+    const prompt = song?.prompt ?? drafts[mode].trim();
     const customVoice = protocol === "doubao-streaming-tts";
     const quoteNeeded = !!model && credits && resolveModelChannel(config, model).scope === "system";
     const request = quoteNeeded ? systemModelQuoteRequest(generation, model, "audio") : undefined;
@@ -110,10 +117,17 @@ function AudioStudio({ userId }: { userId?: string }) {
         setError("");
         const session = captureUserSession();
         try {
-            const signature = JSON.stringify([model, mode, prompt, voice, format, speed, price]);
+            const signature = JSON.stringify([model, mode, prompt, song?.options, voice, format, speed, price]);
             if (attempt.current.signature !== signature) attempt.current = { signature, key: createClientUUID() };
             const key = attempt.current.key;
-            const input = await prepareBackendGenerationTask({ mode: "audio", config: generation, prompt, signal: session.signal, clientOperationId: key, metadata: { assetTitle: Array.from(prompt).slice(0, 42).join("") } });
+            const input = await prepareBackendGenerationTask({
+                mode: "audio",
+                config: generation,
+                prompt,
+                signal: session.signal,
+                clientOperationId: key,
+                metadata: { assetTitle: song?.title || Array.from(prompt).slice(0, 42).join(""), ...(song ? { providerOptions: { "openai-fit-music": song.options } } : {}) },
+            });
             assertCurrentUserSession(session);
             const created = await createGenerationTask({ ...input, idempotencyKey: key, ...(quoteNeeded && validPrice ? { maxChargeMicrocredits: price } : {}) });
             assertCurrentUserSession(session);
@@ -181,13 +195,21 @@ function AudioStudio({ userId }: { userId?: string }) {
                                 去后台配置音频模型 →
                             </Link>
                         )}
-                        <label>
-                            <span className="fz-audio-caption">
-                                {mode === "tts" ? "配音文案" : "音乐描述"}
-                                <small>{Array.from(drafts[mode]).length.toLocaleString()} 字</small>
-                            </span>
-                            <textarea value={drafts[mode]} onChange={(e) => setDrafts({ ...drafts, [mode]: e.target.value })} placeholder={mode === "tts" ? "输入角色对白或旁白文稿…" : "描述曲风、节奏、乐器，以及它将出现在哪一幕…"} />
-                        </label>
+                        {suno && <SunoMusicFields draft={draft} aladfar={aladfar} change={(values) => setSongDrafts((old) => ({ ...old, [model]: { ...(old[model] || emptySunoDraft), ...values } }))} />}
+                        {(!suno || draft.mode !== "advanced" || aladfar) && (
+                            <label>
+                                <span className="fz-audio-caption">
+                                    {mode === "tts" ? "配音文案" : suno && draft.mode === "advanced" ? "补充描述（可选）" : "音乐描述"}
+                                    <small>{Array.from(drafts[mode]).length.toLocaleString()} 字</small>
+                                </span>
+                                <textarea
+                                    maxLength={suno ? 5000 : undefined}
+                                    value={drafts[mode]}
+                                    onChange={(e) => setDrafts({ ...drafts, [mode]: e.target.value })}
+                                    placeholder={mode === "tts" ? "输入角色对白或旁白文稿…" : "描述曲风、节奏、乐器，以及它将出现在哪一幕…"}
+                                />
+                            </label>
+                        )}
                         {mode === "tts" && (speechControls || !model) && (
                             <>
                                 <div className="fz-audio-fields">

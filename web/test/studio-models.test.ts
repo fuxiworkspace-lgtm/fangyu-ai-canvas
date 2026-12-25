@@ -4,11 +4,21 @@ import { listVideoProcessingModels } from "@/lib/canvas/canvas-video-processing"
 import { defaultModelCapabilityConfig } from "@/lib/model-capabilities";
 import { localUpscaleSize } from "@/lib/video-upscale";
 import { createModelChannel, defaultConfig, modelOptionName, type ModelChannel } from "@/stores/use-config-store";
+import { emptySunoDraft, sunoSubmission } from "@/pages/workbench/suno-music-fields";
+
+test("Suno 只发送所选模式和型号支持的参数", () => {
+    const advanced = { ...emptySunoDraft, mode: "advanced" as const, tags: "ambient", duration: "32", instrumental: true };
+    expect(sunoSubmission(advanced, "可选描述", true)).toEqual({ options: { mode: "advanced", tags: "ambient", duration: 32, instrumental: true, prompt: "可选描述" }, prompt: "ambient", title: "" });
+    expect(sunoSubmission(advanced, "可选描述", false).options).toEqual({ mode: "advanced", tags: "ambient", instrumental: true });
+    expect(sunoSubmission({ ...advanced, mode: "simple" }, "test", true).options).toEqual({ mode: "simple", instrumental: true });
+    expect(sunoSubmission({ ...advanced, mode: "agent", lyrics: "text" }, "test", true).options).toEqual({ mode: "agent", instrumental: true, attached_styles: "ambient", attached_lyrics: "text" });
+});
 
 test("工作室按已公开协议和模型用途匹配，排除停用、未声明和其他处理类型", () => {
     const fixed = { billingMode: "fixed_request" as const, unitPriceMicrocredits: 0 };
     const modelCosts: NonNullable<ModelChannel["modelCosts"]> = [
         { ...fixed, model: "speech", capability: "audio", protocol: "openai-audio" },
+        { ...fixed, model: "suno-v6", capability: "audio", protocol: "openai-fit-music" },
         { ...fixed, model: "composer", capability: "audio", protocol: "volcengine-ark-audio", capabilityConfig: { version: 1, audio: { studioMode: "music" } } },
         { ...fixed, model: "unknown-music", capability: "audio", protocol: "volcengine-ark-audio" },
         { ...fixed, model: "offline", capability: "audio", protocol: "openai-audio", available: false },
@@ -18,7 +28,7 @@ test("工作室按已公开协议和模型用途匹配，排除停用、未声�
     const channel = createModelChannel({ id: "fixture", scope: "system", modelCosts, models: modelCosts.map((cost) => cost.model) });
     const config = { ...defaultConfig, channels: [channel] };
     expect(audioStudioModels(config, "tts").map(modelOptionName)).toEqual(["speech"]);
-    expect(audioStudioModels(config, "music").map(modelOptionName)).toEqual(["composer"]);
+    expect(audioStudioModels(config, "music").map(modelOptionName)).toEqual(["suno-v6", "composer"]);
     expect(listVideoProcessingModels(config, "enhance").map(modelOptionName)).toEqual(["enhance"]);
 });
 

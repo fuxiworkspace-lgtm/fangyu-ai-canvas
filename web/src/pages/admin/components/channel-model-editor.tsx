@@ -553,10 +553,16 @@ export function ChannelModelEditor({
                                         }
                                     />
                                     {modelCapability === "audio" && (
-                                        <Form.Item name={["capabilityConfig", "audio", "studioMode"]} label="音频工作室用途" extra="工作室按用途展示已上线的模型。请根据上游接口实际支持的能力选择。">
+                                        <Form.Item
+                                            name={["capabilityConfig", "audio", "studioMode"]}
+                                            getValueProps={modelProtocol === "openai-fit-music" ? () => ({ value: "music" }) : undefined}
+                                            label="音频工作室用途"
+                                            extra="工作室按用途展示已上线的模型。请根据上游接口实际支持的能力选择。"
+                                        >
                                             <Select
                                                 allowClear
-                                                placeholder={isStudioSpeechProtocol(modelProtocol) ? "文字转语音（跟随协议）" : "选择工作室用途"}
+                                                disabled={modelProtocol === "openai-fit-music"}
+                                                placeholder={modelProtocol === "openai-fit-music" ? "音乐创作（跟随协议）" : isStudioSpeechProtocol(modelProtocol) ? "文字转语音（跟随协议）" : "选择工作室用途"}
                                                 options={[
                                                     { value: "tts", label: "文字转语音" },
                                                     { value: "music", label: "音乐创作", disabled: isStudioSpeechProtocol(modelProtocol) },
