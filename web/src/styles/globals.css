@@ -928,8 +928,8 @@
     --status-loading: var(--palette-status-loading);
     --status-warning: var(--palette-status-warning);
 
-    /* 边框用低透明度的前景色，放在任何背景上都能自然融合；不用实心灰。 */
-    --border: oklch(0.2 0.01 286 / 0.1);
+    /* 面板与可输入控件分别用两档蓝灰，叠在渐变背景上仍有稳定的边界。 */
+    --border: #acb8c4;
     /* 焦点环跟随主操作色（皮肤会覆盖 --workspace-accent / --ring）。 */
     --ring: color-mix(in srgb, var(--workspace-accent) 55%, transparent);
     --background: #ffffff;
@@ -951,7 +951,7 @@
     --accent: oklch(0.97 0.003 286);
     --accent-foreground: oklch(0.205 0.005 286);
     --destructive: #dc2626;
-    --input: oklch(0.2 0.01 286 / 0.14);
+    --input: #8394a5;
     --chart-1: oklch(0.87 0 0);
     --chart-2: oklch(0.556 0 0);
     --chart-3: oklch(0.439 0 0);
@@ -968,7 +968,7 @@
 }
 
 .dark {
-    --background: #0f0f11;
+    --background: #16191d;
     --auth-page-bg: #08090c;
     --auth-panel-bg: #0b0c10;
     --auth-card-bg: #121318;
@@ -978,15 +978,15 @@
        直接复用 --foreground 会得到白底白勾。 */
     --auth-check-bg: #e5e5e5;
     --auth-check-fg: #171717;
-    --foreground: #f4f4f6;
-    --border: rgba(255, 255, 255, 0.09);
+    --foreground: #e8ebef;
+    --border: #4f5c69;
     --ring: color-mix(in srgb, var(--workspace-accent) 60%, transparent);
     --text-primary: var(--foreground);
     --text-secondary: color-mix(in srgb, var(--foreground) 68%, transparent);
     --text-tertiary: color-mix(in srgb, var(--foreground) 50%, transparent);
-    --card: #18181b;
+    --card: #252a30;
     --card-foreground: var(--foreground);
-    --popover: #222226;
+    --popover: #2b3139;
     --popover-foreground: var(--foreground);
     --primary: oklch(0.922 0 0);
     --primary-foreground: oklch(0.205 0 0);
@@ -1004,7 +1004,7 @@
     --palette-status-error: #ff4d4d;
     --palette-status-loading: #60a5fa;
     --palette-status-warning: #fbbf24;
-    --input: rgba(255, 255, 255, 0.15);
+    --input: #718497;
     --workspace-canvas: var(--background);
     --workspace-page: var(--workspace-canvas);
     --workspace-navigation: var(--workspace-page);
@@ -26905,8 +26905,8 @@ html:not(.dark) .creation-home .creation-user-message-copy-wrap {
     --user-surface-raised: #ffffff;
     --user-surface-muted: #f1f1f3;
     --user-surface-hover: #eaeaec;
-    --user-border: rgba(25, 25, 30, 0.1);
-    --user-border-strong: rgba(25, 25, 30, 0.17);
+    --user-border: var(--border);
+    --user-border-strong: var(--input);
     /* 文字三级：同一色相（ink）不同透明度。 */
     --user-ink: #1d1d21;
     --user-ink-muted: color-mix(in srgb, var(--user-ink) 66%, transparent);
@@ -26939,15 +26939,13 @@ html:not(.dark) .creation-home .creation-user-message-copy-wrap {
 
 .dark .app-user-workspace,
 .dark .app-user-overlays {
-    --user-page-bg: #151517;
-    --user-surface: #1c1c1f;
-    --user-surface-raised: #222226;
-    --user-surface-muted: #26262a;
-    --user-surface-hover: #303036;
-    --user-control-pressed: #3a3a40;
-    --user-border: rgba(255, 255, 255, 0.09);
-    --user-border-strong: rgba(255, 255, 255, 0.16);
-    --user-ink: #f3f3f5;
+    --user-page-bg: var(--background);
+    --user-surface: var(--card);
+    --user-surface-raised: var(--popover);
+    --user-surface-muted: #20252b;
+    --user-surface-hover: #303944;
+    --user-control-pressed: #3b4652;
+    --user-ink: var(--foreground);
     --user-ink-muted: color-mix(in srgb, var(--user-ink) 72%, transparent);
     --user-ink-soft: color-mix(in srgb, var(--user-ink) 56%, transparent);
     --user-shadow-card: none;

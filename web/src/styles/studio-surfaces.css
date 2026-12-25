@@ -1,0 +1,66 @@
+/* The default FZ workspace. Custom skins continue to own their materials. */
+:root[data-skin="classic"] {
+    --studio-sidebar: #f1f4f7;
+    --studio-blue: #7095c0;
+    --studio-teal: #73b4ab;
+    --studio-focus: #40658a;
+    --button-secondary-border: var(--border);
+    --button-secondary-hover-border: var(--input);
+    --studio-page-wash: linear-gradient(120deg, color-mix(in srgb, var(--studio-blue) 14%, transparent), transparent 52%, color-mix(in srgb, var(--studio-teal) 10%, transparent));
+    --studio-panel-wash: linear-gradient(135deg, color-mix(in srgb, var(--studio-blue) 9%, transparent), transparent 52%, color-mix(in srgb, var(--studio-teal) 6%, transparent));
+}
+
+:root[data-skin="classic"].dark {
+    --studio-sidebar: #1c2025;
+    --studio-blue: #7896b6;
+    --studio-teal: #688f89;
+    --studio-focus: #9bbde0;
+}
+
+/* The shell is behind the transparent studio routes. Other routes paint their own page. */
+:root[data-skin="classic"] .app-user-workspace .app-workspace-shell,
+:root[data-skin="classic"] .app-user-workspace .app-workspace-stage,
+:root[data-skin="classic"] .app-user-workspace .app-user-content,
+:root[data-skin="classic"] .app-user-workspace .creation-home {
+    background-image: var(--studio-page-wash) !important;
+    background-color: var(--user-page-bg);
+}
+
+:root[data-skin="classic"] .app-user-workspace .app-workspace-shell .app-workspace-sidebar {
+    background: var(--studio-panel-wash), var(--studio-sidebar) !important;
+    border-inline-end: 1px solid var(--user-border) !important;
+}
+
+:root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar :is(.app-workspace-sidebar-nav, .app-workspace-sidebar-footer) {
+    background: transparent !important;
+}
+
+:root[data-skin="classic"] .app-user-workspace .app-workspace-shell .app-workspace-topbar {
+    border-bottom-color: var(--user-border) !important;
+}
+
+/* Paint the panel itself, leaving covers, canvases, video players and thumbnails alone. */
+:root[data-skin="classic"] .app-user-workspace .app-workspace-shell :is(.creation-mode-card, .creation-bento-skills, .studio-band, .skill-tile),
+:root[data-skin="classic"] .app-user-workspace .app-user-content :where(section, div, button).bg-card.border-border {
+    border: 1px solid var(--user-border);
+    background-color: var(--user-surface);
+    background-image: var(--studio-panel-wash);
+}
+
+:root[data-skin="classic"] .app-user-workspace .creation-aurora-backdrop {
+    opacity: 0.38;
+}
+
+/* Ant v6 draws outlined controls on their wrapper. Nested, borderless, validation
+   and disabled states keep the presentation owned by the component. */
+:root[data-skin="classic"]
+    :is(.app-user-workspace, .app-user-overlays)
+    :is(.ant-input-outlined, .ant-input-number-outlined, .ant-select-outlined, .ant-picker-outlined):not([class*="-status-"], [class*="-disabled"], :disabled, .ant-input-affix-wrapper > input) {
+    border-color: var(--user-border-strong) !important;
+}
+
+:root[data-skin="classic"]
+    :is(.app-user-workspace, .app-user-overlays)
+    :is(.ant-input-outlined, .ant-input-number-outlined, .ant-select-outlined, .ant-picker-outlined):not([class*="-status-"], [class*="-disabled"], :disabled, .ant-input-affix-wrapper > input):focus-within {
+    border-color: var(--studio-focus) !important;
+}

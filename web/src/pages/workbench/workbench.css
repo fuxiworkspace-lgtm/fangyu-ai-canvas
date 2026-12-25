@@ -2135,8 +2135,8 @@
 }
 :root:not([data-skin="longying-ink"]) .app-workspace-shell.is-spatial .wb-composer,
 :root:not([data-skin="longying-ink"]) .app-workspace-shell.is-spatial .wb-gallery {
-    border: 1px solid color-mix(in srgb, var(--wb-line) 62%, transparent);
-    background: color-mix(in srgb, var(--wb-panel) 84%, transparent);
+    border: 1px solid var(--wb-line);
+    background: var(--studio-panel-wash, none), var(--wb-panel);
     box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 10%, transparent);
     backdrop-filter: blur(18px) saturate(120%);
     -webkit-backdrop-filter: blur(18px) saturate(120%);
@@ -2153,8 +2153,8 @@
     background: transparent;
 }
 :root:not([data-skin="longying-ink"]) .app-workspace-shell.is-spatial :is(.wb-composer, .wb-batch, .wb-empty-scene) {
-    border: 1px solid color-mix(in srgb, var(--wb-line) 72%, transparent);
-    background: color-mix(in srgb, var(--wb-panel) 88%, transparent);
+    border: 1px solid var(--wb-line);
+    background: var(--studio-panel-wash, none), var(--wb-panel);
     box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 13%, transparent);
     backdrop-filter: blur(16px);
     -webkit-backdrop-filter: blur(16px);

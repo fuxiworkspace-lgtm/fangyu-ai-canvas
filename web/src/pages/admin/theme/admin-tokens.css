@@ -28,8 +28,8 @@
     --admin-text-secondary: #525252;
     --admin-text-muted: #737373;
     --admin-text-placeholder: #a3a3a3;
-    --admin-border: rgba(17, 17, 17, 0.1);
-    --admin-border-strong: rgba(17, 17, 17, 0.16);
+    --admin-border: #acb8c4;
+    --admin-border-strong: #8394a5;
     --admin-divider: rgba(17, 17, 17, 0.08);
     --admin-row-border: rgba(17, 17, 17, 0.06);
     --admin-row-hover: #f0f0f0;
@@ -100,17 +100,17 @@
 
 .dark :is([data-admin-root], .admin-drawer, .admin-secondary-drawer, .admin-modal-root, .admin-channel-modal-root, .admin-mobile-navigation-menu),
 .dark body.admin-overlays {
-    --admin-canvas: #111317;
-    --admin-sidebar: #111317;
-    --admin-surface: #191c21;
-    --admin-surface-2: #23272e;
-    --admin-surface-3: #2a2a2a;
-    --admin-text: #f5f5f5;
+    --admin-canvas: #16191d;
+    --admin-sidebar: #1c2025;
+    --admin-surface: #252a30;
+    --admin-surface-2: #20252b;
+    --admin-surface-3: #2b3139;
+    --admin-text: #e8ebef;
     --admin-text-secondary: #c4c4c4;
     --admin-text-muted: #8a8a8a;
     --admin-text-placeholder: #737373;
-    --admin-border: rgba(245, 245, 245, 0.1);
-    --admin-border-strong: rgba(245, 245, 245, 0.16);
+    --admin-border: #4f5c69;
+    --admin-border-strong: #718497;
     --admin-divider: rgba(245, 245, 245, 0.08);
     --admin-row-border: rgba(245, 245, 245, 0.06);
     --admin-row-hover: #1c1c1c;

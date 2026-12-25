@@ -15,13 +15,14 @@
 [data-admin-root] .admin-shell {
     position: relative;
     background: var(--admin-canvas);
+    background-image: linear-gradient(120deg, color-mix(in srgb, #7095c0 10%, transparent), transparent 55%, color-mix(in srgb, #73b4ab 7%, transparent));
 }
 
 [data-admin-root] .admin-sidebar {
     width: var(--admin-sidebar-width);
     flex-basis: var(--admin-sidebar-width);
     background: var(--admin-sidebar);
-    border-right: 0;
+    border-right: 1px solid var(--admin-border);
     box-shadow: none;
     border-radius: 0 !important;
 }
@@ -995,7 +996,7 @@
 
 [data-admin-root] .admin-settings-section {
     overflow: hidden;
-    border: 0;
+    border: 1px solid var(--admin-border);
     border-radius: var(--admin-radius-lg);
     background: var(--admin-surface);
     box-shadow: none;
@@ -1008,6 +1009,7 @@
 }
 
 [data-admin-root] .admin-settings-section-summary {
+    background-image: linear-gradient(115deg, color-mix(in srgb, #7095c0 9%, transparent), transparent 75%);
     display: flex;
     align-items: center;
     justify-content: space-between;

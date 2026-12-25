@@ -5,12 +5,12 @@ import { getSkinAntOverrides } from "@/lib/skin-themes";
 /** 后台保留独立密度与表面，主操作颜色继承站点皮肤。 */
 export function getIsolatedAdminAntTheme(dark: boolean, skinID: unknown = "classic"): ThemeConfig {
     const skin = getSkinAntOverrides(skinID, dark ? "dark" : "light");
-    const text = dark ? "#f5f5f5" : "#111111";
+    const text = dark ? "#e8ebef" : "#111111";
     const textSecondary = dark ? "#c4c4c4" : "#525252";
-    const canvas = dark ? "#111317" : "#f7f8fa";
-    const surface = dark ? "#191c21" : "#ffffff";
-    const surfaceMuted = dark ? "#23272e" : "#f2f4f7";
-    const border = dark ? "rgba(245, 245, 245, 0.12)" : "rgba(17, 17, 17, 0.12)";
+    const canvas = dark ? "#16191d" : "#f7f8fa";
+    const surface = dark ? "#252a30" : "#ffffff";
+    const surfaceMuted = dark ? "#20252b" : "#f2f4f7";
+    const border = dark ? "#718497" : "#8394a5";
     const primary = skin.primary || (dark ? "#f5f5f5" : "#171717");
     const primaryFg = skin.primaryForeground || (dark ? "#171717" : "#ffffff");
     const hover = skin.primaryHover || (dark ? "#ffffff" : "#303030");
@@ -48,7 +48,7 @@ export function getIsolatedAdminAntTheme(dark: boolean, skinID: unknown = "class
             colorBgElevated: surface,
             colorBgLayout: canvas,
             colorBorder: border,
-            colorBorderSecondary: border,
+            colorBorderSecondary: dark ? "#4f5c69" : "#acb8c4",
             colorSuccess: success,
             colorWarning: warning,
             colorError: danger,
