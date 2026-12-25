@@ -1,5 +1,5 @@
 import { useState } from "react";
-import "./image-size-picker.css";
+import { AspectRatioIcon } from "./aspect-ratio-icon";
 import { Input, Button } from "antd";
 import type { ImageCapabilityConfig } from "@/lib/model-capabilities";
 import { imageResolutionTiers, imagePresetForRatio, imagePresetValue, imageQualityForSelection, imageQualityForTier, imageResolutionUsesQuality, imageSizePresets, imageTierAvailable, imageDeclaredSizePresets } from "@/lib/image-size-presets";
@@ -224,7 +224,7 @@ export function ImageSizePicker({
                             aria-pressed={size !== "auto" && active?.size === preset.size && active?.tier === tier}
                             onClick={() => select(preset)}
                         >
-                            <span className="image-size-ratio-icon" style={{ width: 24 * Math.min(1, preset.width / preset.height), height: 24 * Math.min(1, preset.height / preset.width) }} />
+                            <AspectRatioIcon width={preset.width} height={preset.height} />
                             <span>{preset.ratio}</span>
                             {hint ? <small className="image-size-ratio-hint">{hint.label}</small> : null}
                         </button>

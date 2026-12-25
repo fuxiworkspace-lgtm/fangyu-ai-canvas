@@ -3,6 +3,8 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
+import { FolderOpen, LibraryBig } from "lucide-react";
+import "./asset-library-sources.css";
 import { OfficialAssetCard } from "@/components/assets/official-asset-card";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { CollectionGrid, PaginationBar, WorkspacePage } from "@/components/layout/workspace-page";
@@ -26,13 +28,15 @@ export function AssetLibrarySources({ userId, official }: { userId: string; offi
     const officialParams = new URLSearchParams(params);
     officialParams.set("source", "official");
     return (
-        <nav aria-label={t("library.assets.official.source")} className="flex flex-wrap gap-2">
-            <Link to={{ search: personalParams.toString() }} className={`assets-filter-item !w-auto ${!official ? "is-active" : ""}`} aria-current={!official ? "page" : undefined}>
-                {t("library.assets.official.personal")}
+        <nav aria-label={t("library.assets.official.source")} className="asset-library-sources">
+            <Link to={{ search: personalParams.toString() }} aria-current={!official ? "page" : undefined}>
+                <FolderOpen aria-hidden="true" size={18} />
+                <span>{t("library.assets.official.personal")}</span>
             </Link>
-            <Link to={{ search: officialParams.toString() }} className={`assets-filter-item !w-auto ${official ? "is-active" : ""}`} aria-current={official ? "page" : undefined}>
-                {t("library.assets.official.title")}
-                {count.data !== undefined && !count.isError ? <span className="assets-filter-count">{count.data}</span> : null}
+            <Link to={{ search: officialParams.toString() }} aria-current={official ? "page" : undefined}>
+                <LibraryBig aria-hidden="true" size={18} />
+                <span>{t("library.assets.official.title")}</span>
+                {count.data !== undefined && !count.isError ? <span className="asset-library-source-count">{count.data}</span> : null}
             </Link>
         </nav>
     );

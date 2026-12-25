@@ -2,6 +2,7 @@ import { Input, InputNumber, Switch } from "antd";
 import { useEffect, useRef, useState } from "react";
 import { ImageSizePresetsEditor } from "./image-size-presets-editor";
 import { ImageSizePicker } from "./image-size-picker";
+import { AspectRatioIcon } from "./aspect-ratio-icon";
 import { protocolImageSizePresets } from "@/lib/protocol-image-presets";
 import { commonImageRatioSize, imageSingleSizeTier, imageSizeConfigWithPresets, imageSizePresets } from "@/lib/image-size-presets";
 import { Select } from "@/components/ui/base/select";
@@ -45,7 +46,7 @@ export function ImageParameterInput({
                             const [width, height] = dimensions;
                             return (
                                 <button type="button" key={`${typeof option}:${option}`} disabled={disabled} aria-pressed={value === option} onClick={() => onChange(option)}>
-                                    {width > 0 && height > 0 ? <span aria-hidden="true" className="image-size-ratio-icon" style={{ width: 24 * Math.min(1, width / height), height: 24 * Math.min(1, height / width) }} /> : null}
+                                    {ratios ? <AspectRatioIcon width={width} height={height} /> : null}
                                     <span>
                                         {option === "auto"
                                             ? field.name === "size"

@@ -1,0 +1,52 @@
+.asset-library-sources {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: min(100%, 25rem);
+    gap: 4px;
+    padding: 4px;
+    border: 1px solid var(--user-border-strong);
+    border-radius: var(--r-lg);
+    background: var(--user-surface-muted);
+}
+
+.asset-library-sources a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 6px 8px;
+    border-radius: var(--r-md);
+    font-size: var(--fs-body);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--user-ink);
+    text-align: center;
+    text-decoration: none;
+}
+
+.asset-library-sources a svg {
+    flex-shrink: 0;
+}
+
+.asset-library-sources a:hover {
+    background: var(--user-surface);
+}
+
+.asset-library-sources a[aria-current="page"] {
+    color: var(--user-surface);
+    background: var(--user-ink);
+}
+
+.asset-library-sources a:focus-visible {
+    outline: 2px solid var(--user-accent);
+    outline-offset: 2px;
+}
+
+.asset-library-source-count {
+    padding: 2px 6px;
+    border-radius: var(--r-full);
+    background: color-mix(in srgb, currentColor 12%, transparent);
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+}

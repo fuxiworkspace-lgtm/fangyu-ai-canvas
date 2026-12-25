@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Popover } from "antd";
 import { ChevronDown, Clock3, SlidersHorizontal } from "lucide-react";
+import { AspectRatioIcon } from "./aspect-ratio-icon";
 
 import { formatVideoResolutionLabel as videoResolutionLabel } from "@/lib/video-generation-options";
 import { videoDurationOptions, type VideoCapabilityConfig } from "@/lib/model-capabilities";
@@ -46,15 +47,18 @@ export function VideoSettingsMenu({
         <div className="creation-parameter-menu">
             {ratioSupported ? (
                 <ParameterSettingSection title="画幅" value={ratio}>
-                    <div className="creation-choice-grid is-ratio">
-                        {ratios.map((value) => (
-                            <button key={value} type="button" aria-pressed={value === ratio} className={value === ratio ? "is-selected" : ""} onClick={() => onRatioChange(value)}>
-                                <span className="creation-ratio-preview">
-                                    <span style={ratioPreviewStyle(value)} />
-                                </span>
-                                <span>{value}</span>
-                            </button>
-                        ))}
+                    <div className="image-size-picker">
+                        <div className="image-size-ratios" role="group" aria-label="画幅">
+                            {ratios.map((value) => {
+                                const [width, height] = value.split(/[:x×]/i).map(Number);
+                                return (
+                                    <button key={value} type="button" aria-pressed={value === ratio} onClick={() => onRatioChange(value)}>
+                                        <AspectRatioIcon width={width} height={height} />
+                                        <span>{value}</span>
+                                    </button>
+                                );
+                            })}
+                        </div>
                     </div>
                 </ParameterSettingSection>
             ) : null}
@@ -159,12 +163,4 @@ export function VideoDurationMenu({ profile, seconds, onChange, protocol, popove
             </button>
         </Popover>
     );
-}
-
-function ratioPreviewStyle(value: string) {
-    const [width, height] = value.replace("x", ":").split(":").map(Number);
-    if (!Number.isFinite(width) || !Number.isFinite(height) || width <= 0 || height <= 0) return { width: 10, height: 10 };
-    // 画幅容器的可用空间是 14×10；同时计算宽高，避免 CSS 的 max-width/max-height 把宽银幕比例压扁。
-    const scale = Math.min(14 / width, 10 / height);
-    return { width: Math.max(4, Math.round(width * scale)), height: Math.max(4, Math.round(height * scale)) };
 }
