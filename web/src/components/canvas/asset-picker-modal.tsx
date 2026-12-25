@@ -129,6 +129,9 @@ export function assetPickerItemsToInsertPayloads(ids: string[], items: AssetLibr
 export async function officialAssetToInsertPayload(asset: OfficialAsset): Promise<InsertAssetPayload> {
     const reference = await fetchOfficialAssetReference(asset.id);
     if (reference.mediaType === "entity") return officialCharacterToInsertPayload(asset, reference);
+    if (reference.mediaType === "audio") {
+        return { kind: "audio", url: "", title: reference.title || asset.title, storageKey: reference.storageKey, officialAssetId: reference.officialAssetId, durationMs: asset.durationMs, bytes: asset.size };
+    }
     if (reference.mediaType === "video") {
         return {
             kind: "video",

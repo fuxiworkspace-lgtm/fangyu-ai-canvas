@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { App, Button, Modal } from "antd";
 import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
-import { FileText, Images, Plus, RefreshCw } from "lucide-react";
+import { FileText, Images, Music2, Plus, RefreshCw } from "lucide-react";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { WorkspaceState } from "@/components/layout/workspace-state";
 import { ASSET_CATEGORY_LABELS, type AssetCategory } from "@/lib/asset-category";
@@ -219,6 +219,8 @@ export function CanvasWorkspaceAssetPanel({ onInsert, onManage, onProjectAssets 
                                       <span className="grid h-11 w-14 shrink-0 place-items-center overflow-hidden rounded-md border border-border">
                                           {asset.mediaType === "video" ? (
                                               <CanvasWorkspaceVideoThumbnail coverStorageKey={asset.coverStorageKey} videoStorageKey={asset.coverStorageKey} />
+                                          ) : asset.mediaType === "audio" ? (
+                                              <Music2 className="size-4 text-muted-foreground" aria-hidden />
                                           ) : (
                                               <CachedResourceImage src={asset.coverStorageKey} storageKey={asset.coverStorageKey} alt="" className="h-full w-full object-cover" fallback={<FileText className="size-4 text-muted-foreground" />} />
                                           )}

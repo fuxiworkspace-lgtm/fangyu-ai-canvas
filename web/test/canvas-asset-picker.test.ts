@@ -1,9 +1,11 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 
-import { describe, expect, test } from "bun:test";
+import { describe, expect, spyOn, test } from "bun:test";
 
-import { assetPickerItemsToInsertPayloads } from "@/components/canvas/asset-picker-modal";
+import { assetPickerItemsToInsertPayloads, officialAssetToInsertPayload } from "@/components/canvas/asset-picker-modal";
+import { http } from "@/services/api/request";
+import type { OfficialAsset } from "@/services/api/official-assets";
 import { filterPickerItems, officialAssetMediaKind, pickerItemMediaKind, type AssetLibraryPickerItem } from "@/components/assets/asset-library-picker-modal";
 import type { ImageAsset, TextAsset } from "@/stores/use-asset-store";
 
@@ -34,6 +36,40 @@ describe("素材选择降级筛选", () => {
 });
 
 describe("canvas asset picker", () => {
+    test("inserts official audio as a playable audio node with its original resource", async () => {
+        const asset: OfficialAsset = {
+            id: "voice-card",
+            resourceId: "voice-file",
+            title: "旁白试听",
+            mediaType: "audio",
+            size: 9025,
+            durationMs: 1800,
+            category: "material",
+            description: "",
+            tags: [],
+            sourceName: "",
+            sourceUrl: "",
+            licenseNote: "",
+            usageNote: "",
+            status: "published",
+            sortOrder: 0,
+            coverStorageKey: "",
+            width: 0,
+            height: 0,
+            publishedAt: timestamp,
+            updatedAt: timestamp,
+            imported: false,
+        };
+        const reference = { officialAssetId: asset.id, storageKey: "resource:voice-file", mediaType: asset.mediaType, title: "当前试听" };
+        const read = spyOn(http, "get").mockResolvedValue(reference);
+        try {
+            expect(await officialAssetToInsertPayload(asset)).toEqual({ kind: "audio", url: "", title: reference.title, storageKey: reference.storageKey, officialAssetId: asset.id, durationMs: asset.durationMs, bytes: asset.size });
+            expect(read.mock.calls[0][0]).toBe("/official-assets/voice-card/reference");
+        } finally {
+            read.mockRestore();
+        }
+    });
+
     test("maps multiple local and external selections in the requested order", () => {
         const image: ImageAsset = {
             id: "image-1",
