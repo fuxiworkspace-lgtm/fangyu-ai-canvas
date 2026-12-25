@@ -7,6 +7,7 @@ import { AppModal } from "@/components/ui/product/app-modal";
 import { MediaPlaceholder } from "@/components/ui/product/media-placeholder";
 import { catalogIdOf, inspirationSourceOf, type CreationInspiration } from "@/lib/inspirations/catalog";
 import { isCustomInspiration } from "@/lib/inspirations/resolve";
+import { inspirationGroup } from "@/lib/inspirations/curation";
 import { modeLabels } from "@/pages/create/creation-types";
 import { useUserStore } from "@/stores/use-user-store";
 
@@ -22,6 +23,7 @@ function MetaRow({ label, children }: { label: string; children: React.ReactNode
 export function InspirationDetailModal({
     item,
     categoryLabel,
+    onPosterError,
     favorite,
     onClose,
     onUse,
@@ -34,6 +36,7 @@ export function InspirationDetailModal({
 }: {
     item: CreationInspiration | null;
     categoryLabel: (item: CreationInspiration) => string;
+    onPosterError?: (url: string) => void;
     favorite: boolean;
     onClose: () => void;
     onUse: (item: CreationInspiration) => void;
@@ -69,7 +72,7 @@ export function InspirationDetailModal({
             {item && selected ? (
                 <div className="inspiration-detail-layout">
                     <div className="inspiration-detail-cover">
-                        <DetailGallery key={catalogIdOf(item)} item={item} />
+                        <DetailGallery key={catalogIdOf(item)} item={item} onPosterError={onPosterError} />
                     </div>
 
                     <div className="inspiration-detail-panel">
@@ -122,7 +125,7 @@ export function InspirationDetailModal({
                                         {selected.credit ? ` · ${selected.credit}` : ""}
                                     </MetaRow>
                                 ) : null}
-                                <MetaRow label="分类">{categoryLabel(selected)}</MetaRow>
+                                <MetaRow label="分类">{[...new Set([inspirationGroup(selected), categoryLabel(selected)])].join(" / ")}</MetaRow>
                                 {item.sourceId === "marketing" ? <MetaRow label="使用说明">{source?.notice}</MetaRow> : null}
                                 <MetaRow label="类型">
                                     {modeLabels[item.mode]}
@@ -173,12 +176,13 @@ export function InspirationDetailModal({
     );
 }
 
-function DetailGallery({ item }: { item: CreationInspiration }) {
-    const [index, setIndex] = useState(0);
+function DetailGallery({ item, onPosterError }: { item: CreationInspiration; onPosterError?: (url: string) => void }) {
+    const [requestedIndex, setIndex] = useState(0);
     const images = [...new Set([item.image, ...(item.gallery ?? [])])];
+    const index = Math.min(requestedIndex, images.length - 1);
     return (
         <>
-            <InspirationCover key={images[index]} image={images[index]} />
+            <InspirationCover key={images[index]} image={images[index]} onUnavailable={onPosterError} />
             {images.length > 1 && (
                 <div className="inspiration-gallery-controls" aria-label="案例配图">
                     <Button size="small" disabled={index === 0} onClick={() => setIndex(index - 1)}>
@@ -196,7 +200,7 @@ function DetailGallery({ item }: { item: CreationInspiration }) {
     );
 }
 
-export function InspirationCover({ image, defer = false }: { image: string; defer?: boolean }) {
+export function InspirationCover({ image, defer = false, onUnavailable }: { image: string; defer?: boolean; onUnavailable?: (url: string) => void }) {
     const imgRef = useRef<HTMLImageElement>(null);
     const [nearViewport, setNearViewport] = useState(false);
     const [failed, setFailed] = useState(false);
@@ -220,7 +224,22 @@ export function InspirationCover({ image, defer = false }: { image: string; defe
         return () => observer.disconnect();
     }, [shouldLoad]);
 
-    return failed ? <MediaPlaceholder failed /> : <img ref={imgRef} src={shouldLoad ? image : undefined} alt="" loading={defer ? "lazy" : "eager"} decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
+    return failed ? (
+        <MediaPlaceholder failed />
+    ) : (
+        <img
+            ref={imgRef}
+            src={shouldLoad ? image : undefined}
+            alt=""
+            loading={defer ? "lazy" : "eager"}
+            decoding="async"
+            referrerPolicy="no-referrer"
+            onError={() => {
+                setFailed(true);
+                onUnavailable?.(image);
+            }}
+        />
+    );
 }
 
 function PromptSection({ label, text, onCopy, copyLabel }: { label: string; text: string; onCopy: (text: string, label: string) => void; copyLabel: string }) {

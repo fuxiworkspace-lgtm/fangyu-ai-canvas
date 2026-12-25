@@ -33,17 +33,6 @@
     line-height: 1.35;
 }
 
-.inspiration-hall-subline {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: var(--space-2);
-    margin-bottom: var(--space-3);
-}
-.inspiration-hall-subline .ant-select {
-    width: min(240px, 100%);
-}
 .inspiration-version-select {
     max-width: 100%;
     color: var(--user-ink);
@@ -143,17 +132,6 @@
     outline-offset: var(--space-half);
 }
 
-.inspiration-hall-filter-toggle > svg:last-child {
-    width: var(--space-3);
-    height: var(--space-3);
-    margin-left: calc(-1 * var(--space-half));
-    color: var(--user-ink-soft);
-    transition: transform var(--user-motion);
-}
-
-.inspiration-hall-filter-toggle > svg.is-open {
-    transform: rotate(180deg);
-}
 .inspiration-hall-count {
     color: var(--user-ink-soft);
     font-size: var(--fs-caption);
@@ -163,35 +141,83 @@
 
 .inspiration-hall-filters {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-    align-items: end;
     gap: var(--space-3);
     padding: var(--space-4);
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
+    border: 1px solid var(--user-border);
     border-radius: var(--user-radius-card);
-    background: var(--user-surface-muted);
+    background: var(--user-surface);
 }
-
-.inspiration-hall-field {
+.inspiration-filter-row,
+.inspiration-filter-options,
+.inspiration-filter-secondary,
+.inspiration-filter-summary {
     display: flex;
-    min-width: 0;
-    flex-direction: column;
+    align-items: center;
     gap: var(--space-2);
+    min-width: 0;
 }
-
-.inspiration-hall-field > span {
+.inspiration-filter-row {
+    align-items: baseline;
+}
+.inspiration-filter-label {
+    flex: 0 0 4em;
+    font-size: var(--fs-caption);
     color: var(--user-ink-muted);
-    font-size: var(--fs-label);
+}
+.inspiration-filter-options,
+.inspiration-filter-secondary {
+    flex-wrap: wrap;
+}
+.inspiration-filter-secondary {
+    column-gap: var(--space-6);
+}
+.inspiration-filter-options button {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-1);
+    min-height: 32px;
+    border: 1px solid transparent;
+    border-radius: var(--r-full);
+    padding: 3px 10px;
+    background: transparent;
+    color: var(--user-ink-muted);
+    font: inherit;
+    font-size: var(--fs-caption);
+    cursor: pointer;
+}
+.inspiration-hall-filters > .inspiration-filter-row:first-child button {
+    min-height: 38px;
+    padding-inline: 14px;
+    border-color: var(--user-border);
     font-weight: 600;
 }
+.inspiration-filter-options button:hover:not(:disabled) {
+    background: var(--user-surface-hover);
+}
+.inspiration-filter-options button[aria-pressed="true"] {
+    color: var(--control-selected-fg);
+    background: var(--control-selected-bg);
+    box-shadow: inset 0 0 0 1px var(--control-selected-border);
+}
+.inspiration-filter-options button:focus-visible {
+    outline: 2px solid var(--control-focus-ring);
+    outline-offset: 2px;
+}
+.inspiration-filter-options button:disabled {
+    opacity: 0.45;
+    cursor: default;
+}
+.inspiration-filter-options small {
+    font-size: var(--fs-label);
+    font-variant-numeric: tabular-nums;
+    font-weight: 400;
+}
+.inspiration-filter-summary {
+    min-height: 24px;
+    justify-content: space-between;
+}
 
-.inspiration-hall-field .ant-select {
-    width: 100%;
-    min-width: 0;
-}
-.inspiration-hall-reset {
-    justify-self: start;
-}
 .inspiration-hall-results {
     min-width: 0;
 }
@@ -580,8 +606,15 @@
     .inspiration-hall-count {
         margin-left: auto;
     }
-    .inspiration-hall-filters {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
+    .inspiration-filter-row {
+        flex-direction: column;
+        gap: var(--space-1);
+    }
+    .inspiration-filter-label {
+        flex: none;
+    }
+    .inspiration-filter-secondary {
+        align-items: flex-start;
     }
     .inspiration-gallery {
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -640,8 +673,7 @@
 }
 
 @media (max-width: 340px) {
-    .inspiration-gallery,
-    .inspiration-hall-filters {
+    .inspiration-gallery {
         grid-template-columns: minmax(0, 1fr);
     }
 }

@@ -1,30 +1,47 @@
 import { App, Button, Dropdown } from "antd";
-import { ChevronDown, Download, Heart, Import, MoreHorizontal, Pencil, Plus, RotateCcw, SlidersHorizontal, Trash2 } from "lucide-react";
+import { Download, Heart, Import, MoreHorizontal, Pencil, Plus, RotateCcw, Trash2 } from "lucide-react";
 import { ListSearchInput } from "@/components/ui/base/list-search-input";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import { PaginationBar } from "@/components/layout/workspace-page";
 import { WorkspaceErrorState, WorkspaceLoadingState, WorkspaceState } from "@/components/layout/workspace-state";
 import { SegmentedControl } from "@/components/ui/base/segmented-control";
-import { Select } from "@/components/ui/base/select";
 import { Tooltip } from "@/components/ui/base/tooltip";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
 import { catalogIdOf, inspirationSources, type CreationInspiration, type InspirationSourceId } from "@/lib/inspirations/catalog";
+import { availablePoster, inspirationGroup, inspirationGroups } from "@/lib/inspirations/curation";
 import { isFreshInspiration, localDayKey, orderInspirationsByLatest, orderInspirationsForToday } from "@/lib/inspirations/daily-order";
 import { isCustomInspiration, resolveInspirations } from "@/lib/inspirations/resolve";
 import { loadInspirationCatalog, type InspirationCatalog } from "@/services/inspiration-catalog";
 import { useInspirationStore } from "@/stores/use-inspiration-store";
 import { useUserStore } from "@/stores/use-user-store";
 import { InspirationCover, InspirationDetailModal } from "./inspiration-detail-modal";
-import { InspirationEditorModal, type InspirationCategoryChoice } from "./inspiration-editor-modal";
+import { InspirationEditorModal } from "./inspiration-editor-modal";
 import "./inspirations.css";
 
 type SourceFilter = "all" | InspirationSourceId;
 type ViewFilter = "all" | "favorites" | "hidden";
 type ModeFilter = "all" | CreationInspiration["mode"];
 type SortKey = "daily" | "latest" | "title";
-/** 分类标签比编辑器里的选项多一个条目数，用于在标签上显示数量。 */
-type CategoryChoice = InspirationCategoryChoice & { count: number };
+const groupOptions = inspirationGroups.map((group) => ({ value: group, label: group }));
+
+function FilterRow<T extends string>({ label, value, options, onChange }: { label: string; value: T; options: { value: T; label: string; count?: number }[]; onChange: (next: T) => void }) {
+    return (
+        <div className="inspiration-filter-row" role="group" aria-label={label}>
+            <span className="inspiration-filter-label" aria-hidden="true">
+                {label}
+            </span>
+            <div className="inspiration-filter-options">
+                {options.map((option) => (
+                    <button key={option.value} type="button" aria-pressed={value === option.value} disabled={option.count === 0 && option.value !== "all" && value !== option.value} onClick={() => onChange(option.value)}>
+                        {option.label}
+                        {option.count !== undefined ? <small>{option.count.toLocaleString("zh-CN")}</small> : null}
+                    </button>
+                ))}
+            </div>
+        </div>
+    );
+}
 
 /** 来源筛选的顺序。必须覆盖 inspirationSources 里全部有内容的来源，漏掉就会有条目筛不到。 */
 const SOURCE_ORDER: InspirationSourceId[] = ["marketing", "fangyu", "original", "chatgpt-prompts", "seedance", "haohaoxue"];
@@ -33,7 +50,7 @@ const VIEW_OPTIONS: { label: string; value: ViewFilter }[] = [
     { label: "收藏", value: "favorites" },
     { label: "已隐藏", value: "hidden" },
 ];
-const SORT_OPTIONS = [
+const SORT_OPTIONS: { label: string; value: SortKey }[] = [
     { label: "每日推荐", value: "daily" },
     { label: "最新上架", value: "latest" },
     { label: "按标题", value: "title" },
@@ -87,7 +104,12 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
     const [shouldLoadCatalog, setShouldLoadCatalog] = useState(false);
     const [loadError, setLoadError] = useState("");
     const [reloadKey, setReloadKey] = useState(0);
-    const [filtersOpen, setFiltersOpen] = useState(false);
+    const [failedPosters, setFailedPosters] = useState<ReadonlySet<string>>(() => new Set());
+    const rejectPoster = useCallback((url: string) => {
+        if (!navigator.onLine) return;
+        setFailedPosters((previous) => (previous.has(url) ? previous : new Set([...previous, url])));
+        setDetail((previous) => (previous ? (availablePoster(previous, new Set([url])) ?? null) : null));
+    }, []);
     const sectionRef = useRef<HTMLElement>(null);
 
     const [source, setSource] = useState<SourceFilter>("all");
@@ -151,14 +173,14 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
     }, [source, modeFilter, category, view, sort, debouncedSearch, pageSize, dayKey]);
 
     const overlay = useMemo(() => ({ custom, overrides, hidden }), [custom, hidden, overrides]);
-    const resolved = useMemo(() => (catalog ? resolveInspirations(catalog.entries, overlay) : []), [catalog, overlay]);
+    const resolved = useMemo(() => (catalog ? resolveInspirations(catalog.entries, overlay).flatMap((item) => (isCustomInspiration(catalogIdOf(item)) ? item : (availablePoster(item, failedPosters) ?? []))) : []), [catalog, overlay, failedPosters]);
 
     /** 隐藏态在合成结果里已经滤掉了，单独还原一份给「已隐藏」视图。 */
     const hiddenItems = useMemo(() => {
         if (!catalog) return [];
         const hiddenSet = new Set(hidden);
-        return catalog.entries.filter((item) => hiddenSet.has(catalogIdOf(item)));
-    }, [catalog, hidden]);
+        return catalog.entries.filter((item) => hiddenSet.has(catalogIdOf(item))).flatMap((item) => availablePoster(item, failedPosters) ?? []);
+    }, [catalog, hidden, failedPosters]);
 
     const categoryLabels = useMemo(() => {
         const map = new Map<string, Map<string, string>>();
@@ -177,44 +199,38 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
         [categoryLabels],
     );
 
-    /** 分类跟随当前来源，并纳入自建和改写后的条目。 */
-    const categoryChoices = useMemo<CategoryChoice[]>(() => {
-        const merged = new Map<string, { label: string; count: number }>();
-        for (const item of view === "hidden" ? hiddenItems : resolved) {
-            if (source !== "all" && (item.sourceId ?? "original") !== source) continue;
-            if (view === "favorites" && !favorites.includes(catalogIdOf(item))) continue;
-            if (modeFilter !== "all" && item.mode !== modeFilter) continue;
-            const value = item.category?.trim();
-            if (!value) continue;
-            const current = merged.get(value);
-            merged.set(value, { label: current?.label ?? categoryLabel(item), count: (current?.count ?? 0) + 1 });
-        }
-        return [...merged.entries()].sort((left, right) => right[1].count - left[1].count || left[1].label.localeCompare(right[1].label, "zh-Hans-CN")).map(([value, { label, count }]) => ({ value, label, count }));
-    }, [categoryLabel, hiddenItems, resolved, source, view, favorites, modeFilter]);
-
-    const sourceCounts = useMemo(() => {
-        const counts = new Map<SourceFilter, number>();
-        counts.set("all", resolved.length + hiddenItems.length);
-        for (const item of [...resolved, ...hiddenItems]) {
-            const key = item.sourceId ?? "original";
-            counts.set(key, (counts.get(key) ?? 0) + 1);
-        }
-        return counts;
-    }, [resolved, hiddenItems]);
-
-    /** 图片 / 视频 / 文本是库里的两大主类（文本较少），按当前视图与来源统计数量。 */
-    const modeCounts = useMemo(() => {
-        const counts: Record<ModeFilter, number> = { all: 0, image: 0, video: 0, text: 0 };
+    const matchingView = useMemo(() => {
         const pool = view === "hidden" ? hiddenItems : resolved;
         const favoriteSet = new Set(favorites);
-        for (const item of pool) {
-            if (view === "favorites" && !favoriteSet.has(catalogIdOf(item))) continue;
-            if (source !== "all" && (item.sourceId ?? "original") !== source) continue;
-            counts.all += 1;
-            counts[item.mode] += 1;
+        const keyword = debouncedSearch.trim().toLowerCase();
+        return pool.filter((item) => {
+            if (view === "favorites" && !favoriteSet.has(catalogIdOf(item))) return false;
+            if (!keyword) return true;
+            return [item, ...(item.variants ?? [])].some((version) =>
+                [version.title, version.description, version.category, version.credit, version.prompt, version.promptZh, ...(version.tags ?? []), categoryLabel(item), inspirationGroup(item)].join(" ").toLowerCase().includes(keyword),
+            );
+        });
+    }, [view, hiddenItems, resolved, favorites, debouncedSearch, categoryLabel]);
+
+    const { sourceCounts, modeCounts, categoryCounts, candidates } = useMemo(() => {
+        const sourceCounts = new Map<SourceFilter, number>();
+        const modeCounts: Record<ModeFilter, number> = { all: 0, image: 0, video: 0, text: 0 };
+        const categoryCounts = new Map<string, number>();
+        const candidates: CreationInspiration[] = [];
+        for (const item of matchingView) {
+            const origin = item.sourceId ?? "original";
+            const matchesMode = modeFilter === "all" || item.mode === modeFilter;
+            if (matchesMode) sourceCounts.set(origin, (sourceCounts.get(origin) ?? 0) + 1);
+            if (source !== "all" && source !== origin) continue;
+            modeCounts.all++;
+            modeCounts[item.mode]++;
+            if (!matchesMode) continue;
+            const group = inspirationGroup(item);
+            categoryCounts.set(group, (categoryCounts.get(group) ?? 0) + 1);
+            candidates.push(item);
         }
-        return counts;
-    }, [view, resolved, hiddenItems, favorites, source]);
+        return { sourceCounts, modeCounts, categoryCounts, candidates };
+    }, [matchingView, modeFilter, source]);
 
     const modeOptions = useMemo(
         () =>
@@ -239,27 +255,13 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
     );
 
     const visible = useMemo(() => {
-        const pool = view === "hidden" ? hiddenItems : resolved;
-        const keyword = debouncedSearch.trim().toLowerCase();
-        const favoriteSet = new Set(favorites);
-        const filtered = pool.filter((item) => {
-            if (view === "favorites" && !favoriteSet.has(catalogIdOf(item))) return false;
-            if (source !== "all" && (item.sourceId ?? "original") !== source) return false;
-            if (modeFilter !== "all" && item.mode !== modeFilter) return false;
-            if (category !== "all" && (item.category?.trim() ?? "") !== category) return false;
-            if (!keyword) return true;
-            const haystack = [item.title, item.description, item.category, categoryLabel(item), item.credit, item.prompt, item.promptZh, ...(item.tags ?? [])].join(" ").toLowerCase();
-            return (
-                haystack.includes(keyword) ||
-                Boolean(item.variants?.some((variant) => [variant.title, variant.prompt, variant.promptZh, variant.credit, variant.category, variant.description, ...(variant.tags ?? [])].join(" ").toLowerCase().includes(keyword)))
-            );
-        });
+        const filtered = category === "all" ? candidates : candidates.filter((item) => inspirationGroup(item) === category);
         if (sort === "title") return [...filtered].sort((left, right) => left.title.localeCompare(right.title, "zh-Hans-CN"));
         // 自建条目固定在最前，刚建好的条目不会被打散到后面几页；内置条目按当天顺序轮换，上新排在前面。
         const own = filtered.filter((item) => isCustomInspiration(catalogIdOf(item)));
         const builtIn = filtered.filter((item) => !isCustomInspiration(catalogIdOf(item)));
         return [...own, ...(sort === "latest" ? orderInspirationsByLatest(builtIn, dayKey) : orderInspirationsForToday(builtIn, dayKey, Date.now()))];
-    }, [view, resolved, hiddenItems, debouncedSearch, favorites, source, modeFilter, category, sort, categoryLabel, dayKey]);
+    }, [candidates, category, sort, dayKey]);
     const freshCount = useMemo(() => {
         const now = Date.now();
         return visible.filter((item) => isFreshInspiration(item, now)).length;
@@ -363,8 +365,7 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
         [importPayload, message],
     );
 
-    const advancedFilterCount = Number(source !== "all") + Number(view !== "all") + Number(sort !== "daily");
-    const hasFilters = Boolean(advancedFilterCount || category !== "all" || modeFilter !== "all" || search.trim());
+    const hasFilters = source !== "all" || view !== "all" || sort !== "daily" || category !== "all" || modeFilter !== "all" || Boolean(search.trim());
     const resetFilters = () => {
         setSource("all");
         setModeFilter("all");
@@ -392,10 +393,6 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
                 </div>
                 <div className="inspiration-hall-actions">
                     <ListSearchInput placeholder="搜索标题或提示词…" aria-label="搜索灵感" value={search} onValueChange={setSearch} className="inspiration-hall-search" />
-                    <Button type="text" icon={<SlidersHorizontal className="size-4" />} aria-expanded={filtersOpen} aria-controls="inspiration-hall-filters" onClick={() => setFiltersOpen((open) => !open)} className="inspiration-hall-filter-toggle">
-                        更多筛选{advancedFilterCount ? ` · ${advancedFilterCount}` : ""}
-                        <ChevronDown className={filtersOpen ? "is-open" : undefined} aria-hidden="true" />
-                    </Button>
                     <Button
                         disabled={!hydrated}
                         icon={<Plus className="size-4" />}
@@ -425,64 +422,46 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
                 </div>
             </header>
             {catalog && hydrated ? (
-                <div className="inspiration-hall-subline">
-                    <Select
-                        showSearch
-                        optionFilterProp="label"
-                        options={[{ label: "全部分类", value: "all" }, ...categoryChoices.map((choice) => ({ value: choice.value, label: `${choice.label} (${choice.count})` }))]}
+                <div className="inspiration-hall-filters" aria-label="灵感筛选" role="group">
+                    <FilterRow
+                        label="创作大类"
                         value={category}
                         onChange={setCategory}
-                        ariaLabel="按分类筛选灵感"
+                        options={[{ value: "all", label: "全部分类", count: candidates.length }, ...groupOptions.map((option) => ({ ...option, count: categoryCounts.get(option.value) ?? 0 }))]}
                     />
-                    <span className="inspiration-hall-count" role="status">
-                        共 {visible.length.toLocaleString("zh-CN")} 条{freshCount ? ` · 本周上新 ${freshCount.toLocaleString("zh-CN")} 条` : ""}
-                    </span>
-                </div>
-            ) : null}
-
-            {filtersOpen ? (
-                <div id="inspiration-hall-filters" className="inspiration-hall-filters" role="group" aria-label="灵感进阶筛选">
-                    <div className="inspiration-hall-field">
-                        <span>浏览范围</span>
-                        <Select
-                            options={VIEW_OPTIONS}
+                    <div className="inspiration-filter-secondary">
+                        <FilterRow
+                            label="浏览范围"
                             value={view}
-                            onChange={(value) => {
-                                setView(value as ViewFilter);
+                            options={VIEW_OPTIONS}
+                            onChange={(next) => {
+                                setView(next);
                                 setCategory("all");
                             }}
-                            ariaLabel="按全部、收藏或隐藏状态筛选灵感"
                         />
+                        <FilterRow label="排序" value={sort} onChange={setSort} options={SORT_OPTIONS} />
                     </div>
                     {inspirationSourcesVisible ? (
-                        <div className="inspiration-hall-field">
-                            <span>来源</span>
-                            <Select
-                                options={[
-                                    { label: "全部来源", value: "all" },
-                                    ...SOURCE_ORDER.filter((key) => (sourceCounts.get(key) ?? 0) > 0).map((key) => ({
-                                        label: `${inspirationSources[key].name ?? inspirationSources[key].label} (${sourceCounts.get(key) ?? 0})`,
-                                        value: key,
-                                    })),
-                                ]}
-                                value={source}
-                                onChange={(value) => {
-                                    setSource(value as SourceFilter);
-                                    setCategory("all");
-                                }}
-                                ariaLabel="按来源筛选灵感"
-                            />
-                        </div>
+                        <FilterRow
+                            label="来源"
+                            value={source}
+                            onChange={(next) => {
+                                setSource(next);
+                                setCategory("all");
+                            }}
+                            options={[{ label: "全部来源", value: "all" }, ...SOURCE_ORDER.filter((key) => sourceCounts.has(key) || key === source).map((key) => ({ label: inspirationSources[key].name ?? inspirationSources[key].label, value: key }))]}
+                        />
                     ) : null}
-                    <div className="inspiration-hall-field">
-                        <span>排序</span>
-                        <Select options={SORT_OPTIONS} value={sort} onChange={(value) => setSort(value as SortKey)} ariaLabel="灵感排序" />
+                    <div className="inspiration-filter-summary">
+                        <span className="inspiration-hall-count" role="status">
+                            共 {visible.length.toLocaleString("zh-CN")} 条{freshCount ? ` · 本周上新 ${freshCount.toLocaleString("zh-CN")} 条` : ""}
+                        </span>
+                        {hasFilters ? (
+                            <Button type="text" size="small" icon={<RotateCcw className="size-3.5" />} onClick={resetFilters}>
+                                重置筛选
+                            </Button>
+                        ) : null}
                     </div>
-                    {hasFilters ? (
-                        <Button type="text" icon={<RotateCcw className="size-4" />} onClick={resetFilters} className="inspiration-hall-reset">
-                            重置筛选
-                        </Button>
-                    ) : null}
                 </div>
             ) : null}
 
@@ -502,6 +481,7 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
                                     <InspirationCard
                                         key={id}
                                         item={item}
+                                        onPosterError={isCustomInspiration(catalogIdOf(item)) ? undefined : rejectPoster}
                                         favorite={favorites.includes(id)}
                                         hidden={view === "hidden"}
                                         onOpen={() => setDetail(item)}
@@ -545,6 +525,7 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
             />
             <InspirationDetailModal
                 item={detail}
+                onPosterError={detail && !isCustomInspiration(catalogIdOf(detail)) ? rejectPoster : undefined}
                 favorite={detail ? favorites.includes(catalogIdOf(detail)) : false}
                 categoryLabel={categoryLabel}
                 onClose={() => setDetail(null)}
@@ -563,7 +544,7 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
             <InspirationEditorModal
                 open={editorOpen}
                 item={editing}
-                categoryOptions={categoryChoices}
+                categoryOptions={editing?.category && !inspirationGroups.includes(editing.category) ? [...groupOptions, { value: editing.category, label: categoryLabel(editing) }] : groupOptions}
                 onClose={() => {
                     setEditorOpen(false);
                     setEditing(null);
@@ -576,6 +557,7 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
 
 function InspirationCard({
     item,
+    onPosterError,
     favorite,
     hidden,
     onOpen,
@@ -585,6 +567,7 @@ function InspirationCard({
     onDelete,
 }: {
     item: CreationInspiration;
+    onPosterError?: (url: string) => void;
     favorite: boolean;
     hidden: boolean;
     onOpen: () => void;
@@ -599,7 +582,7 @@ function InspirationCard({
         <article className="inspiration-card">
             <button type="button" className="inspiration-card-open" aria-label={`查看灵感：${item.title}`} aria-haspopup="dialog" onClick={onOpen}>
                 <span className="inspiration-card-cover">
-                    <InspirationCover key={item.image} image={item.image} defer />
+                    <InspirationCover key={item.image} image={item.image} defer onUnavailable={onPosterError} />
                 </span>
                 <span className="inspiration-card-body">
                     <strong className="inspiration-card-title">{item.title}</strong>

@@ -7,6 +7,7 @@
 import { catalogIdOf, curatedInspirations, type CreationInspiration, type InspirationSourceId } from "@/lib/inspirations/catalog";
 import { getPublicInspirationFeed, type InspirationFeed } from "@/services/api/inspiration-feed";
 import { organizeInspirations } from "@/lib/inspirations/organize";
+import { curateInspiration } from "@/lib/inspirations/curation";
 
 /** manifest.json 里每个来源带的分类码译名表。 */
 type SourceManifest = { revision?: string; count?: number; categories?: Record<string, string> };
@@ -112,7 +113,7 @@ async function buildCatalog(): Promise<InspirationCatalog> {
     // 静态目录的分类名优先，上游新增的分类码再用上新接口带回的名称。
     const labelsOf = (sourceId: InspirationSourceId) => ({ ...(feed?.categories?.[sourceId] ?? {}), ...(manifest.sources?.[sourceId]?.categories ?? {}) });
     mergeFeed(entriesBySource, feed, labelsOf);
-    const entries = organizeInspirations([...entriesBySource.values()].flat());
+    const entries = organizeInspirations([...entriesBySource.values()].flat().flatMap((item) => curateInspiration(item) ?? []));
 
     const categoriesBySource = {} as Record<InspirationSourceId, InspirationCategoryOption[]>;
     const revisions: Record<string, string> = {};
