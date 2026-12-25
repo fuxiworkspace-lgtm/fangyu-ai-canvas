@@ -654,7 +654,7 @@
     height: 10px;
 }
 .wb-ref-add,
-.wb-ref-library {
+.wb-ref-action {
     display: grid;
     flex: 0 0 auto;
     place-items: center;
@@ -673,7 +673,7 @@
         color var(--wb-motion);
 }
 .wb-ref-add:hover:not(:disabled),
-.wb-ref-library:hover:not(:disabled) {
+.wb-ref-action:hover:not(:disabled) {
     background: var(--wb-hover);
     color: var(--wb-ink);
 }
@@ -682,13 +682,30 @@
     opacity: 0.42;
 }
 .wb-ref-add svg,
-.wb-ref-library svg {
+.wb-ref-action svg {
     width: 18px;
     height: 18px;
     stroke-width: 1.75;
 }
-.wb-ref-library small {
+.wb-ref-action small {
     font-size: var(--fs-label);
+}
+.wb-shell[hidden] {
+    display: none;
+}
+.wb-inspiration-page {
+    flex: 1;
+    min-width: 0;
+    overflow-y: auto;
+    padding: var(--space-4);
+    background: var(--user-page-bg);
+}
+.wb-inspiration-nav {
+    position: sticky;
+    top: calc(-1 * var(--space-4));
+    z-index: 2;
+    padding-block: var(--space-3);
+    background: var(--user-page-bg);
 }
 .wb-drop {
     display: flex;

@@ -1,5 +1,5 @@
 import { Button, Dropdown, Progress, Select, Switch } from "antd";
-import { ArrowRight, ArrowUp, Check, ChevronDown, ChevronUp, Clapperboard, FolderOpen, ImagePlus, Images, LayoutGrid, Megaphone, Mic, Palette, PenLine, ScanSearch, ShoppingBag, UserRound, X } from "lucide-react";
+import { ArrowRight, ArrowUp, Check, ChevronDown, ChevronUp, Clapperboard, FolderOpen, ImagePlus, Images, LayoutGrid, Lightbulb, Megaphone, Mic, Palette, PenLine, ScanSearch, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useState, type DragEvent, type ReactNode } from "react";
 
 import { AntTooltip as Tooltip } from "@/components/ui/base/tooltip/ant-tooltip";
@@ -199,6 +199,7 @@ function ReferenceGroup({
     onPick,
     onDrop,
     onOpenLibrary,
+    inspirationButton,
     onRemove,
     onRoleChange,
 }: {
@@ -210,6 +211,7 @@ function ReferenceGroup({
     onPick: () => void;
     onDrop: (files: File[]) => void;
     onOpenLibrary: () => void;
+    inspirationButton?: ReactNode;
     onRemove: (reference: WorkbenchReference) => void;
     onRoleChange: (reference: WorkbenchReference, role: WorkbenchReference["role"]) => void;
 }) {
@@ -253,7 +255,8 @@ function ReferenceGroup({
                     </span>
                 </button>
             )}
-            <button type="button" className="wb-ref-library" aria-label="从素材库选择" title={full ? "已达到数量上限" : "从素材库选择"} disabled={full} onClick={onOpenLibrary}>
+            {inspirationButton}
+            <button type="button" className="wb-ref-action wb-ref-library" aria-label="从素材库选择" title={full ? "已达到数量上限" : "从素材库选择"} disabled={full} onClick={onOpenLibrary}>
                 <FolderOpen />
                 <small>素材库</small>
             </button>
@@ -270,6 +273,7 @@ export function ReferenceSection({
     onPick,
     onDropFiles,
     onOpenLibrary,
+    onOpenInspirations,
     onRemove,
     onRoleChange,
     onClear,
@@ -282,6 +286,7 @@ export function ReferenceSection({
     onPick: (slotKey?: string) => void;
     onDropFiles: (files: File[], slotKey?: string) => void;
     onOpenLibrary: (slotKey?: string) => void;
+    onOpenInspirations?: (button: HTMLButtonElement) => void;
     onRemove: (reference: WorkbenchReference) => void;
     onRoleChange: (reference: WorkbenchReference, role: WorkbenchReference["role"]) => void;
     onClear: () => void;
@@ -295,6 +300,12 @@ export function ReferenceSection({
             清空
         </Button>
     ) : null;
+    const inspirationButton = onOpenInspirations && (
+        <button type="button" className="wb-ref-action" title="去灵感大厅参考提示词" onClick={(event) => onOpenInspirations(event.currentTarget)}>
+            <Lightbulb />
+            <small>参考灵感</small>
+        </button>
+    );
     const renderGroup = (items: WorkbenchReference[], options: { slotKey?: string; limit: number; label: string; detail: string }) => (
         <ReferenceGroup
             kind={kind}
@@ -305,6 +316,7 @@ export function ReferenceSection({
             onPick={() => onPick(options.slotKey)}
             onDrop={(files) => onDropFiles(files, options.slotKey)}
             onOpenLibrary={() => onOpenLibrary(options.slotKey)}
+            inspirationButton={options.slotKey === slots[0]?.key ? inspirationButton : undefined}
             onRemove={onRemove}
             onRoleChange={onRoleChange}
         />
@@ -314,6 +326,7 @@ export function ReferenceSection({
             return (
                 <ComposerSection title={kind === "image" ? "商品素材" : "参考素材"} hint="当前模型不接受参考素材">
                     <p className="wb-muted-note">换一个支持参考图的模型后，可以上传商品原图保持外观一致。</p>
+                    {inspirationButton}
                 </ComposerSection>
             );
         }

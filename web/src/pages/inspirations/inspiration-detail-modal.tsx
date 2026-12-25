@@ -25,6 +25,8 @@ export function InspirationDetailModal({
     favorite,
     onClose,
     onUse,
+    useLabel = "用这个创意创作",
+    copyLabel = "复制",
     onEdit,
     onDelete,
     onToggleFavorite,
@@ -35,6 +37,8 @@ export function InspirationDetailModal({
     favorite: boolean;
     onClose: () => void;
     onUse: (item: CreationInspiration) => void;
+    useLabel?: string;
+    copyLabel?: string;
     onEdit: (item: CreationInspiration) => void;
     onDelete: (item: CreationInspiration) => void;
     onToggleFavorite: (item: CreationInspiration) => void;
@@ -144,8 +148,8 @@ export function InspirationDetailModal({
                                 ) : null}
                             </div>
 
-                            <PromptSection label={selected.promptZh ? "提示词 · 中文" : "提示词"} text={selected.promptZh || selected.prompt} onCopy={onCopy} />
-                            {selected.promptZh && selected.prompt !== selected.promptZh ? <PromptSection label="提示词 · 原文" text={selected.prompt} onCopy={onCopy} /> : null}
+                            <PromptSection label={selected.promptZh ? "提示词 · 中文" : "提示词"} text={selected.promptZh || selected.prompt} onCopy={onCopy} copyLabel={copyLabel} />
+                            {selected.promptZh && selected.prompt !== selected.promptZh ? <PromptSection label="提示词 · 原文" text={selected.prompt} onCopy={onCopy} copyLabel={copyLabel} /> : null}
                         </div>
 
                         <div className="inspiration-detail-footer">
@@ -159,7 +163,7 @@ export function InspirationDetailModal({
                                     onUse(selected);
                                 }}
                             >
-                                用这个创意创作
+                                {useLabel}
                             </Button>
                         </div>
                     </div>
@@ -219,13 +223,13 @@ export function InspirationCover({ image, defer = false }: { image: string; defe
     return failed ? <MediaPlaceholder failed /> : <img ref={imgRef} src={shouldLoad ? image : undefined} alt="" loading={defer ? "lazy" : "eager"} decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(true)} />;
 }
 
-function PromptSection({ label, text, onCopy }: { label: string; text: string; onCopy: (text: string, label: string) => void }) {
+function PromptSection({ label, text, onCopy, copyLabel }: { label: string; text: string; onCopy: (text: string, label: string) => void; copyLabel: string }) {
     return (
         <section className="flex flex-col gap-2">
             <div className="flex items-center justify-between gap-2">
                 <h3 className="text-xs font-medium text-foreground/58">{label}</h3>
                 <Button size="small" icon={<Copy className="size-3.5" />} onClick={() => onCopy(text, label)}>
-                    复制
+                    {copyLabel}
                 </Button>
             </div>
             <div className="inspiration-prompt-block">{text}</div>

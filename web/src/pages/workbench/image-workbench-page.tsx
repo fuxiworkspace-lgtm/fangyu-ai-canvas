@@ -1,7 +1,7 @@
 import { App, Button } from "antd";
-import { Clapperboard, Image as ImageIcon, RotateCcw } from "lucide-react";
+import { ArrowLeft, Clapperboard, Image as ImageIcon, RotateCcw } from "lucide-react";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type ClipboardEvent } from "react";
-import { Link, useNavigate, useSearchParams } from "react-router";
+import { Link, useLocation, useNavigate, useSearchParams } from "react-router";
 
 import { CanvasResourceMentionTextarea } from "@/components/canvas/canvas-resource-mention-textarea";
 import { ImageSizePicker } from "@/components/image-size-picker";
@@ -15,6 +15,7 @@ import { audioUploadTitleFromFileName } from "@/lib/audio-upload-title";
 import { createClientUUID } from "@/lib/client-id";
 import { togglePromptPhrase } from "@/lib/prompt-phrases";
 import { imageQualityLabel } from "@/lib/image-quality";
+import { fillablePrompt } from "@/lib/inspirations/resolve";
 import { imageResolutionUsesQuality } from "@/lib/image-size-presets";
 import { modelCapabilityConfigFor } from "@/lib/model-capabilities";
 import { preserveImageSettings as normalizeImageValue, preserveVideoSettings as normalizeVideoValue, mediaSettingIssues } from "@/lib/media-settings";
@@ -57,6 +58,8 @@ export { workbenchTaskSnapshot } from "./workbench-batches";
 export type { WorkbenchReference } from "./workbench-composer";
 
 const WorkbenchAssetPicker = lazy(() => import("./workbench-asset-picker").then((module) => ({ default: module.WorkbenchAssetPicker })));
+const InspirationHall = lazy(() => import("@/pages/inspirations"));
+const INSPIRATIONS_HASH = "#inspirations";
 
 const BATCH_DOWNLOAD_INTERVAL_MS = 400;
 const DETAIL_CONCURRENCY = 3;
@@ -152,6 +155,28 @@ function mergeTaskUpdate(previous: GenerationTask | undefined, next: GenerationT
 export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const { message, modal } = App.useApp();
     const navigate = useNavigate();
+    const location = useLocation();
+    const inspirationOpen = kind === "image" && location.hash === INSPIRATIONS_HASH;
+    const inspirationTrigger = useRef<HTMLButtonElement | null>(null);
+    const inspirationBack = useRef<HTMLButtonElement | null>(null);
+    const returningFromHall = useRef(false);
+    const openInspirations = (button: HTMLButtonElement) => {
+        inspirationTrigger.current = button;
+        navigate({ pathname: location.pathname, search: location.search, hash: INSPIRATIONS_HASH }, { state: { ...location.state, inspirationFromWorkbench: location.pathname }, preventScrollReset: true });
+    };
+    const returnToWorkbench = () => {
+        if (returningFromHall.current) return;
+        returningFromHall.current = true;
+        if (location.state?.inspirationFromWorkbench === location.pathname) {
+            navigate(-1);
+        } else {
+            navigate({ pathname: location.pathname, search: location.search }, { replace: true, preventScrollReset: true });
+        }
+    };
+    useEffect(() => {
+        returningFromHall.current = false;
+        (inspirationOpen ? inspirationBack : inspirationTrigger).current?.focus({ preventScroll: true });
+    }, [inspirationOpen]);
     const config = useEffectiveConfig();
     const updateConfig = useConfigStore((state) => state.updateConfig);
     const isAiConfigReady = useConfigStore((state) => state.isAiConfigReady);
@@ -1466,7 +1491,32 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
 
     return (
         <WorkspacePage fluid scroll={false} className="wb-page">
-            <div className="wb-shell" data-kind={kind} data-mobile-tab={mobileTab}>
+            {inspirationOpen ? (
+                <div className="wb-inspiration-page">
+                    <nav className="wb-inspiration-nav" aria-label="灵感大厅导航">
+                        <Button ref={inspirationBack} icon={<ArrowLeft className="size-4" />} onClick={returnToWorkbench}>
+                            返回图像工作台
+                        </Button>
+                    </nav>
+                    <Suspense fallback={<p role="status">正在加载灵感大厅…</p>}>
+                        <InspirationHall
+                            onCopied={returnToWorkbench}
+                            useLabel={prompt.trim() ? "追加到描述并返回" : "填入描述并返回"}
+                            onUse={(item) => {
+                                const text = fillablePrompt(item);
+                                const next = prompt.trim() ? `${prompt}\n\n${text}` : text;
+                                if (next.length > promptMaxChars) {
+                                    message.warning(`引用后超过当前模型的 ${promptMaxChars} 字上限，请复制所需片段。`);
+                                    return;
+                                }
+                                setPrompt(next);
+                                returnToWorkbench();
+                            }}
+                        />
+                    </Suspense>
+                </div>
+            ) : null}
+            <div className="wb-shell" data-kind={kind} data-mobile-tab={mobileTab} hidden={inspirationOpen}>
                 <div className="wb-mobile-tabs">
                     <SegmentedControl<"compose" | "gallery">
                         block
@@ -1526,6 +1576,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                             }}
                             onDropFiles={(files, slotKey) => void addFiles(files, slotKey)}
                             onOpenLibrary={(slotKey) => setAssetPicker({ slotKey })}
+                            onOpenInspirations={kind === "image" ? openInspirations : undefined}
                             onRemove={removeReference}
                             onRoleChange={(reference, role) => setReferences((current) => withUniqueFrameRole(current, reference.id, role))}
                             onClear={clearReferences}

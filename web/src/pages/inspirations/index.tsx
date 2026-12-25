@@ -66,7 +66,7 @@ function downloadText(text: string, fileName: string) {
     URL.revokeObjectURL(url);
 }
 
-export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) => void }) {
+export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: CreationInspiration) => void; useLabel?: string; onCopied?: () => void }) {
     const { message, modal } = App.useApp();
     const inspirationSourcesVisible = useUserStore((state) => state.features.inspirationSourcesVisible);
 
@@ -289,13 +289,16 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
     );
 
     const handleCopy = useCallback(
-        (text: string, label: string) => {
-            void navigator.clipboard.writeText(text).then(
-                () => message.success(`${label}已复制`),
-                () => message.error("复制失败，请手动选中文本"),
-            );
+        async (text: string, label: string) => {
+            try {
+                await navigator.clipboard.writeText(text);
+                message.success(`${label}已复制`);
+                if (sectionRef.current) onCopied?.();
+            } catch {
+                message.error("复制失败，请手动选中文本");
+            }
         },
-        [message],
+        [message, onCopied],
     );
 
     const handleDelete = useCallback(
@@ -546,6 +549,8 @@ export function InspirationHall({ onUse }: { onUse: (item: CreationInspiration) 
                 categoryLabel={categoryLabel}
                 onClose={() => setDetail(null)}
                 onUse={handleUse}
+                useLabel={useLabel}
+                copyLabel={onCopied ? "复制并返回" : undefined}
                 onCopy={handleCopy}
                 onToggleFavorite={(item) => toggleFavorite(catalogIdOf(item))}
                 onEdit={(item) => {
