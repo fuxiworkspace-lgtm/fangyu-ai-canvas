@@ -79,7 +79,7 @@ func (s *Service) loadFeed() (*Feed, error) {
 	if err != nil {
 		return nil, err
 	}
-	rows, err := s.repo.InspirationFeedEntries(maxFeedEntries)
+	rows, err := s.repo.InspirationFeedEntries(s.sourceIDs(), maxFeedEntries)
 	if err != nil {
 		return nil, err
 	}
@@ -91,8 +91,10 @@ func (s *Service) loadFeed() (*Feed, error) {
 			AddedAt: row.FirstSeenAt, PublishedAt: row.PublishedAt,
 		})
 	}
-	if state.Categories != nil {
-		feed.Categories = state.Categories
+	for _, src := range s.sources {
+		if labels := state.Categories[src.id]; labels != nil {
+			feed.Categories[src.id] = labels
+		}
 	}
 	feed.SyncedAt = state.LastSuccessAt
 	return feed, nil
@@ -143,7 +145,7 @@ func (s *Service) status() (*AdminStatus, error) {
 	if err != nil {
 		return nil, err
 	}
-	counts, err := s.repo.InspirationFeedCounts()
+	counts, err := s.repo.InspirationFeedCounts(s.sourceIDs())
 	if err != nil {
 		return nil, err
 	}
@@ -154,11 +156,16 @@ func (s *Service) status() (*AdminStatus, error) {
 		LastSuccessAt: state.LastSuccessAt,
 		LastError:     state.LastError,
 		Trigger:       state.Trigger,
-		Sources:       state.Sources,
+		Sources:       []SourceResult{},
 		BySource:      counts,
 	}
-	if status.Sources == nil {
-		status.Sources = []SourceResult{}
+	for _, result := range state.Sources {
+		for _, src := range s.sources {
+			if result.SourceID == src.id {
+				status.Sources = append(status.Sources, result)
+				break
+			}
+		}
 	}
 	for _, count := range counts {
 		status.Total += count
@@ -167,4 +174,12 @@ func (s *Service) status() (*AdminStatus, error) {
 		status.NextSyncAt = nextSyncAt(state)
 	}
 	return status, nil
+}
+
+func (s *Service) sourceIDs() []string {
+	ids := make([]string, 0, len(s.sources))
+	for _, src := range s.sources {
+		ids = append(ids, src.id)
+	}
+	return ids
 }

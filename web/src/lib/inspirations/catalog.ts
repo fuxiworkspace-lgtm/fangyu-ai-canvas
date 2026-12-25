@@ -1,6 +1,6 @@
 import type { CreationMode } from "@/lib/creation-mode";
 
-export type InspirationSourceId = "original" | "fangyu" | "chatgpt-prompts" | "seedance" | "haohaoxue" | "youmind";
+export type InspirationSourceId = "original" | "fangyu" | "marketing" | "chatgpt-prompts" | "seedance" | "haohaoxue";
 
 export type InspirationSourceInfo = {
     /** 卡片来源行上的短标签。 */
@@ -40,12 +40,11 @@ export const inspirationSources: Record<InspirationSourceId, InspirationSourceIn
         license: "站点公开数据 · 权利归原作者",
         notice: "图片提示词中文正文与封面来自好好学 AI 提示词库（haohaoxue.com）。作者署名取自条目，使用或再分发请核对原作者授权。封面为原提示词示例图。",
     },
-    youmind: {
-        label: "YouMind 提示词库 · CC BY 4.0",
-        name: "YouMind",
-        repository: "https://github.com/YouMind-OpenLab/awesome-nano-banana-pro-prompts",
-        license: "CC BY 4.0",
-        notice: "图片提示词与配图来自 YouMind OpenLab 的 awesome-nano-banana-pro-prompts 与 awesome-gpt-image-2 两个姊妹库（Nano Banana Pro / GPT Image 2 中文提示词），部分提示词经中文翻译改编，按 CC BY 4.0 署名使用。作者署名取条目内置的 author 字段。配图为原提示词的生成示例，不代表本平台生成结果。",
+    marketing: {
+        label: "电商营销参考",
+        name: "BoltPrompt 社区案例",
+        repository: "https://bolt-series.cn/prompt/",
+        notice: "资料包收录的社区案例仅供学习参考，署名见各案例详情。",
     },
 };
 
@@ -63,6 +62,8 @@ export type CreationInspiration = {
     title: string;
     description: string;
     image: string;
+    gallery?: string[];
+    variants?: Pick<CreationInspiration, "title" | "prompt" | "promptZh" | "credit" | "category" | "description" | "tags">[];
     mode: CreationMode;
     prompt: string;
     /** 自定义双语条目的中文正文；内置目录已将中文统一存入 prompt。 */

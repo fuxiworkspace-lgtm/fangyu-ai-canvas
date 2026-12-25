@@ -36,8 +36,33 @@
 .inspiration-hall-subline {
     display: flex;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--space-2);
     margin-bottom: var(--space-3);
+}
+.inspiration-hall-subline .ant-select {
+    width: min(240px, 100%);
+}
+.inspiration-version-select {
+    max-width: 100%;
+    color: var(--user-ink);
+    background: var(--user-surface);
+    border: 1px solid var(--user-line);
+    border-radius: var(--user-radius-card);
+    padding: var(--space-1) var(--space-2);
+}
+.inspiration-gallery-controls {
+    position: absolute;
+    bottom: var(--space-3);
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    background: var(--user-surface);
+    color: var(--user-ink);
+    border-radius: var(--user-radius-card);
+    padding: var(--space-2);
+    font-size: var(--fs-caption);
 }
 
 .inspiration-hall-actions {

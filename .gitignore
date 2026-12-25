@@ -125,3 +125,4 @@ backend/tmp_*
 
 # Deployment-owned material catalog, populated from the local archive.
 /web/public/material-library/fangyu-prompts.json
+/web/public/material-library/marketing/

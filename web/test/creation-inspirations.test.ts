@@ -2,8 +2,16 @@ import { describe, expect, test } from "bun:test";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 import { creationFeaturedWorks, inspirationSource } from "../src/pages/create/creation-inspirations";
+import { organizeInspirations } from "../src/lib/inspirations/organize";
+import type { CreationInspiration } from "../src/lib/inspirations/catalog";
 
 describe("curated creation inspirations", () => {
+    test("retires source content, groups unlabeled ideas and deduplicates by prompt within each mode", () => {
+        const base: CreationInspiration = { title: "产品海报", image: "/example.webp", mode: "image", description: "", prompt: "灯光 环绕" };
+        const entries = organizeInspirations([{ ...base, id: "youmind:old" }, base, { ...base, prompt: "灯光\n环绕" }, { ...base, prompt: "另一种构图" }, { ...base, mode: "video" }]);
+        expect(entries.map((item) => item.prompt)).toEqual(["灯光 环绕", "另一种构图", "灯光 环绕"]);
+        expect(entries.every((item) => item.category === "产品营销")).toBe(true);
+    });
     test("all templates have unique titles, usable prompts and local cover assets", () => {
         expect(creationFeaturedWorks.length).toBe(22);
         expect(new Set(creationFeaturedWorks.map((item) => item.title)).size).toBe(22);

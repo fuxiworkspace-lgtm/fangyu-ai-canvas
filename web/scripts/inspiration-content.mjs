@@ -178,7 +178,22 @@ async function readLockedPackage(root, options = {}) {
 }
 
 export async function loadInspirationFiles(root) {
-    return (await readLockedPackage(root)).files;
+    const { files } = await readLockedPackage(root);
+    const published = Object.fromEntries(Object.entries(files).filter(([path]) => path !== "inspirations/youmind.json" && !path.startsWith("inspiration-thumbs/youmind/")));
+    const manifest = JSON.parse(utf8.decode(files[manifestPath]));
+    delete manifest.sources.youmind;
+    const seedancePath = "inspirations/seedance.json";
+    const seedance = JSON.parse(utf8.decode(files[seedancePath]));
+    seedance.entries = seedance.entries.filter((entry) => !/^seedance:youmind-/i.test(entry.id));
+    seedance.count = seedance.entries.length;
+    manifest.sources.seedance.count = seedance.count;
+    published[seedancePath] = Buffer.from(JSON.stringify(seedance));
+    const covers = new Set(seedance.entries.map((entry) => entry.image));
+    for (const path of Object.keys(published)) {
+        if (path.startsWith("inspiration-thumbs/seedance/") && !covers.has("/" + path)) delete published[path];
+    }
+    published[manifestPath] = Buffer.from(JSON.stringify(manifest));
+    return published;
 }
 
 async function main([command, ...args]) {

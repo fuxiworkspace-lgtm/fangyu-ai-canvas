@@ -75,7 +75,7 @@ test("a fork installs its pinned content release, and its cache supports a secon
             return new Response(readFileSync(output));
         }, actualFetch);
         const files = await loadInspirationFiles(root);
-        expect(Object.keys(files)).toHaveLength(5);
+        expect(Object.keys(files)).toHaveLength(4);
         expect(new TextDecoder().decode(files["inspirations/credits.txt"])).toContain("CC BY 4.0");
         expect(urls).toEqual(["https://github.com/example-org/fork/releases/download/inspirations-v1-2026.11.25.1/inspiration-content-v1.zip"]);
     } finally {

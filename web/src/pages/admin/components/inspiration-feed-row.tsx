@@ -10,7 +10,7 @@ import { invalidateInspirationCatalog } from "@/services/inspiration-catalog";
 import { AdminStatusBadge } from "./admin-ui";
 
 const QUERY_KEY = ["admin", "inspiration-feed"] as const;
-const SOURCE_NAMES: Record<string, string> = { youmind: "YouMind", seedance: "awesome-seedance" };
+const SOURCE_NAMES: Record<string, string> = { seedance: "awesome-seedance" };
 
 /**
  * 灵感上新：后端定时从上游同步中文提示词，补在灵感大厅的内置目录之后。
@@ -68,7 +68,7 @@ export function InspirationFeedRow() {
                         <strong>灵感上新</strong>
                         <span className="afp-location">创作首页 · 灵感</span>
                     </div>
-                    <p>每 {status?.intervalHours ?? 6} 小时从 YouMind、awesome-seedance 同步正文为中文的新提示词，补充到灵感大厅；英文条目仍随版本更新。</p>
+                    <p>每 {status?.intervalHours ?? 6} 小时从 awesome-seedance 同步中文提示词到灵感大厅。</p>
                     {query.isError ? (
                         <p className="afp-row-warning" role="alert">
                             <AlertTriangle className="size-3.5 shrink-0" aria-hidden="true" />

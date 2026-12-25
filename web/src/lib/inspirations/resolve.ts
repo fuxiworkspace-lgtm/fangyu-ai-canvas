@@ -3,6 +3,7 @@
  * 三个集合都不改内置数据本身，这样外部目录重新导入后用户的改动仍然对得上 id。
  */
 import { catalogIdOf, type CreationInspiration } from "./catalog";
+import { organizeInspirations } from "./organize";
 
 /** 用户可以改写的字段。id 与 sourceId 是归属标识，不参与改写。 */
 export type InspirationOverride = Partial<Pick<CreationInspiration, "title" | "description" | "image" | "mode" | "prompt" | "promptZh" | "category" | "tags" | "ratio">>;
@@ -41,7 +42,7 @@ export function resolveInspirations(builtIn: CreationInspiration[], overlay: Ins
         const override = overlay.overrides[id];
         return [override ? { ...item, ...withoutUndefined(override) } : item];
     });
-    return [...overlay.custom, ...resolved];
+    return organizeInspirations([...overlay.custom, ...resolved]);
 }
 
 /** 当前生效条目里属于某个来源的部分，用于灵感页按来源筛选。 */

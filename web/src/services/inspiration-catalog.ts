@@ -6,6 +6,7 @@
  */
 import { catalogIdOf, curatedInspirations, type CreationInspiration, type InspirationSourceId } from "@/lib/inspirations/catalog";
 import { getPublicInspirationFeed, type InspirationFeed } from "@/services/api/inspiration-feed";
+import { organizeInspirations } from "@/lib/inspirations/organize";
 
 /** manifest.json 里每个来源带的分类码译名表。 */
 type SourceManifest = { revision?: string; count?: number; categories?: Record<string, string> };
@@ -27,10 +28,10 @@ export type InspirationCatalog = {
 };
 
 const CATALOG_SOURCES: { key: InspirationSourceId; file: string }[] = [
+    { key: "marketing", file: "/material-library/marketing/catalog.json" },
     { key: "fangyu", file: "/material-library/fangyu-prompts.json" },
     { key: "seedance", file: "/inspirations/seedance.json" },
     { key: "haohaoxue", file: "/inspirations/haohaoxue.json" },
-    { key: "youmind", file: "/inspirations/youmind.json" },
 ];
 
 let pending: Promise<InspirationCatalog> | null = null;
@@ -51,8 +52,7 @@ function readEntries(payload: unknown, file: string): CreationInspiration[] {
     return entries as CreationInspiration[];
 }
 
-/** 后端定时同步的上新条目只来自这两个来源；其他 sourceId 一律忽略。 */
-const FEED_SOURCES = new Set<InspirationSourceId>(["seedance", "youmind"]);
+const FEED_SOURCES = new Set<InspirationSourceId>(["seedance"]);
 
 /** 上新是静态目录之外的补充：拿不到就只展示静态目录，不影响灵感大厅本身。 */
 function loadFeed(): Promise<InspirationFeed | null> {
@@ -103,7 +103,7 @@ async function buildCatalog(): Promise<InspirationCatalog> {
     const [manifest, feed, ...packs] = await Promise.all([
         fetchJson<CatalogManifest>("/inspirations/manifest.json").catch(() => ({ sources: {} }) as CatalogManifest),
         loadFeed(),
-        ...CATALOG_SOURCES.map((source) => fetchJson<unknown>(source.file, source.key === "fangyu" ? { entries: [] } : undefined).then((payload) => readEntries(payload, source.file))),
+        ...CATALOG_SOURCES.map((source) => fetchJson<unknown>(source.file, source.file.startsWith("/material-library/") ? { entries: [] } : undefined).then((payload) => readEntries(payload, source.file))),
     ]);
 
     const entriesBySource = new Map<InspirationSourceId, CreationInspiration[]>();
@@ -112,14 +112,15 @@ async function buildCatalog(): Promise<InspirationCatalog> {
     // 静态目录的分类名优先，上游新增的分类码再用上新接口带回的名称。
     const labelsOf = (sourceId: InspirationSourceId) => ({ ...(feed?.categories?.[sourceId] ?? {}), ...(manifest.sources?.[sourceId]?.categories ?? {}) });
     mergeFeed(entriesBySource, feed, labelsOf);
+    const entries = organizeInspirations([...entriesBySource.values()].flat());
 
     const categoriesBySource = {} as Record<InspirationSourceId, InspirationCategoryOption[]>;
     const revisions: Record<string, string> = {};
-    for (const [sourceId, sourceEntries] of entriesBySource) {
+    for (const sourceId of entriesBySource.keys()) {
         if (manifest.sources?.[sourceId]?.revision) revisions[sourceId] = manifest.sources[sourceId]!.revision!;
         const labels = labelsOf(sourceId);
         const counts = new Map<string, number>();
-        for (const entry of sourceEntries) {
+        for (const entry of entries.filter((item) => (item.sourceId ?? "original") === sourceId)) {
             const category = entry.category?.trim();
             if (category) counts.set(category, (counts.get(category) ?? 0) + 1);
         }
@@ -127,7 +128,7 @@ async function buildCatalog(): Promise<InspirationCatalog> {
     }
 
     return {
-        entries: [...entriesBySource.values()].flat(),
+        entries,
         categoriesBySource,
         revisions,
         loadedAt: Date.now(),

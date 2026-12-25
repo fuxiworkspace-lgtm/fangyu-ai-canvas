@@ -53,19 +53,19 @@ func (r *Repository) SaveInspirationFeedEntries(created []model.InspirationFeedE
 }
 
 // InspirationFeedEntries 返回已收录的条目，最近收录的在前。
-func (r *Repository) InspirationFeedEntries(limit int) ([]model.InspirationFeedEntry, error) {
+func (r *Repository) InspirationFeedEntries(sources []string, limit int) ([]model.InspirationFeedEntry, error) {
 	var entries []model.InspirationFeedEntry
-	err := r.db.Order("first_seen_at desc, id asc").Limit(limit).Find(&entries).Error
+	err := r.db.Where("source_id IN ?", sources).Order("first_seen_at desc, id asc").Limit(limit).Find(&entries).Error
 	return entries, err
 }
 
 // InspirationFeedCounts 返回各来源已收录的条目数。
-func (r *Repository) InspirationFeedCounts() (map[string]int64, error) {
+func (r *Repository) InspirationFeedCounts(sources []string) (map[string]int64, error) {
 	var rows []struct {
 		SourceID string
 		Total    int64
 	}
-	if err := r.db.Model(&model.InspirationFeedEntry{}).Select("source_id, COUNT(*) AS total").Group("source_id").Scan(&rows).Error; err != nil {
+	if err := r.db.Model(&model.InspirationFeedEntry{}).Where("source_id IN ?", sources).Select("source_id, COUNT(*) AS total").Group("source_id").Scan(&rows).Error; err != nil {
 		return nil, err
 	}
 	counts := make(map[string]int64, len(rows))

@@ -82,7 +82,6 @@ type source struct {
 
 func defaultSources() []source {
 	return []source{
-		{id: "youmind", name: "YouMind", load: loadYoumind},
 		{id: "seedance", name: "awesome-seedance", load: loadSeedance},
 	}
 }
@@ -146,7 +145,7 @@ func buildSeedanceBatch(cases []seedanceCase, assignments map[string]string) (ba
 		slug := strings.TrimSpace(item.Slug)
 		title := strings.TrimSpace(item.Title)
 		prompt := strings.TrimSpace(item.PromptFull)
-		if slug == "" || strings.TrimSpace(item.PosterURL) == "" || prompt == "" || !hasHan(title) || excludedSeedanceSlugs[slug] {
+		if slug == "" || strings.HasPrefix(slug, "youmind-") || strings.TrimSpace(item.PosterURL) == "" || prompt == "" || !hasHan(title) || excludedSeedanceSlugs[slug] {
 			continue
 		}
 		result.upstream++
