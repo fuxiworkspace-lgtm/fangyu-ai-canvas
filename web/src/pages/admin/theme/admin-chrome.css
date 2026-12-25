@@ -12,10 +12,11 @@
     box-sizing: border-box;
 }
 
-[data-admin-root] .admin-shell {
+[data-admin-root].admin-shell {
     position: relative;
     background: var(--admin-canvas);
-    background-image: linear-gradient(120deg, color-mix(in srgb, #7095c0 10%, transparent), transparent 55%, color-mix(in srgb, #73b4ab 7%, transparent));
+    --admin-page-wash: linear-gradient(120deg, color-mix(in srgb, #7095c0 10%, transparent), transparent 55%, color-mix(in srgb, #73b4ab 7%, transparent));
+    background-image: var(--admin-page-wash);
 }
 
 [data-admin-root] .admin-sidebar {
@@ -350,10 +351,11 @@
 [data-admin-root] .admin-page-root > div {
     height: 100%;
     min-height: 0;
-    background: var(--admin-canvas);
+    background-color: var(--admin-canvas);
 }
 
 [data-admin-root] .admin-page-frame {
+    background-image: var(--admin-page-wash);
     display: flex;
     height: 100%;
     min-height: 0;
