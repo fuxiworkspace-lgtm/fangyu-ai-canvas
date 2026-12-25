@@ -864,24 +864,26 @@ html:not(.dark) .creation-mode-pill-indicator {
     width: 100%;
     height: 100%;
     object-fit: cover;
-    opacity: 0.6;
-    -webkit-mask-image: linear-gradient(100deg, transparent 5%, rgba(0, 0, 0, 0.5) 52%, rgba(0, 0, 0, 0.95) 100%);
-    mask-image: linear-gradient(100deg, transparent 5%, rgba(0, 0, 0, 0.5) 52%, rgba(0, 0, 0, 0.95) 100%);
+    object-position: 54% center;
+    opacity: 0.96;
     transition: opacity 280ms ease;
 }
 .creation-bento-spotlight:hover .creation-bento-spotlight-bg {
-    opacity: 0.72;
+    opacity: 1;
 }
 .creation-bento-spotlight-glaze {
     position: absolute;
     inset: 0;
-    background: radial-gradient(circle at 85% 20%, rgba(139, 92, 246, 0.28), transparent 55%), linear-gradient(115deg, rgba(14, 17, 28, 0.92) 0%, rgba(18, 25, 45, 0.55) 55%, rgba(56, 130, 255, 0.18) 100%);
+    background:
+        linear-gradient(90deg, #090d13d9 0%, #090d13b3 39%, #090d1359 65%, transparent 94%),
+        linear-gradient(0deg, #080b125e, transparent 32%);
     pointer-events: none;
 }
 .creation-bento-spotlight-copy {
     position: relative;
     z-index: 2;
-    max-width: 84%;
+    max-width: min(100%, max(156px, 72%));
+    text-shadow: 0 1px 4px rgba(0, 0, 0, 0.65);
 }
 .creation-bento-spotlight-tag {
     display: inline-flex;
@@ -910,7 +912,7 @@ html:not(.dark) .creation-mode-pill-indicator {
 .creation-bento-spotlight-copy p {
     margin: 5px 0 0;
     font-size: 11.5px;
-    color: rgba(226, 232, 240, 0.76);
+    color: #e0e5eb;
     line-height: 1.45;
 }
 .creation-bento-spotlight-footer {
@@ -949,7 +951,7 @@ html:not(.dark) .creation-mode-pill-indicator {
     padding: 0 12px;
     border: 0;
     border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
+    background: rgba(17, 21, 28, 0.72);
     backdrop-filter: blur(10px);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
     color: #ffffff;
@@ -959,7 +961,7 @@ html:not(.dark) .creation-mode-pill-indicator {
     transition: background-color var(--user-motion);
 }
 .creation-bento-spotlight-cta:hover {
-    background: rgba(255, 255, 255, 0.24);
+    background: rgba(32, 39, 48, 0.9);
 }
 .creation-bento-spotlight-cta svg {
     width: 13px;

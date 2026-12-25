@@ -158,7 +158,7 @@ export function CreationEmptySuggest({ onStartPrompt, onOpenLibrary, onRequireLo
                 tag: "短剧制作工作台",
                 title: "一站成片 · 从小说到成片",
                 desc: "智能分段 · 造型锁定 · 精修画布与剪映导出",
-                cover: "/short-drama-styles/space-opera.jpg",
+                cover: "/studio-covers/novel-to-film.webp",
                 to: "/projects",
             });
         }
@@ -167,7 +167,7 @@ export function CreationEmptySuggest({ onStartPrompt, onOpenLibrary, onRequireLo
             tag: "自由无限画布",
             title: "节点编排 · 视频复刻与预演",
             desc: "多模型串联 · 3D 导演台 · 姿势库与FZ漫场助手协作",
-            cover: "/short-drama-styles/cyberpunk-neon.jpg",
+            cover: "/studio-covers/virtual-soundstage.webp",
             to: "/canvas",
         });
         if (features.ecommerceEnabled) {
@@ -176,7 +176,7 @@ export function CreationEmptySuggest({ onStartPrompt, onOpenLibrary, onRequireLo
                 tag: "电商视觉 Agent",
                 title: "商品卖点 · 多平台成套出图",
                 desc: "跨平台风格适配 · 主图精修与详情短片",
-                cover: "/short-drama-styles/retro-hong-kong.jpg",
+                cover: "/studio-covers/product-campaign.webp",
                 to: "/ecommerce",
             });
         }
@@ -283,7 +283,7 @@ export function CreationEmptySuggest({ onStartPrompt, onOpenLibrary, onRequireLo
             {/* Left: Flagship Workflow Carousel */}
             {activeSlide ? (
                 <div className="creation-bento-spotlight">
-                    <img className="creation-bento-spotlight-bg" src={activeSlide.cover} alt="" aria-hidden="true" />
+                    <img className="creation-bento-spotlight-bg" src={activeSlide.cover} width={1410} height={504} alt="" aria-hidden="true" />
                     <div className="creation-bento-spotlight-glaze" aria-hidden="true" />
                     <div className="creation-bento-spotlight-copy">
                         <span className="creation-bento-spotlight-tag">{activeSlide.tag}</span>
