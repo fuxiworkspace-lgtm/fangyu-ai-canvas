@@ -37,6 +37,13 @@ export const deDE: DeepStringRecord<typeof zhCN> = {
         },
         storage: {
             used: "{{size}} belegt",
+            cardTitle: "Speicher",
+            scan: "Speicher prüfen",
+            scanning: "Prüfung läuft",
+            scanDone: "Prüfung abgeschlossen",
+            scanError: "Aktualisierung fehlgeschlagen",
+            scanReset: "Speicherkarte zurücksetzen",
+            manage: "Mediathek öffnen",
             unavailable: "Speicherinfo nicht verfügbar",
             counting: "Speicher wird berechnet",
             readOnly: "Konto schreibgeschützt",

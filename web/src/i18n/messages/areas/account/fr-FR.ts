@@ -37,6 +37,13 @@ export const frFR: DeepStringRecord<typeof zhCN> = {
         },
         storage: {
             used: "{{size}} utilisés",
+            cardTitle: "Stockage",
+            scan: "Analyser le stockage",
+            scanning: "Analyse en cours",
+            scanDone: "Analyse terminée",
+            scanError: "Échec de l’actualisation",
+            scanReset: "Réinitialiser la carte",
+            manage: "Ouvrir la médiathèque",
             unavailable: "Capacité indisponible",
             counting: "Calcul de la capacité",
             readOnly: "Compte en lecture seule",

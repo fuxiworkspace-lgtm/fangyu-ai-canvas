@@ -476,7 +476,16 @@ AutoDL 视频模型的上游模型 ID 原样透传为 ComfyUI 工作流 ID，上
 
 ## 工作区账号容量
 
-登录后，首页侧栏左下角用户头像上方显示账号文件容量进度：左侧硬盘图标，右侧已用容量与总容量，进度条旁显示剩余容量。用量达到 70% 变为警告色，达到 90% 或已满变为危险色。点击进入素材库；资产页页头仍展示同一用量。收起侧栏时保留图标和细进度条，悬停可看到已用、剩余与总容量。统计包含素材文件和 Agent 会话附件。
+登录后，个人空间侧栏的折叠卡显示已用、总容量和剩余容量，统计包含素材文件和 Agent 会话附件。点击卡片重新读取账号用量，扫描完成后再次点击可复位。右上角箭头打开素材库。侧栏收起时仍可扫描和打开素材库。进度条在使用率达到 70% 时显示警告色，达到 90% 时显示危险色。满额、超额以及账号只读时会显示相应提示。
+
+Vapor Bloom 可独立使用。将 `web/src/components/ui/motion-vapor-bloom.js` 与 HTML 放在同一目录后加载：
+
+```html
+<script type="module" src="./motion-vapor-bloom.js"></script>
+<motion-vapor-bloom></motion-vapor-bloom>
+```
+
+监听 `change` 事件，`event.detail.value` 依次反映实际交互状态，可取 `idle`、`scanning`、`complete` 或 `error`。接入账号时可绑定异步函数 `refreshUsage`，通过 `used`、`total`、`remaining` 传入格式化后的文字，通过 `percent` 传入 0 至 100 的实际占比。请求失败后可点击重试。
 
 ### 相关实现
 

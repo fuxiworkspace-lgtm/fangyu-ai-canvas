@@ -37,6 +37,13 @@ export const jaJP: DeepStringRecord<typeof zhCN> = {
         },
         storage: {
             used: "{{size}} 使用中",
+            cardTitle: "ストレージ",
+            scan: "使用量を確認",
+            scanning: "確認中",
+            scanDone: "確認完了",
+            scanError: "更新に失敗しました",
+            scanReset: "カードをリセット",
+            manage: "素材ライブラリを開く",
             unavailable: "容量情報を取得できません",
             counting: "容量を計算中",
             readOnly: "アカウントは読み取り専用",

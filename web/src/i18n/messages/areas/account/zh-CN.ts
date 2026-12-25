@@ -35,6 +35,13 @@ export const zhCN = {
         },
         storage: {
             used: "已用 {{size}}",
+            cardTitle: "存储空间",
+            scan: "扫描存储空间",
+            scanning: "正在扫描",
+            scanDone: "扫描完成",
+            scanError: "容量刷新失败",
+            scanReset: "复位存储卡",
+            manage: "打开素材库",
             unavailable: "容量暂不可用",
             counting: "正在统计容量",
             readOnly: "账号只读",

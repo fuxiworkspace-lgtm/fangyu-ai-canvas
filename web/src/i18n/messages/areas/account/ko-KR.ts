@@ -37,6 +37,13 @@ export const koKR: DeepStringRecord<typeof zhCN> = {
         },
         storage: {
             used: "{{size}} 사용",
+            cardTitle: "저장 공간",
+            scan: "사용량 확인",
+            scanning: "확인 중",
+            scanDone: "확인 완료",
+            scanError: "새로고침 실패",
+            scanReset: "저장 공간 카드 초기화",
+            manage: "소재 라이브러리 열기",
             unavailable: "용량 정보를 사용할 수 없음",
             counting: "용량 계산 중",
             readOnly: "계정 읽기 전용",

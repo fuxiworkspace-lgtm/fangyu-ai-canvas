@@ -37,6 +37,13 @@ export const enUS: DeepStringRecord<typeof zhCN> = {
         },
         storage: {
             used: "{{size}} used",
+            cardTitle: "Storage",
+            scan: "Scan storage",
+            scanning: "Scanning",
+            scanDone: "Scan complete",
+            scanError: "Refresh failed",
+            scanReset: "Reset storage card",
+            manage: "Open asset library",
             unavailable: "Storage info unavailable",
             counting: "Calculating storage",
             readOnly: "Account is read-only",
