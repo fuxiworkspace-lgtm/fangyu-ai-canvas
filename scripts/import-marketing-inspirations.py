@@ -9,6 +9,8 @@ from zipfile import ZipFile
 
 
 COLLECTIONS = {"创意广告品牌设计", "电商产品虚拟摄影"}
+# This case is present in the archive but absent from its index and has no source tags.
+SUPPLEMENTAL_TAGS = {"be3111ad7d": ["气泡膜", "表情符号", "透明材质", "三维渲染"]}
 FORMATS = [
     ("电商主图与详情页", "电商主图|主图|白底|详情页|详情图|商品信息图|卖点图|产品参数"),
     ("品牌标志与视觉识别", "徽标|标志|商标|logo|品牌识别|品牌视觉系统|视觉识别|品牌指南|品牌手册"),
@@ -77,7 +79,7 @@ def collect(archives, output):
                 index_row = index_rows.get(name, {})
                 prompt = (data["prompt_origin"] or data["prompt_cn"]).strip()
                 title = data["title"].strip()
-                tags = list(dict.fromkeys([*data.get("tags", []), *index_row.get("model_tags", [])]))
+                tags = list(dict.fromkeys([*data.get("tags", []), *index_row.get("model_tags", []), *SUPPLEMENTAL_TAGS.get(data["uuid"], [])]))
                 category, tags = classify(title, tags, collection)
                 gallery = []
                 image_names = [PurePosixPath(p).name for p in index_row.get("imgs", [])]

@@ -266,6 +266,7 @@ export function ReferenceSection({
     tool,
     references,
     unslottedLimit,
+    supportedKinds,
     onPick,
     onDropFiles,
     onOpenLibrary,
@@ -277,6 +278,7 @@ export function ReferenceSection({
     tool: WorkbenchTool | null;
     references: WorkbenchReference[];
     unslottedLimit: number;
+    supportedKinds: readonly WorkbenchReference["kind"][];
     onPick: (slotKey?: string) => void;
     onDropFiles: (files: File[], slotKey?: string) => void;
     onOpenLibrary: (slotKey?: string) => void;
@@ -285,7 +287,9 @@ export function ReferenceSection({
     onClear: () => void;
 }) {
     const slots = tool?.inputContract?.slots || [];
-    const mediaHint = kind === "image" ? "支持拖拽、粘贴截图" : "图片 / 视频 / 音频，支持拖拽";
+    const kinds = slots.length ? [...new Set(slots.flatMap((slot) => slot.mediaTypes))] : supportedKinds;
+    const labels = { image: "图片", video: "视频", audio: "音频" };
+    const mediaHint = kind === "image" ? "支持拖拽、粘贴截图" : `${kinds.map((type) => labels[type]).join(" / ")}，支持拖拽`;
     const clearAction = references.length ? (
         <Button size="small" type="text" className="wb-text-action" onClick={onClear}>
             清空
@@ -315,7 +319,11 @@ export function ReferenceSection({
         }
         return (
             <ComposerSection title={kind === "image" ? "商品素材" : "参考素材"} hint={`${references.length} / ${unslottedLimit} · ${mediaHint}`} aside={clearAction}>
-                {renderGroup(references, { limit: unslottedLimit, label: kind === "image" ? "上传商品图" : "上传参考素材", detail: kind === "image" ? "白底或实拍图，外观越清晰越好" : "图片可设为首帧或尾帧" })}
+                {renderGroup(references, {
+                    limit: unslottedLimit,
+                    label: kind === "image" ? "上传商品图" : "上传参考素材",
+                    detail: kind === "image" ? "白底或实拍图，外观越清晰越好" : kinds.includes("image") ? "图片可设为首帧或尾帧" : "可从素材库选择已有文件",
+                })}
             </ComposerSection>
         );
     }

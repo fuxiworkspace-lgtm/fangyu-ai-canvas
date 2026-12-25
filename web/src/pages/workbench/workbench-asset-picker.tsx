@@ -54,13 +54,12 @@ export function WorkbenchAssetPicker({ open, accept, maxCount, slotName, onClose
                 })),
         [accept, assets],
     );
-    const onlyImages = accept.length === 1 && accept[0] === "image";
     return (
         <AssetLibraryPickerModal
             importOfficialToLibrary
             remoteLibrary
             acceptRemoteItems
-            remoteKind={onlyImages ? "image" : undefined}
+            remoteKind={accept.length === 1 ? accept[0] : undefined}
             remoteItemDisabledReason={(asset) => disabledReason(asset, accept)}
             mediaKinds={[...accept]}
             multiple={maxCount > 1}

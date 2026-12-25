@@ -674,6 +674,8 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         },
         [imageProfile, kind, videoProfile],
     );
+    const supportedReferenceKinds = (["image", "video", "audio"] as const).filter((mediaKind) => referenceLimitFor(mediaKind) > 0);
+    const acceptedReferenceKinds = (slotKey?: string) => tool?.inputContract?.slots.find((slot) => slot.key === slotKey)?.mediaTypes ?? supportedReferenceKinds;
 
     /** 换场景时尽量保留已上传素材：按媒体类型放进新场景的槽位，放不下的才移除。 */
     const reassignReferences = (next: WorkbenchTool | null) => {
@@ -1517,6 +1519,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                             tool={tool}
                             references={references}
                             unslottedLimit={unslottedLimit}
+                            supportedKinds={supportedReferenceKinds}
                             onPick={(slotKey) => {
                                 setUploadSlotKey(slotKey);
                                 window.setTimeout(() => fileRef.current?.click(), 0);
@@ -1648,16 +1651,9 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 className="sr-only"
                 tabIndex={-1}
                 aria-hidden
-                accept={
-                    uploadSlotKey
-                        ? tool?.inputContract?.slots
-                              .find((slot) => slot.key === uploadSlotKey)
-                              ?.mediaTypes.map((type) => `${type}/*`)
-                              .join(",")
-                        : kind === "image"
-                          ? "image/*"
-                          : "image/*,video/*,audio/*"
-                }
+                accept={acceptedReferenceKinds(uploadSlotKey)
+                    .map((type) => `${type}/*`)
+                    .join(",")}
                 multiple
                 onChange={(event) => {
                     if (event.target.files?.length) void addFiles(event.target.files, uploadSlotKey);
@@ -1689,11 +1685,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 <Suspense fallback={null}>
                     <WorkbenchAssetPicker
                         open
-                        accept={(() => {
-                            const slot = tool?.inputContract?.slots.find((item) => item.key === assetPicker.slotKey);
-                            if (slot) return slot.mediaTypes;
-                            return kind === "image" ? (["image"] as const) : (["image", "video", "audio"] as const).filter((mediaKind) => referenceLimitFor(mediaKind) > 0);
-                        })()}
+                        accept={acceptedReferenceKinds(assetPicker.slotKey)}
                         maxCount={(() => {
                             const slot = tool?.inputContract?.slots.find((item) => item.key === assetPicker.slotKey);
                             if (slot) return Math.max(0, slot.maxCount - references.filter((item) => item.slotKey === slot.key).length);
