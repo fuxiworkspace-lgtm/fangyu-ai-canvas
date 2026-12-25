@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useRef, useState, type ComponentPropsWithoutRef } from "react";
 import { flushSync } from "react-dom";
-import { Moon, Sun } from "lucide-react";
 import { useTranslation } from "react-i18next";
 
 import { cn } from "@/lib/utils";
+import { PullCordThemeButton } from "./pull-cord-theme-button";
 
 export type TransitionVariant = "circle" | "square" | "triangle" | "diamond" | "hexagon" | "rectangle" | "star";
 
@@ -132,7 +132,7 @@ function revealImmediately(next: ThemeName, onThemeChange?: (theme: ThemeName) =
 
 export const AnimatedThemeToggler = ({ children, className, duration = 400, variant = "circle", fromCenter = false, theme, targetTheme, onThemeChange, ...buttonProps }: AnimatedThemeTogglerProps) => {
     const { t } = useTranslation();
-    const [dark, setDark] = useState(false);
+    const [dark, setDark] = useState(theme === "dark");
     const buttonRef = useRef<HTMLButtonElement>(null);
 
     useEffect(() => {
@@ -157,7 +157,7 @@ export const AnimatedThemeToggler = ({ children, className, duration = 400, vari
         const point = originPoint(button, fromCenter);
         const root = document.documentElement;
         const canvasOpen = root.querySelector("[data-canvas-world-layer]") !== null;
-        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches || Boolean(button.closest(".no-motion"));
         const canReveal = typeof document.startViewTransition === "function";
         if (canvasOpen || reducedMotion || !canReveal) {
             setDark(next === "dark");
@@ -216,9 +216,8 @@ export const AnimatedThemeToggler = ({ children, className, duration = 400, vari
     }, [duration, fromCenter, onThemeChange, targetTheme, variant]);
 
     return (
-        <button type="button" ref={buttonRef} onClick={changeTheme} className={cn(className)} {...buttonProps}>
-            {children ?? (dark ? <Sun /> : <Moon />)}
-            <span className="sr-only">{buttonProps["aria-label"] || t("shell.toggleTheme")}</span>
-        </button>
+        <PullCordThemeButton ref={buttonRef} dark={theme ? theme === "dark" : dark} onClick={changeTheme} className={cn(className)} aria-label={t("shell.darkMode")} {...buttonProps}>
+            {children}
+        </PullCordThemeButton>
     );
 };

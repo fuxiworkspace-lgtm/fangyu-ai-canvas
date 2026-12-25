@@ -28,7 +28,6 @@ import {
     Mail,
     Megaphone,
     MessageSquareText,
-    Moon,
     MousePointerClick,
     Paintbrush,
     Palette,
@@ -44,7 +43,6 @@ import {
     ShieldAlert,
     ShieldCheck,
     Sparkles,
-    Sun,
     TicketCheck,
     ToggleLeft,
     UsersRound,
@@ -59,6 +57,7 @@ import { publishWorkspaceSidebarCollapsed, readWorkspaceSidebarCollapsed, subscr
 import { AppFeedbackProvider } from "@/components/layout/app-feedback";
 import { cn } from "@/lib/utils";
 import { useThemeStore } from "@/stores/use-theme-store";
+import { PullCordThemeButton } from "@/components/ui/pull-cord-theme-button";
 import { useGlobalAgentStore } from "@/stores/use-global-agent-store";
 import { useUserStore } from "@/stores/use-user-store";
 import { useAppearanceStore } from "@/stores/use-appearance-store";
@@ -385,9 +384,7 @@ function AdminThemeButton() {
 
     return (
         <AdminTooltip title={dark ? "切换到浅色主题" : "切换到深色主题"} placement="bottom">
-            <button type="button" className="admin-page-theme-toggle shrink-0" onClick={() => setTheme(dark ? "light" : "dark")} aria-label={dark ? "切换到浅色主题" : "切换到深色主题"}>
-                {dark ? <Sun className="size-4" aria-hidden="true" /> : <Moon className="size-4" aria-hidden="true" />}
-            </button>
+            <PullCordThemeButton className="admin-page-theme-toggle shrink-0" dark={dark} onClick={() => setTheme(dark ? "light" : "dark")} aria-label="深色模式" />
         </AdminTooltip>
     );
 }

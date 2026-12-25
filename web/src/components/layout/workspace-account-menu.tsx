@@ -1,6 +1,6 @@
 import { Popover } from "antd";
-import { Switch } from "@/components/ui/base/switch";
-import { CircleUserRound, Moon, Sun } from "lucide-react";
+import { PullCordThemeButton } from "@/components/ui/pull-cord-theme-button";
+import { CircleUserRound } from "lucide-react";
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -64,9 +64,8 @@ export function WorkspaceAccountMenu({ showSpaceCredits = false }: { showSpaceCr
                         </div>
 
                         <div className="workspace-topbar-account-theme">
-                            {theme === "dark" ? <Moon className="size-3.5 text-foreground/45" /> : <Sun className="size-3.5 text-foreground/45" />}
-                            <span className="ml-2 flex-1 text-xs text-foreground/65">{t("shell.darkMode")}</span>
-                            <Switch size="sm" checked={theme === "dark"} onChange={(checked) => setTheme(checked ? "dark" : "light")} aria-label={t("shell.darkMode")} />
+                            <span className="flex-1 text-xs text-foreground/65">{t("shell.darkMode")}</span>
+                            <PullCordThemeButton dark={theme === "dark"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t("shell.darkMode")} />
                         </div>
                     </div>
                 }

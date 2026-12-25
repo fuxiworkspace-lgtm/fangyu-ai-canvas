@@ -81,7 +81,7 @@ export function WorkspaceTopBar({ sidebarOpen, onToggleSidebar }: { sidebarOpen:
             {user ? <TopbarFeedbackButton /> : null}
             {user && teamsEnabled ? <TeamInvitationTrigger userId={user.id} /> : null}
             {user ? <SystemAnnouncementCenter userId={user.id} className="app-workspace-topbar-icon-button" autoOpen /> : null}
-            <AnimatedThemeToggler className="app-workspace-topbar-icon-button" theme={theme} onThemeChange={setTheme} aria-label={t("shell.toggleTheme")} />
+            <AnimatedThemeToggler className="app-workspace-topbar-icon-button" theme={theme} onThemeChange={setTheme} title={t("shell.toggleTheme")} />
         </div>
     );
 

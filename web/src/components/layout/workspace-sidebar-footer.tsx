@@ -1,6 +1,6 @@
 import { App, Popover } from "antd";
-import { Switch } from "@/components/ui/base/switch";
-import { ChevronRight, LogIn, LogOut, Moon, ShieldCheck, Sun } from "lucide-react";
+import { PullCordThemeButton } from "@/components/ui/pull-cord-theme-button";
+import { ChevronRight, LogIn, LogOut, ShieldCheck } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Link } from "react-router";
 
@@ -94,9 +94,8 @@ export function WorkspaceSidebarFooter({ expandedClassName, collapsedClassName, 
                             </div>
 
                             <div className="flex h-10 items-center px-2">
-                                {theme === "dark" ? <Moon className="size-3.5 text-foreground/45" /> : <Sun className="size-3.5 text-foreground/45" />}
-                                <span className="ml-2 flex-1 text-xs text-foreground/65">{t("shell.darkMode")}</span>
-                                <Switch size="sm" checked={theme === "dark"} onChange={(checked) => setTheme(checked ? "dark" : "light")} aria-label={t("shell.darkMode")} />
+                                <span className="flex-1 text-xs text-foreground/65">{t("shell.darkMode")}</span>
+                                <PullCordThemeButton dark={theme === "dark"} onClick={() => setTheme(theme === "dark" ? "light" : "dark")} aria-label={t("shell.darkMode")} />
                             </div>
                             <button type="button" className="flex h-9 w-full items-center gap-2 rounded px-2 text-xs text-foreground/55 hover:bg-surface-hover hover:text-foreground" onClick={() => void handleLogout()}><LogOut className="size-3.5" />{t("shell.account.logout")}</button>
                         </div>

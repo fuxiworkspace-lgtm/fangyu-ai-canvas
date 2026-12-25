@@ -1,0 +1,126 @@
+.fz-lamp-button {
+    display: inline-grid;
+    width: 32px;
+    height: 32px;
+    flex: none;
+    padding: 0;
+    place-items: center;
+    border-radius: var(--r-md);
+    cursor: pointer;
+    touch-action: none;
+    user-select: none;
+}
+
+.fz-lamp-button:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+}
+
+.fz-lamp {
+    --lamp-shell-top: #faf6ee;
+    --lamp-shell-edge: #a89b84;
+    --lamp-wire: #776b59;
+    --lamp-glass: #ffcc70;
+    position: relative;
+    display: block;
+    width: 26px;
+    height: 27px;
+    pointer-events: none;
+}
+
+.fz-lamp-button[aria-checked="true"] .fz-lamp {
+    --lamp-shell-top: #a4afba;
+    --lamp-shell-edge: #57616e;
+    --lamp-wire: #a7afb9;
+    --lamp-glass: #727c87;
+}
+
+.fz-lamp-shade,
+.fz-lamp-bulb,
+.fz-lamp-beam,
+.fz-lamp-cord {
+    position: absolute;
+}
+
+.fz-lamp-shade {
+    top: 3px;
+    left: 2px;
+    width: 21px;
+    height: 12px;
+    border: 1px solid var(--lamp-shell-edge);
+    border-radius: 12px 12px 3px 3px;
+    background: linear-gradient(140deg, var(--lamp-shell-top) 22%, var(--lamp-shell-edge) 120%);
+    box-shadow: inset 0 1px 0 #ffffff66;
+}
+
+.fz-lamp-bulb {
+    top: 11px;
+    left: 9px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--lamp-glass);
+}
+
+.fz-lamp-button[aria-checked="false"] .fz-lamp-bulb {
+    box-shadow: 0 2px 6px 2px #ffc5689c;
+}
+
+.fz-lamp-beam {
+    inset: 14px 0 0;
+    background: radial-gradient(ellipse at top, #ffc56880, transparent 72%);
+    clip-path: polygon(31% 0, 65% 0, 100% 100%, 0 100%);
+    transition: opacity 180ms ease;
+}
+
+.fz-lamp-button[aria-checked="true"] .fz-lamp-beam {
+    opacity: 0;
+}
+
+.fz-lamp-cord {
+    top: 13px;
+    left: 20px;
+    width: 1px;
+    height: calc(7px + var(--lamp-pull, 0px));
+    background: var(--lamp-wire);
+    transition: height 260ms cubic-bezier(0.22, 1.6, 0.38, 1);
+}
+
+.fz-lamp-cord::after {
+    content: "";
+    position: absolute;
+    left: -1.5px;
+    bottom: -3px;
+    width: 4px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--lamp-wire);
+}
+
+.fz-lamp-button:active {
+    --lamp-pull: 3px;
+}
+
+.fz-lamp-button[data-pulling] .fz-lamp-cord,
+.no-motion .fz-lamp-cord,
+.no-motion .fz-lamp-beam {
+    transition: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .fz-lamp-cord,
+    .fz-lamp-beam {
+        transition: none;
+    }
+}
+
+@media (forced-colors: active) {
+    .fz-lamp-cord,
+    .fz-lamp-cord::after,
+    .fz-lamp-bulb {
+        background: ButtonText;
+    }
+    .fz-lamp-button[aria-checked="false"] .fz-lamp-bulb {
+        background: Highlight;
+    }
+}
