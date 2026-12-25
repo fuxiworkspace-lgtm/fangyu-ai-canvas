@@ -250,7 +250,7 @@ func TestOfficialAssetsUserVisibility(t *testing.T) {
 	}
 
 	// 非法筛选值直接 400，不静默返回全量。
-	status, _ = env.call(t, http.MethodGet, "/api/official-assets?mediaType=audio", nil, env.userCookie)
+	status, _ = env.call(t, http.MethodGet, "/api/official-assets?mediaType=text", nil, env.userCookie)
 	if status != http.StatusBadRequest {
 		t.Fatalf("invalid mediaType filter: want 400, got %d", status)
 	}
@@ -275,6 +275,23 @@ func TestOfficialAssetsUserVisibility(t *testing.T) {
 	}
 	if page.Total != 1 || page.Items[0].ID != "oa-published-image" {
 		t.Fatalf("tag filter: want only oa-published-image, got total=%d", page.Total)
+	}
+}
+
+func TestOfficialAssetMediaFilterSupportsPublishedKinds(t *testing.T) {
+	env := setupOfficialAssetTestEnv(t)
+	env.requireOfficialAssetPluginGate(t)
+	for _, kind := range []string{"audio", "entity"} {
+		status, envelope := env.call(t, http.MethodGet, "/api/official-assets?mediaType="+kind, nil, env.userCookie)
+		if status != http.StatusOK {
+			t.Fatalf("%s filter: got %d", kind, status)
+		}
+		var page struct {
+			Total int `json:"total"`
+		}
+		if err := json.Unmarshal(envelope.Data, &page); err != nil || page.Total != 0 {
+			t.Fatalf("%s filter returned unrelated records: %s", kind, envelope.Data)
+		}
 	}
 }
 

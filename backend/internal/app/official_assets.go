@@ -253,8 +253,10 @@ func validateOfficialAssetPageFilter(filter OfficialAssetPageFilter, admin bool)
 		Query:     strings.TrimSpace(filter.Query),
 		Status:    strings.TrimSpace(filter.Status),
 	}
-	if out.MediaType != "" && out.MediaType != model.OfficialAssetMediaTypeImage && out.MediaType != model.OfficialAssetMediaTypeVideo {
-		return out, BadAuthRequest("官方素材类型只支持图片或视频")
+	if out.MediaType != "" {
+		if err := validateOfficialAssetMediaType(out.MediaType); err != nil {
+			return out, err
+		}
 	}
 	if out.Category != "" {
 		switch model.AssetCategory(out.Category) {
