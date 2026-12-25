@@ -179,6 +179,19 @@ export const zhCN = {
         },
     },
     assets: {
+        official: {
+            source: "素材来源",
+            personal: "我的素材",
+            title: "官方素材",
+            hint: "浏览平台发布的素材，选中需要的内容即可加入个人素材库。",
+            search: "搜索官方素材的标题、介绍或标签",
+            allMedia: "全部类型",
+            add: "加入我的素材",
+            added: "已加入我的素材",
+            empty: "暂无已发布的官方素材",
+            mediaLabel: "官方{{kind}}",
+            details: "素材说明",
+        },
         density: {
             comfortable: "舒适",
             standard: "标准",

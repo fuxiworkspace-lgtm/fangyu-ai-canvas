@@ -180,6 +180,19 @@ export const frFR: DeepStringRecord<typeof zhCN> = {
         },
     },
     assets: {
+        official: {
+            source: "Source des ressources",
+            personal: "Mes ressources",
+            title: "Ressources officielles",
+            hint: "Parcourez les ressources publiées et ajoutez celles de votre choix à votre bibliothèque.",
+            search: "Rechercher par titre, description ou étiquette",
+            allMedia: "Tous les types de médias",
+            add: "Ajouter à mes ressources",
+            added: "Ajouté à mes ressources",
+            empty: "Aucune ressource officielle publiée",
+            mediaLabel: "Officiel · {{kind}}",
+            details: "Détails de la ressource",
+        },
         density: {
             comfortable: "Confortable",
             standard: "Standard",

@@ -18,12 +18,13 @@ import { resourceStorageTitle, resourceStorageLabel } from "@/lib/canvas/resourc
 import { AssetBatchUploadModal } from "./asset-batch-upload-modal";
 import { AssetRenameModal } from "./asset-rename-modal";
 import { assetGridCardMinWidth, type AssetGridDensity, assetGridDensityOptions, parseAssetGridDensity } from "./asset-grid-density";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Form, Popconfirm, Button, Checkbox, Dropdown, Input, Modal, Space, Tag, Typography, Progress } from "antd";
 import { createOfficialAssetRecommendation } from "@/services/api/official-asset-recommendations";
 import { ensureAssetAvailableForRecommendation } from "@/services/user-data-sync";
-import { useNavigate } from "react-router";
+import { useNavigate, useSearchParams } from "react-router";
+import { AssetLibrarySources, OfficialAssetsPage } from "./official-assets-page";
 import { useTranslation } from "react-i18next";
 import { translate } from "@/i18n";
 import { ArkCertifyModal } from "./ark-certify-modal";
@@ -121,6 +122,15 @@ const ASSET_FOLDER_QUERY_KEY = ["asset-folders"] as const;
 type AssetFolderFilter = "all" | "uncategorized" | string;
 
 export default function AssetsPage() {
+    const userId = useUserStore((state) => state.user?.id);
+    const [params] = useSearchParams();
+    const official = !workspaceTeamId && Boolean(userId) && params.get("source") === "official";
+    const sources = userId && !workspaceTeamId ? <AssetLibrarySources userId={userId} official={official} /> : null;
+    if (official && userId) return <OfficialAssetsPage key={userId} userId={userId} sources={sources} />;
+    return <PersonalAssetsPage sources={sources} />;
+}
+
+function PersonalAssetsPage({ sources }: { sources: ReactNode }) {
     const { message } = App.useApp();
     const { t } = useTranslation();
     const navigate = useNavigate();
@@ -769,6 +779,7 @@ export default function AssetsPage() {
                             )}
                         </div>
                     </div>
+                    {sources}
                     <CollectionToolbar
                         active={Boolean(keyword || kindFilter !== "all" || categoryFilter !== "all" || folderFilter !== "all")}
                         onReset={() => {

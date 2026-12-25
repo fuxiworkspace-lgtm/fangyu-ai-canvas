@@ -180,6 +180,19 @@ export const koKR: DeepStringRecord<typeof zhCN> = {
         },
     },
     assets: {
+        official: {
+            source: "소재 출처",
+            personal: "내 소재",
+            title: "공식 소재",
+            hint: "플랫폼에 게시된 소재를 살펴보고 필요한 항목을 내 소재에 추가하세요.",
+            search: "제목, 설명 또는 태그로 공식 소재 검색",
+            allMedia: "모든 미디어 유형",
+            add: "내 소재에 추가",
+            added: "내 소재에 추가됨",
+            empty: "게시된 공식 소재가 없습니다",
+            mediaLabel: "공식 · {{kind}}",
+            details: "소재 설명",
+        },
         density: {
             comfortable: "넓게",
             standard: "표준",

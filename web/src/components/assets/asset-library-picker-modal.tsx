@@ -1,7 +1,7 @@
 import { App, Button, Dropdown, Popconfirm } from "antd";
 import { useTranslation } from "react-i18next";
 import { AppModal } from "@/components/ui/product/app-modal";
-import { Check, ChevronDown, FileText, FolderOpen, HardDrive, Image as ImageIcon, Info, LibraryBig, LoaderCircle, Music2, Puzzle, RotateCcw, Search, Trash2, Upload, UserRound, Video, X } from "lucide-react";
+import { Check, ChevronDown, FileText, FolderOpen, HardDrive, Image as ImageIcon, LibraryBig, LoaderCircle, Music2, Puzzle, RotateCcw, Search, Trash2, Upload, UserRound, Video, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import { useUserStore } from "@/stores/use-user-store";
@@ -13,8 +13,7 @@ import { AssetLibraryCard } from "@/components/assets/asset-library-card";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { PaginationBar } from "@/components/layout/workspace-page";
 import { cn } from "@/lib/utils";
-import { resourceFileUrl } from "@/services/api/resources";
-import { assetCategoryLabel } from "@/lib/asset-category";
+import { OfficialAssetCard } from "./official-asset-card";
 import { translate } from "@/i18n";
 import type { ExternalAssetPickerReference } from "@/lib/plugins/plugin-types";
 import { flushAssetStorePersistence, useAssetStore, type Asset } from "@/stores/use-asset-store";
@@ -795,7 +794,7 @@ export function AssetLibraryPickerModal({
                                         return imported ? (
                                             <PickerCard key={item.id} item={imported} selected={selected.has(imported.id)} onToggle={() => toggle(imported)} />
                                         ) : (
-                                            <OfficialPickerCard key={item.id} item={item} importing={importingOfficialId === item.id} onImport={() => void handleOfficialImport(item)} projectId={projectId} />
+                                            <OfficialAssetCard key={item.id} item={item} importing={importingOfficialId === item.id} onImport={() => void handleOfficialImport(item)} actionLabel={projectId ? "加入当前项目" : "加入素材库"} />
                                         );
                                     })}
                                 </div>
@@ -1001,61 +1000,6 @@ export function pickerItemMediaKind(item: AssetLibraryPickerItem): AssetPickerMe
     if (item.mediaKind) return item.mediaKind;
     const kind = item.external?.item.kind || item.asset?.kind;
     return kind === "image" || kind === "video" || kind === "audio" || kind === "text" ? kind : undefined;
-}
-
-function OfficialPickerCard({ item, importing, onImport, projectId }: { item: OfficialAsset; importing: boolean; onImport: () => void; projectId?: string }) {
-    return (
-        <AssetLibraryCard className="asset-picker-card relative">
-            <div className="assets-cover asset-picker-card-media">
-                {item.mediaType === "audio" ? (
-                    <AudioWaveArt seed={item.id} />
-                ) : item.mediaType === "video" ? (
-                    <video src={resourceFileUrl(item.resourceId)} aria-label={item.title} controls playsInline preload="metadata" className="size-full object-contain" />
-                ) : (
-                    <CachedResourceImage
-                        eager
-                        storageKey={item.coverStorageKey}
-                        alt={item.title}
-                        decoding="async"
-                        fallback={
-                            <div className="assets-cover-fallback">
-                                <ImageIcon />
-                            </div>
-                        }
-                    />
-                )}
-                <span className="assets-cover-vignette" aria-hidden="true" />
-                <span className="assets-cover-badges">
-                    <span className="assets-cover-badge is-kind">官方{ASSET_PICKER_MEDIA_KIND_LABELS[item.mediaType]}</span>
-                </span>
-            </div>
-            <div className="asset-picker-card-copy">
-                <strong>{item.title}</strong>
-                <span>
-                    {assetCategoryLabel(item.category)}
-                    {item.sourceName ? ` · ${item.sourceName}` : ""}
-                </span>
-                {item.licenseNote || item.usageNote ? (
-                    <span className="flex items-center gap-1">
-                        <Info className="size-3" />
-                        {item.licenseNote || item.usageNote}
-                    </span>
-                ) : null}
-            </div>
-            {item.mediaType === "audio" ? <audio controls preload="none" aria-label={item.title} src={resourceFileUrl(item.resourceId)} className="w-full px-2 pb-1" /> : null}
-            {item.description ? (
-                <details className="px-3 pb-2 text-xs">
-                    <summary className="cursor-pointer">素材说明</summary>
-                    <p className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap select-text">{item.description}</p>
-                </details>
-            ) : null}
-            <div className="flex gap-2 px-3 pb-3">
-                <Button type="primary" size="small" loading={importing} onClick={onImport}>
-                    {projectId ? "加入当前项目" : "加入素材库"}
-                </Button>
-            </div>
-        </AssetLibraryCard>
-    );
 }
 
 type PickerMediaState = "loading" | "loaded" | "error";

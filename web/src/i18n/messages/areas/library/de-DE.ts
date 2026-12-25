@@ -180,6 +180,19 @@ export const deDE: DeepStringRecord<typeof zhCN> = {
         },
     },
     assets: {
+        official: {
+            source: "Materialquelle",
+            personal: "Meine Materialien",
+            title: "Offizielle Materialien",
+            hint: "Durchsuche die veröffentlichten Materialien und füge sie deiner Sammlung hinzu.",
+            search: "Nach Titel, Beschreibung oder Tag suchen",
+            allMedia: "Alle Medientypen",
+            add: "Zu meinen Materialien hinzufügen",
+            added: "Zu meinen Materialien hinzugefügt",
+            empty: "Noch keine offiziellen Materialien veröffentlicht",
+            mediaLabel: "Offiziell · {{kind}}",
+            details: "Materialdetails",
+        },
         density: {
             comfortable: "Großzügig",
             standard: "Standard",

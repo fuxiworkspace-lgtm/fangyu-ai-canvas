@@ -180,6 +180,19 @@ export const jaJP: DeepStringRecord<typeof zhCN> = {
         },
     },
     assets: {
+        official: {
+            source: "素材の提供元",
+            personal: "マイ素材",
+            title: "公式素材",
+            hint: "公開された公式素材を閲覧し、使いたいものをマイ素材に追加できます。",
+            search: "タイトル・説明・タグで公式素材を検索",
+            allMedia: "すべての種類",
+            add: "マイ素材に追加",
+            added: "マイ素材に追加済み",
+            empty: "公開されている公式素材はありません",
+            mediaLabel: "公式 · {{kind}}",
+            details: "素材の説明",
+        },
         density: {
             comfortable: "ゆったり",
             standard: "標準",

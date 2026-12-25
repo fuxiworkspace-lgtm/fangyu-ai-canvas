@@ -180,6 +180,19 @@ export const enUS: DeepStringRecord<typeof zhCN> = {
         },
     },
     assets: {
+        official: {
+            source: "Asset source",
+            personal: "My assets",
+            title: "Official assets",
+            hint: "Browse assets published by the platform and add the ones you need to your library.",
+            search: "Search official assets by title, description or tag",
+            allMedia: "All media types",
+            add: "Add to my assets",
+            added: "Added to my assets",
+            empty: "No official assets have been published yet",
+            mediaLabel: "Official · {{kind}}",
+            details: "Asset details",
+        },
         density: {
             comfortable: "Comfortable",
             standard: "Standard",
