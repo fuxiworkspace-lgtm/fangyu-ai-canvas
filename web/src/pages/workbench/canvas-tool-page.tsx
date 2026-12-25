@@ -22,7 +22,7 @@ export type CanvasTool = "video-remake" | "batch-redraw" | "audio-studio";
 
 const tools = {
     "video-remake": {
-        title: "视频复刻",
+        title: "画布复刻",
         icon: Clapperboard,
         description: "上传原视频，把镜头拆解和参考视频生成放到同一张画布。",
         fileLabel: "原视频",
@@ -30,7 +30,7 @@ const tools = {
         modelHelp: "镜头拆解需要支持视频识别的文本模型。复刻视频需要支持图片和视频参考的生成模型。",
     },
     "batch-redraw": {
-        title: "批量转绘",
+        title: "图片批量转绘",
         icon: Layers,
         description: "一张原图对应一行，统一设置重绘要求，再逐行检查结果。",
         fileLabel: "原图",

@@ -49,6 +49,160 @@ tags:
   - name: discover
     description: 发现广场公开浏览、点赞、模板复刻与管理员上架管理
 paths:
+  /video-remake/models:
+    get:
+      summary: 获取可理解源视频的模型
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+  /video-remake/works:
+    get:
+      summary: 分页读取当前账号的视频复刻作品
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+    post:
+      summary: 创建视频复刻作品并提交拆解
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [submissionId, name, sources, model, aspectRatio, segmentSeconds, budgetMicrocredits]
+              properties:
+                submissionId: { type: string, minLength: 16, maxLength: 64 }
+                name: { type: string }
+                sources:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [resourceId]
+                    properties:
+                      resourceId: { type: string }
+                      name: { type: string }
+                model: { type: object }
+                layout: { type: string, enum: [auto, single, whole, episodes], description: 单原片整部拆解时等待确认切点 }
+                genre: { type: string, enum: [短剧, 电影, 其他] }
+                aspectRatio: { type: string }
+                segmentSeconds: { type: integer, minimum: 4, maximum: 60 }
+                budgetMicrocredits: { type: integer, minimum: 1 }
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+  /video-remake/import:
+    post:
+      summary: 从 FZ 短剧资产包清单恢复复刻草稿
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [submissionId, manifest]
+              properties:
+                submissionId: { type: string, minLength: 16, maxLength: 64 }
+                name: { type: string }
+                manifest: { type: object, description: FZ 短剧资产包中版本为 1 的资产清单。 }
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+  /video-remake/works/{id}:
+    get:
+      summary: 读取作品、分镜与关联短剧
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+        '404': { $ref: '#/components/responses/Error' }
+  /video-remake/works/{id}/cuts:
+    post:
+      summary: 确认整部原片的起始镜头并生成分集草稿
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [starts]
+              properties:
+                starts: { type: array, maxItems: 19, uniqueItems: true, items: { type: integer, minimum: 2 }, description: 从第二集开始按升序列出的首镜序号。空数组表示保留一集。 }
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+        '404': { $ref: '#/components/responses/Error' }
+  /video-remake/works/{id}/retry:
+    post:
+      summary: 只重试作品中的失败拆解
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string } }
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+        '404': { $ref: '#/components/responses/Error' }
+  /batch-redraw/models:
+    get:
+      summary: 读取批量转绘模型目录
+      description: 返回已启用的参考图、视频生成和支持视频输入的文本模型。
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+  /batch-redraw/jobs:
+    get:
+      summary: 查询账号的批量转绘任务
+      parameters:
+        - { name: page, in: query, schema: { type: integer, minimum: 1, default: 1 } }
+        - { name: filter, in: query, schema: { type: string, enum: [archive, library] } }
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+    post:
+      summary: 批量提交源视频任务
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [submissionId, sources, settings]
+              properties:
+                submissionId: { type: string, minLength: 16, maxLength: 64 }
+                sources:
+                  type: array
+                  minItems: 1
+                  maxItems: 20
+                  items:
+                    type: object
+                    required: [resourceId]
+                    properties:
+                      resourceId: { type: string }
+                      name: { type: string }
+                settings:
+                  type: object
+                  required: [aspectRatio, segmentSeconds, budgetMicrocredits, review, plot, dialogue, models]
+                  properties:
+                    series: { type: string }
+                    style: { type: string }
+                    region: { type: string }
+                    language: { type: string }
+                    aspectRatio: { type: string }
+                    segmentSeconds: { type: integer, minimum: 4, maximum: 60 }
+                    budgetMicrocredits: { type: integer, minimum: 1, maximum: 1000000000000 }
+                    review: { type: string, enum: [auto, manual, skip] }
+                    plot: { type: string, enum: [preserve, adapt] }
+                    dialogue: { type: string, enum: [preserve, localize, shorten] }
+                    models: { type: object, required: [text, image, video], description: 模型目录返回的三项 choice。 }
+                    exportFilm: { type: boolean }
+                    exportDraft: { type: boolean }
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+        '400': { $ref: '#/components/responses/Error' }
+  /batch-redraw/queue/{action}:
+    post:
+      summary: 暂停、恢复、检查租约或只重试失败任务
+      parameters:
+        - { name: action, in: path, required: true, schema: { type: string, enum: [pause, resume, retry-failed, recover] } }
+      responses:
+        '200': { $ref: '#/components/responses/Envelope' }
+        '409': { $ref: '#/components/responses/Error' }
   /admin/settings/database-backup:
     get:
       tags: [admin]

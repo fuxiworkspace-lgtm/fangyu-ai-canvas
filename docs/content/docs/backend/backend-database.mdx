@@ -975,3 +975,13 @@ Schema 32 为 `channel_models` 新增 `tags`（TEXT、NOT NULL、默认 `'[]'`�
 - `bridge_jobs` 新增 `progress_pct`、`progress_message`、`input_artifacts_json`、`output_artifacts_json`。
 - `bridge_artifacts`：跨设备文件与媒体产物中转元数据（二进制存于 `<dataDir>/bridge-artifacts/<userId>/<id>`，上传使用短期 token 哈希，下载使用 HMAC 签名 URL，校验 SHA-256，上限 256MB）。
 - `bridge_session_grants`：剧目/会话级批授权令牌，限定允许角色/设备、命令集合、最大任务数与到期时间，支持随时撤销。
+
+## 批量转绘队列（Schema 130）
+
+迁移 130 `batch_redraw_queue` 增加 `batch_redraw_queues` 和 `batch_redraw_jobs`。前者按账号保存暂停开关。后者每条源视频一行，保存设置快照、状态、分析和合成任务引用、关联剧集及成片资源。`user_id + submission_id + source_id` 防止重复提交。源视频、人物参考图和成片均走现有资源存储。
+
+创建分析任务或合成任务时，任务、积分预留及队列绑定在同一事务提交。新增短剧与队列绑定同事务提交。重启后按持久化的阶段与任务引用继续检查，派发过的任务由现有任务租约接管。
+
+## 视频复刻作品（Schema 131）
+
+`video_remake_works` 按账号保存作品、来源、分集数、状态和关联短剧。`batch_redraw_jobs.remake_id` 关联同一作品的各集原片拆解作业，`storyboard_json` 保存校验后的分镜与人物关系。复刻作业与普通批量转绘分别调度和查询。全部拆解完成后，在同一事务中创建可校对的短剧草稿并绑定作品。数据包导入同样按事务写入作品、剧集和设定文本。

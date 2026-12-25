@@ -874,6 +874,35 @@ Token 报价的 `estimated` 为 `true`，`quantity` 是预留 Token 数。`inten
 
 ## 短剧内部合成规格与来源标识
 
+### 批量转绘
+
+以下接口由登录会话按账号隔离，并受短剧功能开关管理。
+
+| 接口 | 行为 |
+|---|---|
+| `GET /batch-redraw/models` | 返回现有短剧模型目录，文本选项限支持单条视频输入的模型。 |
+| `GET /batch-redraw/jobs?page=1` | 每页 30 条，返回 `jobs`、按状态汇总的 `counts` 与 `paused`。`filter=archive` 只读已完成记录，`filter=library` 按剧名读取已建档剧集。 |
+| `POST /batch-redraw/jobs` | 提交 `{submissionId, sources, settings}`。`sources` 包含 1–20 个已上传的自有视频 `{resourceId, name}`，每条独立建立队列项。相同 `submissionId` 的响应支持安全重试。 |
+| `POST /batch-redraw/queue/:action` | `pause` 停止派发下一阶段，已派发作业仍可写回结果。`resume` 恢复派发。`retry-failed` 只重新排队失败项，已有剧集和成片继续保留。`recover` 唤醒调度器和任务执行器，后者按已有租约规则接管到期作业。 |
+
+`settings.budgetMicrocredits` 是每条源视频的总预算，含原片理解和自动短剧制作。队列状态为 `queued`、`running`、`review`、`completed`、`failed`。开启 `exportFilm` 时后台合成 MP4，成片资源 ID 由队列返回。开启 `exportDraft` 时，归档项可通过已有关联剧集的剪映接口按用户填写的目录生成 ZIP。
+
+### 视频复刻
+
+以下接口需要登录，并受短剧及视频工作台开关管理。
+
+| 接口 | 行为 |
+|---|---|
+| `GET /video-remake/works?page=1` | 每页 24 部，按当前账号返回 `works` 和 `total`。 |
+| `GET /video-remake/models` | 返回支持原片视频输入的文本模型。 |
+| `POST /video-remake/works` | 提交作品名、提交编号、1–20 条自有原片、模型、成片比例、段长和每条原片的微积分预算。可传 `genre`（短剧、电影、其他）和 `layout`（auto、whole、single、episodes）。自动模式按文件顺序建集，单文件超过 15 分钟时按整部分析。 |
+| `POST /video-remake/works/:id/cuts` | 在 `review_cuts` 状态提交 `{starts:[...]}`。填写第 2 集起各集的首镜序号，从 1 计数。空数组保留为一集。确认后在同一事务中写入短剧草稿及作品关联。 |
+| `GET /video-remake/works/:id` | 返回作品、原片拆解结果及关联短剧概况。 |
+| `POST /video-remake/works/:id/retry` | 重新排队失败的原片拆解，保留已完成的各集。 |
+| `POST /video-remake/import` | 接收 `{submissionId,name,manifest}`，从 FZ 短剧资产包清单创建分镜与设定草稿。参考图可通过短剧已有的素材导入入口另行套用。 |
+
+作品进入 `ready` 后可打开短剧草稿校对。按选中剧情段重绘使用现有短剧生成接口，继承原项目模型和计费设置。创建与导入支持按账号及 `submissionId` 重试。
+
 手工编辑器退场后，不再注册 `POST /timeline/renders` 和 `POST /timeline/transcriptions`；短剧内部仍可创建渲染任务，已受理任务继续使用现有处理器。剪映草稿与资产包导出保留在短剧接口。
 
 内部渲染快照的 `timeline` 可带 `fit`（`auto` / `pad` / `crop`，缺省 `auto`）。`auto` 按片段判断：来源与输出宽高比相对差 `|源宽高比 ÷ 目标宽高比 − 1|` 不超过 3% 时裁切填满，否则等比缩小补黑边；来源尺寸未知时补黑边。

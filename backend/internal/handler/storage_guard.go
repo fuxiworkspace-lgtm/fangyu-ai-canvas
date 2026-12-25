@@ -46,6 +46,7 @@ var storageReadOnlyExemptRoutes = map[string]struct{}{
 	"/agent/runs/:id/cancel":               {},
 	"/agent/conversations/:id/compact":     {},
 	"/dramas/:id/pause":                    {},
+	"/batch-redraw/queue/pause":            {},
 	// 导出只读取已有资源，超容量只读时仍允许用户把作品带走。
 	"/dramas/:id/episodes/:episodeId/jianying-draft": {},
 	"/dramas/:id/asset-package":                      {},

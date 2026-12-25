@@ -8,6 +8,8 @@ export const workspaceRoutePages = {
     canvasProject: preloadableLazy(() => import("@/pages/canvas/project")),
     canvasTool: preloadableLazy(() => import("@/pages/workbench/canvas-tool-page")),
     audioStudio: preloadableLazy(() => import("@/pages/workbench/audio-studio-page")),
+    batchRedraw: preloadableLazy(() => import("@/pages/workbench/batch-redraw-page")),
+    videoRemake: preloadableLazy(() => import("@/pages/workbench/video-remake-page")),
     create: preloadableLazy(() => import("@/pages/create")),
     ecommerce: preloadableLazy(() => import("@/pages/ecommerce")),
     imageWorkbench: preloadableLazy(() => import("@/pages/workbench/image-workbench-route")),
@@ -33,8 +35,8 @@ export const loadCanvasProjectPage = workspaceRoutePages.canvasProject.preload;
 const workspaceRouteSlugs: Record<string, keyof typeof workspaceRoutePages> = {
     create: "create",
     canvas: "canvas",
-    "batch-redraw": "canvasTool",
-    "video-remake": "canvasTool",
+    "batch-redraw": "batchRedraw",
+    "video-remake": "videoRemake",
     assets: "assets",
     projects: "projects",
     tasks: "tasks",
@@ -57,6 +59,10 @@ export function preloadWorkspaceRoute(pathnameOrSlug: string) {
     const slug = segments[0] || "create";
     // 具体画布项目由 /canvas/:id 自己加载；不要在认证恢复阶段额外预加载画布列表。
     if (slug === "canvas" && segments.length > 1) return;
+    if ((slug === "batch-redraw" && segments[1] === "images") || (slug === "video-remake" && segments[1] === "canvas")) {
+        warm("canvasTool");
+        return;
+    }
     if (slug === "projects" && segments.length > 1) {
         warm(segments[1] === "new" ? "projectCreate" : "projectDetail");
         return;

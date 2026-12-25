@@ -191,6 +191,7 @@ type DramaSettings struct {
 	MediaRetries     int               `json:"mediaRetries,omitempty"`
 	ConfirmBatch     bool              `json:"confirmBatch,omitempty"`
 	ConfirmDelete    bool              `json:"confirmDelete,omitempty"`
+	StrictBudget     bool              `json:"strictBudget,omitempty"`
 	Passthrough      bool              `json:"passthrough,omitempty"`
 	Models           DramaModels       `json:"models"`
 	TextThinking     DramaTextThinking `json:"textThinking,omitempty"`

@@ -13,7 +13,7 @@ import (
 	"gorm.io/gorm"
 )
 
-const CurrentSchemaVersion int64 = 129
+const CurrentSchemaVersion int64 = 131
 
 const baselineSchemaChecksum = "sha256:open-ai-canvas-schema-v1-20260830"
 const schemaMigrationAppliedAtIndexChecksum = "sha256:schema-migrations-applied-at-index-v2-20260830"
@@ -509,6 +509,12 @@ var schemaMigrations = []migration{
 			}
 		}
 		return tx.AutoMigrate(&model.BridgeArtifact{}, &model.BridgeSessionGrant{})
+	}},
+	{version: 130, name: "batch_redraw_queue", checksum: "sha256:batch-redraw-queue-v130", apply: func(tx *gorm.DB) error {
+		return tx.AutoMigrate(&model.BatchRedrawQueue{}, &model.BatchRedrawJob{})
+	}},
+	{version: 131, name: "video_remake_works", checksum: "sha256:video-remake-works-v131", apply: func(tx *gorm.DB) error {
+		return tx.AutoMigrate(&model.VideoRemakeWork{}, &model.BatchRedrawJob{})
 	}},
 }
 

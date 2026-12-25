@@ -36,6 +36,8 @@ const (
 	dramaAttemptAutoRewrite     = "auto_rewrite"
 )
 
+var errDramaQuoteOverBudget = errors.New("下一项作业报价超过剩余积分预算")
+
 var dramaWake = struct {
 	once sync.Once
 	ch   chan struct{}
@@ -56,7 +58,7 @@ func (s *Service) wakeDramaScheduler() {
 // wakeDramaAfterTask 在短剧任务进入终态后立即唤醒调度，回写结果和派发下一步不用等下一个轮询周期。
 // 只看短剧提交的任务；分离式回查中的任务每 15 秒执行一次但仍未结束，不唤醒。
 func (s *Service) wakeDramaAfterTask(taskID string, inputJSON string) {
-	if !strings.Contains(inputJSON, `"drama_production"`) {
+	if !strings.Contains(inputJSON, `"drama_production"`) && !strings.Contains(inputJSON, `"batch_redraw"`) {
 		return
 	}
 	task, err := s.repo.Task(taskID)
@@ -74,6 +76,8 @@ func (s *Service) startDramaScheduler() {
 		ticker := time.NewTicker(dramaTickInterval)
 		defer ticker.Stop()
 		for {
+			s.tickBatchRedraw(ctx)
+			s.tickVideoRemake(ctx)
 			s.tickDramaProductions(ctx)
 			select {
 			case <-ctx.Done():
@@ -352,6 +356,9 @@ func (r *dramaRun) applyCompletedJob(job *model.DramaJob, task *model.Task) erro
 		return r.queueDramaSkillWriter(job, reading, task.ID)
 	}
 	if applyErr := r.applyJob(job, task); applyErr != nil {
+		if repository.IsSQLiteContention(applyErr) {
+			return &dramaSyncDeferred{err: applyErr}
+		}
 		var deferred *dramaSyncDeferred
 		if errors.As(applyErr, &deferred) {
 			return applyErr
@@ -1049,6 +1056,13 @@ func (r *dramaRun) dispatch(allowGeneration bool) error {
 			// 派发期间作业被取消或重试：任务与计费预留已随绑定一起回滚，按最新状态在下一轮处理。
 			continue
 		}
+		if repository.IsSQLiteContention(err) {
+			return err
+		}
+		if errors.Is(err, errDramaQuoteOverBudget) && allowGeneration {
+			r.production.Status, r.production.PauseReason = model.DramaStatusPaused, dramaBudgetPauseReason
+			return nil
+		}
 		if err != nil {
 			message := err.Error()
 			switch {
@@ -1447,6 +1461,9 @@ func (r *dramaRun) applyDirectStoryboard(e *model.DramaEpisode) (bool, error) {
 		}
 		e.NovelDialogueMode = ""
 		err = r.applyScriptShots(e, production.ScriptParseResult{Shots: scripted}, true, nil)
+	}
+	if repository.IsSQLiteContention(err) {
+		return true, err
 	}
 	if err != nil {
 		_, saveErr := r.s.repo.UpdateDramaEpisodeIfRevision(e.ID, e.Revision, map[string]any{"error": "分镜导入失败：" + err.Error()})
@@ -2580,13 +2597,16 @@ func (s *Service) persistDramaTask(job *model.DramaJob, task *model.Task, order 
 	// 读到的状态时生效；期间被取消或重试则整笔回滚，不留下已扣费却没人认领的任务。
 	s.storageMu.Lock()
 	err = s.repo.Transaction(func(repo *repository.Repository) error {
-		if !job.RunWhilePaused {
-			status, err := repo.DramaProductionStatusForUpdate(job.ProjectID)
-			if err != nil {
+		row, err := repo.DramaProductionForUpdate(job.ProjectID)
+		if err != nil {
+			return err
+		}
+		if !job.RunWhilePaused && row.Status != model.DramaStatusRunning {
+			return repository.ErrDramaJobChanged
+		}
+		if order != nil && row.BudgetMicrocredits > 0 && parseDramaSettings(row.SettingsJSON).StrictBudget {
+			if err := capDramaBatchOrder(repo, row, task, order); err != nil {
 				return err
-			}
-			if status != model.DramaStatusRunning {
-				return repository.ErrDramaJobChanged
 			}
 		}
 		if err := createTaskWithStorageQuotaRepository(repo, task, order, policy); err != nil {
@@ -2611,4 +2631,18 @@ func (s *Service) persistDramaTask(job *model.DramaJob, task *model.Task, order 
 	_ = s.log(task.UserID, task.ID, "info", "短剧任务已进入队列并绑定作业", "")
 	s.wakeTaskDispatcher()
 	return taskForOutput(*task), nil
+}
+
+func capDramaBatchOrder(repo *repository.Repository, row *model.DramaProduction, task *model.Task, order *model.BillingOrder) error {
+	totals, err := repo.DramaBillingTotals(row.UserID, []string{row.ProjectID})
+	if err != nil {
+		return err
+	}
+	spend := totals[row.ProjectID]
+	if order.AmountMicrocredits > row.BudgetMicrocredits-spend.ChargedMicrocredits()-spend.HeldMicrocredits() {
+		return errDramaQuoteOverBudget
+	}
+	order.ChargeLimitSet, order.ChargeLimitMicrocredits = true, order.AmountMicrocredits
+	task.AuthorizedChargeMicrocredits = order.AmountMicrocredits
+	return nil
 }

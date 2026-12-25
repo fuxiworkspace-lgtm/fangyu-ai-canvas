@@ -71,6 +71,8 @@ const ForgotPasswordPage = preloadableLazy(() => import("@/pages/auth/forgot-pas
 const CanvasPage = workspaceRoutePages.canvas;
 const CanvasToolPage = workspaceRoutePages.canvasTool;
 const AudioStudioPage = workspaceRoutePages.audioStudio;
+const BatchRedrawPage = workspaceRoutePages.batchRedraw;
+const VideoRemakePage = workspaceRoutePages.videoRemake;
 const CanvasProjectPage = workspaceRoutePages.canvasProject;
 const SharedCanvasPage = preloadableLazy(() => import("@/pages/canvas/shared"));
 const ArkPortraitResultPage = preloadableLazy(() => import("@/pages/ark-portrait-result"));
@@ -176,12 +178,28 @@ const routes: RouteObject[] = [
                 path: "/batch-redraw",
                 element: (
                     <RequireAuth>
+                        <RequireFeature feature="shortDramaEnabled">{deferred(<BatchRedrawPage />)}</RequireFeature>
+                    </RequireAuth>
+                ),
+            },
+            {
+                path: "/batch-redraw/images",
+                element: (
+                    <RequireAuth>
                         <RequireFeature feature="imageWorkbenchEnabled">{deferred(<CanvasToolPage key="batch-redraw" kind="batch-redraw" />)}</RequireFeature>
                     </RequireAuth>
                 ),
             },
             {
                 path: "/video-remake",
+                element: (
+                    <RequireAuth>
+                        <RequireFeature feature="videoWorkbenchEnabled"><RequireFeature feature="shortDramaEnabled">{deferred(<VideoRemakePage />)}</RequireFeature></RequireFeature>
+                    </RequireAuth>
+                ),
+            },
+            {
+                path: "/video-remake/canvas",
                 element: (
                     <RequireAuth>
                         <RequireFeature feature="videoWorkbenchEnabled">{deferred(<CanvasToolPage key="video-remake" kind="video-remake" />)}</RequireFeature>

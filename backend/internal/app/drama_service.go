@@ -223,6 +223,10 @@ func (s *Service) SaveDramaDraft(userID string, projectID string, req CreateDram
 	if productionRow.Status != model.DramaStatusDraft {
 		return DramaSummary{}, BadAuthRequest("作品已开始制作，不能再按草稿修改")
 	}
+	req.Settings.StrictBudget = parseDramaSettings(productionRow.SettingsJSON).StrictBudget
+	if req.Settings.StrictBudget && req.BudgetMicrocredits <= 0 {
+		return DramaSummary{}, BadAuthRequest("复刻作品的制作预算必须大于 0")
+	}
 	creation, err := s.prepareDramaCreation(userID, project.ID, req)
 	if err != nil {
 		return DramaSummary{}, err

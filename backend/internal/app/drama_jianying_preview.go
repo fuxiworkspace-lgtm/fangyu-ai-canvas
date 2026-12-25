@@ -70,6 +70,10 @@ func (s *Service) planDramaJianyingDraft(userID, projectID, episodeID string, re
 	if err != nil {
 		return nil, BadAuthRequest(err.Error())
 	}
+	return s.planDramaDelivery(userID, projectID, episodeID, root, req.Captions)
+}
+
+func (s *Service) planDramaDelivery(userID, projectID, episodeID, root string, captions bool) (*dramaJianyingPlan, error) {
 	project, productionRow, err := s.dramaForUser(userID, projectID)
 	if err != nil {
 		return nil, err
@@ -164,7 +168,7 @@ func (s *Service) planDramaJianyingDraft(userID, projectID, episodeID string, re
 		fileName := fmt.Sprintf("%02d-%s%s", index+1, jianying.SafeName(item.Title, "剧情段", 40), dramaResourceExtension(resource, ".mp4"))
 		clip := jianying.Clip{FileName: fileName, Name: fileName, SourceDurationUs: sourceDurationMs * 1000, DurationUs: item.DurationMs * 1000, Width: resource.Width, Height: resource.Height}
 		plan.Media = append(plan.Media, dramaJianyingMedia{Resource: resource, Clip: clip})
-		if req.Captions {
+		if captions {
 			plan.Captions = append(plan.Captions, dramaSegmentCaptions(segmentShots, preview.DurationMs*1000, clip.DurationUs)...)
 		}
 		preview.DurationMs += item.DurationMs
@@ -196,7 +200,7 @@ func (s *Service) planDramaJianyingDraft(userID, projectID, episodeID string, re
 	if preview.CaptionCount > 0 {
 		preview.Warnings = append(preview.Warnings, "台词字幕按分镜时长估算，不是语音识别；导入后请核对字幕时间")
 	}
-	payload, err := json.Marshal([]any{userID, project.ID, project.Name, episode.ID, episode.Number, root, width, height, req.Captions, fingerprints, plan.Captions})
+	payload, err := json.Marshal([]any{userID, project.ID, project.Name, episode.ID, episode.Number, root, width, height, captions, fingerprints, plan.Captions})
 	if err != nil {
 		return nil, err
 	}

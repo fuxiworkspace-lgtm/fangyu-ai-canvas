@@ -17,6 +17,12 @@ func (r *Repository) DramaProductionStatusForUpdate(projectID string) (string, e
 	return production.Status, err
 }
 
+func (r *Repository) DramaProductionForUpdate(projectID string) (*model.DramaProduction, error) {
+	var production model.DramaProduction
+	err := r.db.Clauses(clause.Locking{Strength: "UPDATE"}).Where("project_id = ?", projectID).Take(&production).Error
+	return &production, err
+}
+
 func (r *Repository) FailedDramaRewriteTextJobs(projectID string) ([]model.DramaJob, error) {
 	var jobs []model.DramaJob
 	err := r.db.Model(&model.DramaJob{}).Select("drama_jobs.*").

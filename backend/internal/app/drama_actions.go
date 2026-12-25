@@ -40,6 +40,9 @@ func (s *Service) UpdateDramaSettings(userID string, projectID string, req Updat
 		if budget < 0 {
 			return DramaSummary{}, BadAuthRequest("预算不能为负数")
 		}
+		if budget == 0 && parseDramaSettings(productionRow.SettingsJSON).StrictBudget {
+			return DramaSummary{}, BadAuthRequest("批量转绘的制作预算必须大于 0")
+		}
 		fields["budget_microcredits"] = budget
 		if productionRow.PauseReason == dramaBudgetPauseReason {
 			spent, err := s.dramaTotalSpent(productionRow)
@@ -76,6 +79,7 @@ func (s *Service) prepareDramaSettings(userID string, row *model.DramaProduction
 		return DramaSettings{}, err
 	}
 	current, next := parseDramaSettings(row.SettingsJSON), settings.normalized()
+	next.StrictBudget = current.StrictBudget
 	if next.SoundMode == "" {
 		next.SoundMode = current.SoundMode
 	}
