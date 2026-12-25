@@ -38,12 +38,13 @@ func batchText(value string) *string { return &value }
 func TestBatchModelMetadataPreservesPricingAndIdentity(t *testing.T) {
 	svc, db, admin := seedBatchUpdates(t)
 	before, _ := svc.repo.ChannelModelByID("channel", "a")
-	req := batchRequest(t, svc, "a", BatchChannelModelChanges{DisplayName: batchText(""), Description: batchText("备注"), Enabled: batchBool(false)})
+	spec := strings.Repeat("规格资料\n", 220)
+	req := batchRequest(t, svc, "a", BatchChannelModelChanges{DisplayName: batchText(""), Description: batchText("备注"), UpstreamDetails: batchText(spec), Enabled: batchBool(false)})
 	if n, err := svc.BatchUpdateAdminChannelModels(admin, "channel", []BatchChannelModelUpdate{req}); err != nil || n != 1 {
 		t.Fatalf("n=%d err=%v", n, err)
 	}
 	after, _ := svc.repo.ChannelModelByID("channel", "a")
-	if after.DisplayName != "未分类" || after.Description != "备注" || after.Enabled || after.PriceVersion != before.PriceVersion || after.ModelKey != before.ModelKey || after.Protocol != before.Protocol || after.CapabilityConfigJSON != before.CapabilityConfigJSON || !reflect.DeepEqual(after.PriceTiers, before.PriceTiers) {
+	if after.DisplayName != "未分类" || after.Description != "备注" || after.UpstreamDetails != strings.TrimSpace(spec) || after.Enabled || after.PriceVersion != before.PriceVersion || after.ModelKey != before.ModelKey || after.Protocol != before.Protocol || after.CapabilityConfigJSON != before.CapabilityConfigJSON || !reflect.DeepEqual(after.PriceTiers, before.PriceTiers) {
 		t.Fatalf("unexpected sparse update: %+v", after)
 	}
 	var audits int64

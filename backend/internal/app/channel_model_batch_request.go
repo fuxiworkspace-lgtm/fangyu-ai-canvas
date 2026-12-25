@@ -24,6 +24,7 @@ type BatchChannelModelChanges struct {
 	ProtocolRelease    *string                       `json:"protocolRelease,omitempty"`
 	DisplayName        *string                       `json:"displayName,omitempty"`
 	Description        *string                       `json:"description,omitempty"`
+	UpstreamDetails    *string                       `json:"upstreamDetails,omitempty"`
 	Enabled            *bool                         `json:"enabled,omitempty"`
 	PricingEnabled     *bool                         `json:"pricingEnabled,omitempty"`
 	CapabilityTemplate *BatchModelCapabilityTemplate `json:"capabilityTemplate,omitempty"`

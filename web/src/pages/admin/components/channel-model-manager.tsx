@@ -330,7 +330,7 @@ export function ChannelModelManager({
             width: 260,
             render: (_, item) => <ChannelModelIdentity item={item} onMerchantSaved={() => reload(true)} />,
         },
-        { title: "描述 / 标签", key: "details", width: 200, render: (_, item) => <ChannelModelDetailsCell description={item.description} tags={item.tags} /> },
+        { title: "描述 / 标签", key: "details", width: 200, render: (_, item) => <ChannelModelDetailsCell modelKey={item.modelKey} description={item.description} upstreamDetails={item.upstreamDetails} tags={item.tags} /> },
         {
             title: "请求协议",
             dataIndex: "protocol",

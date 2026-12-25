@@ -2,6 +2,7 @@ package app
 
 import (
 	"encoding/json"
+	"strings"
 	"testing"
 
 	"yingce/backend/internal/model"
@@ -62,7 +63,7 @@ func TestNormalizeChannelModelContractRequiresJiMengSecret(t *testing.T) {
 	}
 }
 
-func TestSaveAdminChannelModelPersistsAndPublishesIcon(t *testing.T) {
+func TestSaveAdminChannelModelPublishesIconAndKeepsUpstreamDetailsPrivate(t *testing.T) {
 	svc, db := newChannelModelTestService(t)
 	admin := &model.User{ID: "admin", Role: model.UserRoleAdmin}
 	channel := model.ModelChannel{ID: "channel-1", UserID: admin.ID, Scope: model.ChannelScopeSystem, Enabled: true, Name: "Test", BaseURL: "https://example.com/v1", APIKey: "key", APIFormat: "openai", ModelsJSON: `[]`}
@@ -70,8 +71,10 @@ func TestSaveAdminChannelModelPersistsAndPublishesIcon(t *testing.T) {
 		t.Fatal(err)
 	}
 	enabled := true
+	details := strings.Repeat("上游定价与输入限制。", 72)
 	saved, err := svc.SaveAdminChannelModel(admin, channel.ID, "", ChannelModelRequest{
 		ModelKey: "gpt-test", DisplayName: "GPT Test", Icon: "OpenAI", Capability: "text", Protocol: string(model.ChannelInterfaceChatCompletion),
+		UpstreamDetails:  &details,
 		CapabilityConfig: DefaultModelCapabilityConfigForModel(string(model.ChannelInterfaceChatCompletion), "gpt-test"),
 		PriceTiers:       []ChannelModelPriceTierRequest{{BillingMode: "fixed_request", PriceConfigured: true, Enabled: &enabled}}, Enabled: &enabled,
 	})
@@ -88,6 +91,9 @@ func TestSaveAdminChannelModelPersistsAndPublishesIcon(t *testing.T) {
 	if stored.Icon != "OpenAI" {
 		t.Fatalf("stored icon = %q, want OpenAI", stored.Icon)
 	}
+	if stored.UpstreamDetails != details {
+		t.Fatal("long upstream details were not persisted")
+	}
 	public, err := svc.sanitizeChannelModel(saved)
 	if err != nil {
 		t.Fatal(err)
@@ -98,6 +104,12 @@ func TestSaveAdminChannelModelPersistsAndPublishesIcon(t *testing.T) {
 	legacyPublic := publicChannel(channel, false, []model.ChannelModel{*saved})
 	if len(legacyPublic.ModelCosts) != 1 || legacyPublic.ModelCosts[0].Icon != "OpenAI" {
 		t.Fatalf("legacy public model costs = %#v", legacyPublic.ModelCosts)
+	}
+	for _, projection := range []any{public, legacyPublic} {
+		body, err := json.Marshal(projection)
+		if err != nil || strings.Contains(string(body), "upstreamDetails") || strings.Contains(string(body), details) {
+			t.Fatalf("upstream details exposed by a public catalog: %v", err)
+		}
 	}
 }
 

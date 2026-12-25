@@ -936,6 +936,15 @@ var yingceSchemaMigrations = []migration{
 	{version: 5, name: "membership_cards", checksum: "sha256:yingce-membership-cards-v1", apply: migrateMembershipCards},
 	{version: 6, name: "media_parse_logs", checksum: "sha256:yingce-media-parse-logs-v1", apply: func(tx *gorm.DB) error { return tx.AutoMigrate(&model.MediaParseLog{}) }},
 	{version: 7, name: "official_library_storage", checksum: "official-library-storage-v1", apply: migrateOfficialLibraryStorage},
+	{version: 8, name: "channel_model_upstream_details", checksum: "channel-model-upstream-details-v1", apply: migrateChannelModelUpstreamDetails},
+}
+
+func migrateChannelModelUpstreamDetails(tx *gorm.DB) error {
+	migrator := tx.Migrator()
+	if !migrator.HasTable(&model.ChannelModel{}) || migrator.HasColumn(&model.ChannelModel{}, "UpstreamDetails") {
+		return nil
+	}
+	return migrator.AddColumn(&model.ChannelModel{}, "UpstreamDetails")
 }
 
 func migrateOfficialLibraryStorage(tx *gorm.DB) error {

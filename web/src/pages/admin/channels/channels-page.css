@@ -384,6 +384,29 @@
     white-space: nowrap;
 }
 
+.admin-channel-model-details-link {
+    width: fit-content;
+    margin-top: 3px;
+    padding: 0;
+    font-size: 12px;
+    color: var(--admin-text);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+}
+
+.admin-channel-model-detail-document {
+    max-height: min(64dvh, 680px);
+    overflow: auto;
+    overflow-wrap: anywhere;
+    padding-right: 8px;
+    line-height: 1.7;
+}
+
+.admin-channel-model-detail-document h3 {
+    margin: 10px 0 6px;
+    font-weight: 650;
+}
+
 .admin-model-cost-summary {
     padding: 4px 0;
     font-size: 12px;

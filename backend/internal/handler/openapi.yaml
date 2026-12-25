@@ -7124,6 +7124,7 @@ components:
                   protocolRelease: {type: string, description: 目标插件发行版本 SHA-256 摘要；传空串表示切换到当前启用发行版，省略则沿用原行为}
                   displayName: {type: string, maxLength: 160}
                   description: {type: string, maxLength: 500}
+                  upstreamDetails: {type: string, maxLength: 8000, description: 仅管理员可见的上游规格与调用资料}
                   enabled: {type: boolean}
                   pricingEnabled: {type: boolean, description: 统一切换各价格档的 enabled；停用保留 priceConfigured、金额、成本、SKU 和规则，启用前校验金额完整性}
                   capabilityTemplate:

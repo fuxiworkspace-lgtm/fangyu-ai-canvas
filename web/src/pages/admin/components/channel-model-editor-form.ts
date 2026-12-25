@@ -19,6 +19,7 @@ export type ChannelModelFormValues = {
     channelLabel?: string;
     tags: ModelTag[];
     description?: string;
+    upstreamDetails?: string;
     icon?: string;
     capability: ModelCapabilityChoice;
     protocol?: string;
@@ -86,6 +87,7 @@ export function initialChannelModelValues(item: ChannelModel | null, protocols: 
         channelLabel: item?.channelLabel || upstreamModel,
         tags: item?.tags?.map((tag) => ({ ...tag })) || [],
         description: item?.description || "",
+        upstreamDetails: item?.upstreamDetails || "",
         icon: item?.icon || "",
         capability,
         protocol,

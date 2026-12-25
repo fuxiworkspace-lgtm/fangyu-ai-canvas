@@ -109,6 +109,8 @@ export type ChannelModel = {
     channelLabel?: string;
     tags?: ModelTag[];
     description?: string;
+    /** 管理后台中的上游规格，不对创作端公开。 */
+    upstreamDetails?: string;
     sortOrder?: number;
     icon: string;
     capability: "text" | "image" | "video" | "audio" | "";
@@ -216,6 +218,7 @@ export type ChannelModelMutation = {
     channelLabel?: string;
     tags?: ModelTag[];
     description?: string;
+    upstreamDetails?: string;
     icon?: string;
     capability: ChannelModel["capability"];
     protocol?: ChannelModel["protocol"];
@@ -610,6 +613,7 @@ export type BatchChannelModelChanges = {
     protocolRelease?: string;
     displayName?: string;
     description?: string;
+    upstreamDetails?: string;
     icon?: string;
     enabled?: boolean;
     /** 价格档的“可供用户使用”开关，应用于全部价格档，与模型启用独立。 */

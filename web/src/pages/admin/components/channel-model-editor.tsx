@@ -231,6 +231,7 @@ export function ChannelModelEditor({
                 channelLabel: values.channelLabel?.trim() || upstreamModel,
                 tags: (values.tags || []).map((tag) => ({ text: tag.text.trim(), color: tag.color })),
                 description: values.description?.trim() || "",
+                upstreamDetails: values.upstreamDetails?.trim(),
                 icon: values.icon?.trim() || "",
                 capability: values.capability,
                 protocol: values.protocol,
@@ -419,6 +420,9 @@ export function ChannelModelEditor({
                                         <ChannelModelTagsEditor />
                                         <Form.Item name="description" label="模型描述" extra="在创作端二级渠道选项中常驻显示，可说明适用场景、渠道差异和注意事项。" rules={[{ max: 500, message: "模型描述不能超过 500 字" }]}>
                                             <Input.TextArea rows={3} maxLength={500} showCount placeholder="填写此渠道模型的使用说明" />
+                                        </Form.Item>
+                                        <Form.Item name="upstreamDetails" label="完整上游规格" extra="仅在管理后台显示。可记录输入输出、参数限制和上游计费。" rules={[{ max: 8000, message: "上游规格不能超过 8000 字" }]}>
+                                            <Input.TextArea autoSize={{ minRows: 3, maxRows: 12 }} maxLength={8000} showCount />
                                         </Form.Item>
                                     </section>
                                     <section className="admin-model-editor-section">

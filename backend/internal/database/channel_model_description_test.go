@@ -19,15 +19,18 @@ func TestChannelModelDescriptionMigration(t *testing.T) {
 		if err := migrateChannelModelDescription(db); err != nil {
 			t.Fatal(err)
 		}
+		if err := migrateChannelModelUpstreamDetails(db); err != nil {
+			t.Fatal(err)
+		}
 	}
 	var row struct {
-		ModelKey, ChannelLabel, Description string
-		UnitPriceMicrocredits               int64
+		ModelKey, ChannelLabel, Description, UpstreamDetails string
+		UnitPriceMicrocredits                                int64
 	}
 	if err := db.Table("channel_models").Where("id = ?", "model-a").First(&row).Error; err != nil {
 		t.Fatal(err)
 	}
-	if row.ModelKey != "seedance-2.0" || row.ChannelLabel != "优惠渠道-993" || row.UnitPriceMicrocredits != 300000 || row.Description != "" {
+	if row.ModelKey != "seedance-2.0" || row.ChannelLabel != "优惠渠道-993" || row.UnitPriceMicrocredits != 300000 || row.Description != "" || row.UpstreamDetails != "" {
 		t.Fatalf("migration changed existing data: %#v", row)
 	}
 	if err := db.Exec(`INSERT INTO channel_models (id) VALUES ('model-b')`).Error; err != nil {

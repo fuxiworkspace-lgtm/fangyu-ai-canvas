@@ -51,6 +51,7 @@ type ChannelModel struct {
 	ChannelLabel                 string                       `json:"channelLabel" gorm:"size:80;not null;default:''"`
 	Tags                         []ChannelModelTag            `json:"tags" gorm:"serializer:json;type:text;not null;default:'[]'"`
 	Description                  string                       `json:"description" gorm:"size:500;not null;default:''"`
+	UpstreamDetails              string                       `json:"upstreamDetails,omitempty" gorm:"type:text;not null;default:''"`
 	SortOrder                    int                          `json:"sortOrder" gorm:"not null;default:0"`
 	Icon                         string                       `json:"icon" gorm:"size:80"`
 	Capability                   string                       `json:"capability" gorm:"size:32;index"`

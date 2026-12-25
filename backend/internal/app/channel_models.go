@@ -22,6 +22,7 @@ type ChannelModelRequest struct {
 	ChannelLabel                     string                  `json:"channelLabel"`
 	Tags                             []model.ChannelModelTag `json:"tags"`
 	Description                      string                  `json:"description"`
+	UpstreamDetails                  *string                 `json:"upstreamDetails,omitempty"`
 	Icon                             string                  `json:"icon"`
 	Capability                       string                  `json:"capability"`
 	Protocol                         string                  `json:"protocol"`
@@ -43,6 +44,14 @@ type ChannelModelRequest struct {
 }
 
 const maxAdminChannelModelBatchDeleteCount = 100
+
+func normalizeChannelModelUpstreamDetails(raw string) (string, error) {
+	text := strings.TrimSpace(raw)
+	if len([]rune(text)) > 8000 {
+		return "", BadAuthRequest("上游规格不能超过 8000 字")
+	}
+	return text, nil
+}
 
 // ChannelModelPriceTierRequest 是系统渠道内某个规格的上游 SKU 与结算价格。
 // Resolution="*"、VideoSeconds=0 分别表示任意分辨率和任意时长。
@@ -246,6 +255,12 @@ func (s *Service) SaveAdminChannelModel(actor *model.User, channelID string, id 
 	item.ChannelLabel = channelLabel
 	item.Tags = tags
 	item.Description = description
+	if req.UpstreamDetails != nil {
+		item.UpstreamDetails, err = normalizeChannelModelUpstreamDetails(*req.UpstreamDetails)
+		if err != nil {
+			return nil, err
+		}
+	}
 	item.Icon = strings.TrimSpace(req.Icon)
 	item.Capability = capability
 	item.Protocol = protocol

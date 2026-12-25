@@ -170,7 +170,7 @@ func (c BatchChannelModelChanges) fields() []string {
 	for _, field := range []struct {
 		name string
 		set  bool
-	}{{"capability", c.Capability != nil}, {"protocol", c.Protocol != nil}, {"protocolRelease", c.ProtocolRelease != nil}, {"displayName", c.DisplayName != nil}, {"description", c.Description != nil}, {"enabled", c.Enabled != nil}, {"pricingEnabled", c.PricingEnabled != nil}, {"capabilityTemplate", c.CapabilityTemplate != nil}, {"pricingTemplate", c.PricingTemplate != nil}} {
+	}{{"capability", c.Capability != nil}, {"protocol", c.Protocol != nil}, {"protocolRelease", c.ProtocolRelease != nil}, {"displayName", c.DisplayName != nil}, {"description", c.Description != nil}, {"upstreamDetails", c.UpstreamDetails != nil}, {"enabled", c.Enabled != nil}, {"pricingEnabled", c.PricingEnabled != nil}, {"capabilityTemplate", c.CapabilityTemplate != nil}, {"pricingTemplate", c.PricingTemplate != nil}} {
 		if field.set {
 			result = append(result, field.name)
 		}
@@ -199,6 +199,14 @@ func (s *Service) prepareBatchModelUpdate(repo *repository.Repository, channel *
 			return batchModelUpdate{}, BadAuthRequest("备注不能超过 500 字")
 		}
 		columns["description"] = after.Description
+	}
+	if changes.UpstreamDetails != nil {
+		var err error
+		after.UpstreamDetails, err = normalizeChannelModelUpstreamDetails(*changes.UpstreamDetails)
+		if err != nil {
+			return batchModelUpdate{}, err
+		}
+		columns["upstream_details"] = after.UpstreamDetails
 	}
 	if changes.Enabled != nil {
 		after.Enabled = *changes.Enabled
