@@ -122,3 +122,6 @@ backend/tmp_*
 /yingce-bridge-desktop/node_modules/
 /dist-bridge/
 /release-assets/
+
+# Deployment-owned material catalog, populated from the local archive.
+/web/public/material-library/fangyu-prompts.json

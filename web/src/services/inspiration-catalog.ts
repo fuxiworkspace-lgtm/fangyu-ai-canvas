@@ -35,8 +35,10 @@ const CATALOG_SOURCES: { key: InspirationSourceId; file: string }[] = [
 
 let pending: Promise<InspirationCatalog> | null = null;
 
-async function fetchJson<T>(url: string): Promise<T> {
+async function fetchJson<T>(url: string, whenMissing?: T): Promise<T> {
     const response = await fetch(url, { headers: { Accept: "application/json" } });
+    // 未导入本地资料包的部署可能返回 404，或由 SPA 返回首页。
+    if (whenMissing !== undefined && (response.status === 404 || (response.ok && response.headers.get("content-type")?.includes("text/html")))) return whenMissing;
     if (!response.ok) throw new Error(`加载灵感目录失败：${url} 返回 HTTP ${response.status}`);
     return (await response.json()) as T;
 }
@@ -101,7 +103,7 @@ async function buildCatalog(): Promise<InspirationCatalog> {
     const [manifest, feed, ...packs] = await Promise.all([
         fetchJson<CatalogManifest>("/inspirations/manifest.json").catch(() => ({ sources: {} }) as CatalogManifest),
         loadFeed(),
-        ...CATALOG_SOURCES.map((source) => fetchJson<unknown>(source.file).then((payload) => readEntries(payload, source.file))),
+        ...CATALOG_SOURCES.map((source) => fetchJson<unknown>(source.file, source.key === "fangyu" ? { entries: [] } : undefined).then((payload) => readEntries(payload, source.file))),
     ]);
 
     const entriesBySource = new Map<InspirationSourceId, CreationInspiration[]>();
