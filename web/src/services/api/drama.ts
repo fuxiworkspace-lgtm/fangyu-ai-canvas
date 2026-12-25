@@ -896,7 +896,9 @@ export function reprocessDramaSegmentVideo(projectId: string, episodeId: string,
 
 /** 按剧情段生成视频；段会按顺序提交，第 2 段起等上一段最后一帧。可同时换视频模型。 */
 export function generateDramaSegments(projectId: string, episodeId: string, input: { segments: number[]; videoModel?: DramaModelChoice; onlySelected?: true }, signal?: AbortSignal) {
-    return http.post<{ queued: number }>(`${base(projectId)}/episodes/${encodeURIComponent(episodeId)}/segments/generate`, input, { signal });
+    const path = `${base(projectId)}/episodes/${encodeURIComponent(episodeId)}/segments/generate`;
+    if (signal) return http.post<{ queued: number }>(path, input, { signal });
+    return http.post<{ queued: number }>(path, input);
 }
 
 export function regenerateDramaCasts(projectId: string, kind: DramaCastKind, restyleSegments: boolean) {
