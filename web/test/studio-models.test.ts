@@ -12,6 +12,8 @@ test("Suno 只发送所选模式和型号支持的参数", () => {
     expect(sunoSubmission(advanced, "可选描述", false).options).toEqual({ mode: "advanced", tags: "ambient", instrumental: true });
     expect(sunoSubmission({ ...advanced, mode: "simple" }, "test", true).options).toEqual({ mode: "simple", instrumental: true });
     expect(sunoSubmission({ ...advanced, mode: "agent", lyrics: "text" }, "test", true).options).toEqual({ mode: "agent", instrumental: true, attached_styles: "ambient", attached_lyrics: "text" });
+    expect(sunoSubmission({ ...emptySunoDraft, bpm: "108" }, "钢琴间奏", false)).toEqual({ options: { mode: "simple", instrumental: false }, prompt: "钢琴间奏\n速度约 108 BPM", title: "" });
+    expect(sunoSubmission({ ...advanced, bpm: "108" }, "", false).options).toEqual({ mode: "advanced", tags: "ambient，速度约 108 BPM", instrumental: true });
 });
 
 test("工作室按已公开协议和模型用途匹配，排除停用、未声明和其他处理类型", () => {

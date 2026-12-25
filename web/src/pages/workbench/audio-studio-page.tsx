@@ -17,10 +17,11 @@ import { resolveResourceUrl } from "@/services/api/resources";
 import { createGenerationTask, type GenerationTask } from "@/services/api/task-center";
 import { readStudioTask } from "@/services/studio-task";
 import { downloadBrowserMedia } from "@/services/browser-download";
-import { modelOptionLabel, resolveModelChannel, resolveModelRequestConfig, useEffectiveConfig } from "@/stores/use-config-store";
+import { modelOptionLabel, modelOptionName, resolveModelChannel, resolveModelRequestConfig, useEffectiveConfig } from "@/stores/use-config-store";
 import { useUserStore } from "@/stores/use-user-store";
 import "./audio-studio.css";
 import { emptySunoDraft, SunoMusicFields, sunoSubmission, type SunoDraft } from "./suno-music-fields";
+import { MusicActionPicker, MusicLyricsTool, MusicStemTool, type MusicAction } from "./music-studio-tools";
 
 const modes = { tts: "文字转语音", music: "音乐创作" } as const;
 const statuses = { queued: "排队中", running: "生成中", succeeded: "已完成", failed: "失败", cancelled: "已取消" };
@@ -39,6 +40,7 @@ function AudioStudio({ userId }: { userId?: string }) {
     const credits = useUserStore((state) => state.features.creditsEnabled);
     const client = useQueryClient();
     const [mode, setMode] = useState<AudioStudioMode>("tts");
+    const [musicAction, setMusicAction] = useState<MusicAction>("generate");
     const [drafts, setDrafts] = useState({ tts: "", music: "" });
     const [songDrafts, setSongDrafts] = useState<Record<string, SunoDraft>>({});
     const [choices, setChoices] = useState({ tts: "", music: "" });
@@ -56,7 +58,9 @@ function AudioStudio({ userId }: { userId?: string }) {
     const protocol = modelRequest?.interfaceType;
     const suno = mode === "music" && protocol === "openai-fit-music";
     const aladfar = modelRequest?.model === "suno-aladfar";
-    const draft = songDrafts[model] || emptySunoDraft;
+    const draft = songDrafts[model] || songDrafts[""] || emptySunoDraft;
+    const modelDescription = model ? resolveModelChannel(config, model).modelCosts?.find((item) => item.model === modelOptionName(model))?.description : "";
+    const generationTool = mode === "tts" || musicAction === "generate";
     const speechControls = mode === "tts" && isStudioSpeechProtocol(protocol);
     const selectedConfig = { ...config, model, audioModel: model, taskWorkflowProvider: "model" as const, audioMode: mode, count: "1" };
     const params = settings[model] || {};
@@ -69,7 +73,7 @@ function AudioStudio({ userId }: { userId?: string }) {
     const song = suno ? sunoSubmission(draft, drafts.music.trim(), aladfar) : undefined;
     const prompt = song?.prompt ?? drafts[mode].trim();
     const customVoice = protocol === "doubao-streaming-tts";
-    const quoteNeeded = !!model && credits && resolveModelChannel(config, model).scope === "system";
+    const quoteNeeded = generationTool && !!model && credits && resolveModelChannel(config, model).scope === "system";
     const request = quoteNeeded ? systemModelQuoteRequest(generation, model, "audio") : undefined;
     const quote = useQuery({
         queryKey: ["audio-studio-quote", userId, workspaceTeamId, model, mode, request],
@@ -111,7 +115,7 @@ function AudioStudio({ userId }: { userId?: string }) {
     };
     async function submit(event: FormEvent) {
         event.preventDefault();
-        if (!ready || lock.current) return;
+        if (!generationTool || !ready || lock.current) return;
         lock.current = true;
         setBusy(true);
         setError("");
@@ -126,7 +130,7 @@ function AudioStudio({ userId }: { userId?: string }) {
                 prompt,
                 signal: session.signal,
                 clientOperationId: key,
-                metadata: { assetTitle: song?.title || Array.from(prompt).slice(0, 42).join(""), ...(song ? { providerOptions: { "openai-fit-music": song.options } } : {}) },
+                metadata: { assetTitle: song?.title || Array.from(prompt).slice(0, 42).join(""), ...(mode === "music" ? { artifactType: "music" } : {}), ...(song ? { providerOptions: { "openai-fit-music": song.options } } : {}) },
             });
             assertCurrentUserSession(session);
             const created = await createGenerationTask({ ...input, idempotencyKey: key, ...(quoteNeeded && validPrice ? { maxChargeMicrocredits: price } : {}) });
@@ -172,112 +176,140 @@ function AudioStudio({ userId }: { userId?: string }) {
                                 </button>
                             ))}
                         </div>
-                        <label>
-                            生成模型
-                            <select
-                                value={model}
-                                disabled={!models.length}
-                                onChange={(e) => {
-                                    setChoices({ ...choices, [mode]: e.target.value });
-                                    setError("");
+                        {mode === "music" && <MusicActionPicker action={musicAction} choose={setMusicAction} />}
+                        {mode === "music" && musicAction === "lyrics" && !workspaceTeamId && (
+                            <MusicLyricsTool
+                                config={config}
+                                userId={userId || ""}
+                                credits={credits}
+                                initialTopic={drafts.music}
+                                onUse={(lyrics) => {
+                                    setSongDrafts((current) => ({ ...current, [model]: { ...(current[model] || emptySunoDraft), mode: "advanced", lyrics, instrumental: false } }));
+                                    setMusicAction("generate");
                                 }}
-                            >
-                                {!models.length && <option value="">暂无可用的{modes[mode]}模型</option>}
-                                {models.map((value) => (
-                                    <option key={value} value={value}>
-                                        {modelOptionLabel(config, value)}
-                                    </option>
-                                ))}
-                            </select>
-                        </label>
-                        {!models.length && admin && !workspaceTeamId && (
-                            <Link className="fz-audio-settings" to="/admin/channels">
-                                去后台配置音频模型 →
-                            </Link>
+                            />
                         )}
-                        {suno && <SunoMusicFields draft={draft} aladfar={aladfar} change={(values) => setSongDrafts((old) => ({ ...old, [model]: { ...(old[model] || emptySunoDraft), ...values } }))} />}
-                        {(!suno || draft.mode !== "advanced" || aladfar) && (
-                            <label>
-                                <span className="fz-audio-caption">
-                                    {mode === "tts" ? "配音文案" : suno && draft.mode === "advanced" ? "补充描述（可选）" : "音乐描述"}
-                                    <small>{Array.from(drafts[mode]).length.toLocaleString()} 字</small>
-                                </span>
-                                <textarea
-                                    maxLength={suno ? 5000 : undefined}
-                                    value={drafts[mode]}
-                                    onChange={(e) => setDrafts({ ...drafts, [mode]: e.target.value })}
-                                    placeholder={mode === "tts" ? "输入角色对白或旁白文稿…" : "描述曲风、节奏、乐器，以及它将出现在哪一幕…"}
-                                />
-                            </label>
+                        {mode === "music" && musicAction === "separate" && <MusicStemTool recent={recent.data || []} />}
+                        {mode === "music" && (musicAction === "extend" || musicAction === "cover") && (
+                            <p className="fz-music-unavailable" role="status">
+                                当前 openai.fit 音乐协议只提供歌曲生成。{musicAction === "extend" ? "续写原曲" : "按原曲改编"}需要接入支持该操作的渠道。
+                            </p>
                         )}
-                        {mode === "tts" && (speechControls || !model) && (
+                        {!generationTool && !!workspaceTeamId && musicAction === "lyrics" && <p>请在个人空间生成歌词。</p>}
+                        {generationTool && (
                             <>
-                                <div className="fz-audio-fields">
-                                    {protocol !== "evolink-seed-audio" && (
-                                        <label>
-                                            声音
-                                            {customVoice ? (
-                                                <>
-                                                    <input list="fz-audio-voices" value={params.voice || ""} onChange={(e) => changeParams({ voice: e.target.value })} placeholder="选择或输入音色 ID" />
-                                                    <datalist id="fz-audio-voices">
-                                                        {voices.map((v) => (
-                                                            <option key={v.value} value={v.value}>
-                                                                {v.label}
-                                                            </option>
-                                                        ))}
-                                                    </datalist>
-                                                </>
-                                            ) : (
-                                                <select value={voice} disabled={!voices.length} onChange={(e) => changeParams({ voice: e.target.value })}>
-                                                    {!voices.length && <option value="">等待选择模型</option>}
-                                                    {voices.map((v) => (
-                                                        <option key={v.value} value={v.value}>
-                                                            {v.label}
+                                <label className={suno ? "fz-music-model" : undefined}>
+                                    生成模型
+                                    <select
+                                        value={model}
+                                        disabled={!models.length}
+                                        onChange={(e) => {
+                                            setChoices({ ...choices, [mode]: e.target.value });
+                                            setError("");
+                                        }}
+                                    >
+                                        {!models.length && <option value="">暂无可用的{modes[mode]}模型</option>}
+                                        {models.map((value) => (
+                                            <option key={value} value={value}>
+                                                {modelOptionLabel(config, value)}
+                                            </option>
+                                        ))}
+                                    </select>
+                                </label>
+                                {mode === "music" && !!modelDescription && <small>{modelDescription}</small>}
+                                {!models.length && admin && !workspaceTeamId && (
+                                    <p className="fz-music-unavailable">
+                                        对应模型需要已启用且有可用的积分价格档。
+                                        <Link className="fz-audio-settings" to="/admin/channels">
+                                            去后台配置 →
+                                        </Link>
+                                    </p>
+                                )}
+                                {(!suno || draft.mode !== "advanced" || aladfar) && (
+                                    <label>
+                                        <span className="fz-audio-caption">
+                                            {mode === "tts" ? "配音文案" : suno && draft.mode === "advanced" ? "补充描述（可选）" : "音乐描述"}
+                                            <small>{Array.from(drafts[mode]).length.toLocaleString()} 字</small>
+                                        </span>
+                                        <textarea
+                                            maxLength={suno ? 5000 : undefined}
+                                            value={drafts[mode]}
+                                            onChange={(e) => setDrafts({ ...drafts, [mode]: e.target.value })}
+                                            placeholder={mode === "tts" ? "输入角色对白或旁白文稿…" : "描述曲风、节奏、乐器，以及它将出现在哪一幕…"}
+                                        />
+                                    </label>
+                                )}
+                                {suno && <SunoMusicFields draft={draft} aladfar={aladfar} onWriteLyrics={() => setMusicAction("lyrics")} change={(values) => setSongDrafts((old) => ({ ...old, [model]: { ...draft, ...values } }))} />}
+                                {mode === "tts" && (speechControls || !model) && (
+                                    <>
+                                        <div className="fz-audio-fields">
+                                            {protocol !== "evolink-seed-audio" && (
+                                                <label>
+                                                    声音
+                                                    {customVoice ? (
+                                                        <>
+                                                            <input list="fz-audio-voices" value={params.voice || ""} onChange={(e) => changeParams({ voice: e.target.value })} placeholder="选择或输入音色 ID" />
+                                                            <datalist id="fz-audio-voices">
+                                                                {voices.map((v) => (
+                                                                    <option key={v.value} value={v.value}>
+                                                                        {v.label}
+                                                                    </option>
+                                                                ))}
+                                                            </datalist>
+                                                        </>
+                                                    ) : (
+                                                        <select value={voice} disabled={!voices.length} onChange={(e) => changeParams({ voice: e.target.value })}>
+                                                            {!voices.length && <option value="">等待选择模型</option>}
+                                                            {voices.map((v) => (
+                                                                <option key={v.value} value={v.value}>
+                                                                    {v.label}
+                                                                </option>
+                                                            ))}
+                                                        </select>
+                                                    )}
+                                                </label>
+                                            )}
+                                            <label>
+                                                输出格式
+                                                <select value={format} disabled={!formats.length} onChange={(e) => changeParams({ format: e.target.value })}>
+                                                    {!formats.length && <option value="">等待选择模型</option>}
+                                                    {formats.map((f) => (
+                                                        <option key={f.value} value={f.value}>
+                                                            {f.label}
                                                         </option>
                                                     ))}
                                                 </select>
-                                            )}
+                                            </label>
+                                        </div>
+                                        <label>
+                                            <span className="fz-audio-caption">
+                                                语速<small>{Number(speed).toFixed(2)}×</small>
+                                            </span>
+                                            <input type="range" min="0.5" max="2" step="0.05" value={speed} disabled={!speechControls} onChange={(e) => changeParams({ speed: e.target.value })} />
                                         </label>
+                                    </>
+                                )}
+                                <div className="fz-audio-submit">
+                                    {workspaceTeamId && <p>请在个人空间使用音频生成。</p>}
+                                    {quoteNeeded && (!validPrice || quote.isError) && (
+                                        <p>
+                                            {request && quote.isFetching ? "正在获取积分报价…" : "当前无法获取该模型的报价。"}{" "}
+                                            {request && quote.isError && (
+                                                <button type="button" onClick={() => void quote.refetch()}>
+                                                    重新报价
+                                                </button>
+                                            )}
+                                        </p>
                                     )}
-                                    <label>
-                                        输出格式
-                                        <select value={format} disabled={!formats.length} onChange={(e) => changeParams({ format: e.target.value })}>
-                                            {!formats.length && <option value="">等待选择模型</option>}
-                                            {formats.map((f) => (
-                                                <option key={f.value} value={f.value}>
-                                                    {f.label}
-                                                </option>
-                                            ))}
-                                        </select>
-                                    </label>
+                                    {error && <p role="alert">{error}</p>}
+                                    <button className="fz-audio-primary" type="submit" disabled={!ready || busy}>
+                                        <Play />
+                                        {busy ? "提交中…" : mode === "tts" ? "生成配音" : "生成音乐"}
+                                        {quoteNeeded && validPrice && !quote.isError ? " · " + formatCredits(price) + " 积分" : ""}
+                                    </button>
                                 </div>
-                                <label>
-                                    <span className="fz-audio-caption">
-                                        语速<small>{Number(speed).toFixed(2)}×</small>
-                                    </span>
-                                    <input type="range" min="0.5" max="2" step="0.05" value={speed} disabled={!speechControls} onChange={(e) => changeParams({ speed: e.target.value })} />
-                                </label>
                             </>
                         )}
-                        <div className="fz-audio-submit">
-                            {workspaceTeamId && <p>请在个人空间使用音频生成。</p>}
-                            {quoteNeeded && (!validPrice || quote.isError) && (
-                                <p>
-                                    {request && quote.isFetching ? "正在获取积分报价…" : "当前无法获取该模型的报价。"}{" "}
-                                    {request && quote.isError && (
-                                        <button type="button" onClick={() => void quote.refetch()}>
-                                            重新报价
-                                        </button>
-                                    )}
-                                </p>
-                            )}
-                            {error && <p role="alert">{error}</p>}
-                            <button className="fz-audio-primary" type="submit" disabled={!ready || busy}>
-                                <Play />
-                                {busy ? "提交中…" : mode === "tts" ? "生成配音" : "生成音乐"}
-                                {quoteNeeded && validPrice && !quote.isError ? " · " + formatCredits(price) + " 积分" : ""}
-                            </button>
-                        </div>
                     </form>
                     <div className="fz-audio-output">
                         <section className="fz-audio-card fz-audio-monitor" aria-label="作品试听">
