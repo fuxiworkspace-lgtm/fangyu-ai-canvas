@@ -4,6 +4,7 @@ import { resolve } from "node:path";
 import { createElement, Suspense } from "react";
 import { renderToString } from "react-dom/server";
 import { preloadableLazy } from "../src/lib/preloadable-lazy";
+import { PixelSnake } from "../src/components/ui/pixel-snake";
 
 function source(path: string) {
     return readFileSync(resolve(import.meta.dir, path), "utf8");
@@ -126,10 +127,17 @@ describe("workspace route loading", () => {
         const css = source("../src/styles/globals.css");
 
         expect(loader).toContain("full-screen-loader-mark");
-        expect(loader).toContain("LoadingSignal");
+        expect(loader).toContain("<PixelSnake");
         expect(loader).not.toContain("YINGCE STUDIO");
         expect(loader).not.toContain("loading-cue");
-        expect(css).toContain("@keyframes loading-signal-sweep");
+        const html = source("../index.html");
+        const boot = html.match(/<span class="fz-pixel-snake"[\s\S]*?<\/span>/)?.[0] ?? "";
+        const runtime = renderToString(createElement(PixelSnake));
+        for (const indicator of [boot, runtime]) {
+            expect(indicator).toContain('aria-hidden="true"');
+            expect(Array.from(indicator.matchAll(/--pixel-step:\s*(\d+)/g), (match) => Number(match[1]))).toEqual([0, 1, 2, 3, 7, 6, 5, 4, 8, 9, 10, 11, 15, 14, 13, 12]);
+        }
+        expect(html).toMatch(/prefers-reduced-motion: reduce[\s\S]*?animation-play-state: paused/);
         expect(css).toContain("@media (prefers-reduced-motion: reduce)");
         expect(css).not.toContain("@keyframes loading-cue-pulse");
     });

@@ -59,10 +59,13 @@ describe("index.html boot recovery", () => {
             expect(notice.getAttribute("role")).toBe("status");
             expect(notice.textContent).toContain("加载较慢，仍在继续");
             const button = notice.querySelector("button")!;
+            const indicator = notice.querySelector<HTMLElement>(".fz-pixel-snake")!;
+            expect(indicator.hidden).toBe(false);
             expect(button.hidden).toBe(true);
             listeners.get("starai:startup-load-failure")!({ detail: { status: 503 } });
             expect(versionChecks).toBe(0);
             expect(button.hidden).toBe(false);
+            expect(indicator.hidden).toBe(true);
             expect(destination).toBe("");
             entryAsset = "index-new";
             listeners.get("starai:startup-load-failure")!({ detail: { status: 404 } });

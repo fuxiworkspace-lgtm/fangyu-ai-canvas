@@ -1,6 +1,7 @@
 import { useEffect, useState, type CSSProperties } from "react";
 
 import { BrandLogoFrame } from "@/components/brand/brand-logo";
+import { PixelSnake } from "@/components/ui/pixel-snake";
 import { translate } from "@/i18n";
 import { cn } from "@/lib/utils";
 import { useAppearanceStore } from "@/stores/use-appearance-store";
@@ -12,7 +13,7 @@ type FullScreenLoaderProps = {
 };
 
 // 会话恢复、客户端初始化和整页路由会接力渲染各自的加载页。所有实例共用一条时间线：
-// 扫光按 performance.now() 对齐相位（index.html 的启动信号用同一时钟），品牌与文案的入场
+// 像素按 performance.now() 对齐相位（index.html 的启动信号用同一时钟），品牌与文案的入场
 // 每次呈现只播一次；接力换实例时画面原地继续，不重播入场、不闪。
 const LOADER_HANDOFF_MS = 400;
 let presentationStartedAt = 0;
@@ -46,7 +47,7 @@ export function FullScreenLoader({ label = translate("account.ui.loader.label"),
     return (
         <div data-full-screen-loader role="status" aria-live="polite" aria-label={translate("account.ui.loader.aria", { label, detail })} className={cn("full-screen-loader", className)} style={timeline}>
             {appearanceResolved ? <BrandLogoFrame className={cn("full-screen-loader-mark", builtinLogo && "is-builtin")} logoClassName="full-screen-loader-mark-image" alt="" fallback={<span className="loader-brand-glyph" aria-hidden="true" />} /> : null}
-            <LoadingSignal />
+            <PixelSnake />
             <div className="full-screen-loader-copy">
                 <strong>{label}</strong>
                 <span>{detail}</span>
@@ -69,17 +70,9 @@ export function WorkspaceRouteLoader({ label = translate("account.ui.loader.rout
                 <span className="workspace-route-loader-mark">
                     <BrandLogoFrame className="workspace-route-loader-logo" logoClassName="size-4" alt="" fallback={<span className="loader-brand-glyph" aria-hidden="true" />} />
                 </span>
-                <LoadingSignal />
+                <PixelSnake size={28} />
                 <span>{label}</span>
             </div>
         </section>
-    );
-}
-
-function LoadingSignal() {
-    return (
-        <span className="loading-signal" aria-hidden="true">
-            <i />
-        </span>
     );
 }

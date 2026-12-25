@@ -2728,9 +2728,7 @@
         border-radius: 4px;
     }
 
-    /* 全屏加载只用于启动与少数整页入口：品牌、一道扫光、两行状态，不画装饰。
-       扫光轨道固定在视口正中，与 index.html 的启动信号同尺寸、同位置、同节奏，React 接管时原地继续；
-       品牌在轨道之上、文案在轨道之下，长文案只向下换行，不推动轨道。 */
+    /* 像素指示器固定在视口中央，品牌与文案分居上下，与首屏 HTML 的位置一致。 */
     .full-screen-loader {
         position: fixed;
         inset: 0;
@@ -2780,7 +2778,7 @@
         -webkit-mask: url("/fz-mark.png") center / contain no-repeat;
     }
 
-    .full-screen-loader .loading-signal {
+    .full-screen-loader .fz-pixel-snake {
         grid-row: 2;
     }
 
@@ -2811,30 +2809,6 @@
         line-height: 18px;
     }
 
-    /* 加载信号：细轨 + 软边扫光，全屏与路由加载共用；--loader-clock 让接力的实例保持同一相位。
-       index.html 的 #root:empty::before 是它的启动期镜像，改尺寸、颜色或节奏时两边一起改。 */
-    .loading-signal {
-        --loading-signal-ink: color-mix(in srgb, var(--workspace-accent) 80%, transparent);
-        position: relative;
-        display: block;
-        width: 112px;
-        height: 2px;
-        flex: none;
-        overflow: hidden;
-        border-radius: var(--r-full);
-        background: color-mix(in srgb, var(--foreground) 10%, transparent);
-    }
-
-    .loading-signal i {
-        position: absolute;
-        inset: 0 auto 0 0;
-        width: 40%;
-        background: linear-gradient(90deg, transparent, var(--loading-signal-ink) 25%, var(--loading-signal-ink) 75%, transparent);
-        transform: translateX(-100%);
-        /* 缓入缓出但不长停：一轮里大部分时间扫光都在轨道上，两轮之间只空一小段。 */
-        animation: loading-signal-sweep 1500ms cubic-bezier(0.35, 0.05, 0.65, 0.95) calc(-1 * var(--loader-clock, 0ms)) infinite;
-    }
-
     .workspace-route-loader {
         position: absolute;
         inset: 0;
@@ -2858,10 +2832,6 @@
         gap: var(--space-3);
         color: var(--text-tertiary);
         font-size: var(--fs-caption);
-    }
-
-    .workspace-route-loader-content .loading-signal {
-        width: 64px;
     }
 
     .workspace-route-loader-mark {
@@ -2916,37 +2886,10 @@
         }
     }
 
-    @keyframes loading-signal-sweep {
-        from {
-            transform: translateX(-100%);
-        }
-        to {
-            transform: translateX(250%);
-        }
-    }
-
-    @keyframes loading-signal-breathe {
-        0%,
-        100% {
-            opacity: 0.35;
-        }
-        50% {
-            opacity: 1;
-        }
-    }
-
-    /* 减少动态效果：入场只淡入；扫光停在轨道正中，整条信号轻呼吸，仍能看出页面在工作。 */
     @media (prefers-reduced-motion: reduce) {
         .full-screen-loader-mark,
         .full-screen-loader-copy {
             animation-name: full-screen-loader-fade;
-        }
-        .loading-signal {
-            animation: loading-signal-breathe 1500ms ease-in-out calc(-1 * var(--loader-clock, 0ms)) infinite;
-        }
-        .loading-signal i {
-            transform: translateX(75%);
-            animation: none;
         }
         .workspace-route-loader {
             transition: none;
@@ -14632,16 +14575,6 @@
         background: color-mix(in srgb, var(--canvas-gen-tone) 10%, var(--canvas-gen-surface));
         box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--canvas-gen-tone) 36%, transparent);
         color: var(--canvas-gen-tone);
-    }
-    /* 彗尾弧线：沿环转动，配合 animate-spin 在减少动态效果下仍保持转动（加载指示例外）。 */
-    .canvas-gen-ring {
-        position: absolute;
-        inset: 0;
-        border-radius: inherit;
-        background: conic-gradient(from 0deg, transparent 0deg 64deg, var(--canvas-gen-accent) 300deg, transparent 300deg);
-        -webkit-mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
-        mask: radial-gradient(farthest-side, transparent calc(100% - 2px), #000 calc(100% - 2px));
-        animation-duration: 1.2s;
     }
 
     .canvas-gen-copy {

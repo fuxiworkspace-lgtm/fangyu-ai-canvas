@@ -76,6 +76,7 @@ describe("画布节点生成中", () => {
     test("排队、提交和供应商英文阶段都翻译成用户能懂的阶段", () => {
         const queued = renderNode({ status: "loading", taskId: "task", taskStatus: "queued", taskStage: "等待队列调度", taskCreatedAt: createdAt() });
         expect(queued).toContain("排队中");
+        expect(queued).toContain("fz-pixel-snake");
         expect(queued).toContain("轮到后自动开始");
 
         const submitting = renderNode({ status: "loading", taskStage: "正在准备生成任务", taskCreatedAt: createdAt() });
@@ -128,6 +129,7 @@ describe("画布节点失败态按下一步动作分类", () => {
     test("后端确认失败才建议重新生成", () => {
         const markup = renderNode({ status: "error", taskId: "task", taskStatus: "failed", errorDetails: "模型服务处理失败，请稍后重试或换用其他模型。" });
         expect(markup).toContain("生成失败");
+        expect(markup).not.toContain("fz-pixel-snake");
         expect(markup).toContain("重新生成");
         expect(markup).not.toContain("重新获取");
     });

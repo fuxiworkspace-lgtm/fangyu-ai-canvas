@@ -61,50 +61,48 @@
             #root:empty {
                 min-height: 100vh;
             }
-            /* 启动信号是 FullScreenLoader 里 .loading-signal 的镜像：同尺寸、同位置、同节奏，
-               并按同一 performance.now() 时钟对齐相位（见 body 内脚本），React 接管时扫光原地继续。
-               只用中性墨色，首屏保持品牌中性；改动时与 globals.css 的 .loading-signal 一起改。 */
-            #root:empty::before {
-                --boot-signal-ink: rgba(23, 23, 23, 0.8);
-                content: "";
-                position: fixed;
-                left: 50%;
-                top: 50%;
-                width: 112px;
-                height: 2px;
-                margin: -1px 0 0 -56px;
-                border-radius: 999px;
-                background:
-                    linear-gradient(90deg, transparent, var(--boot-signal-ink) 25%, var(--boot-signal-ink) 75%, transparent) -66.667% 0 / 40% 100% no-repeat,
-                    rgba(16, 16, 20, 0.1);
-                animation: boot-signal-sweep 1500ms cubic-bezier(0.35, 0.05, 0.65, 0.95) calc(-1 * var(--boot-signal-clock, 0ms)) infinite;
+            /* Pixel Snake · UI Moments (MIT), see /licenses/pixel-snake.txt. */
+            .fz-pixel-snake {
+                display: inline-grid;
+                flex: none;
+                width: var(--pixel-size, 48px);
+                height: var(--pixel-size, 48px);
+                grid-template: repeat(4, 1fr) / repeat(4, 1fr);
+                gap: 6%;
             }
-            html.dark #root:empty::before {
-                --boot-signal-ink: rgba(245, 245, 245, 0.8);
-                background-color: rgba(244, 244, 246, 0.1);
+            .fz-pixel-snake > i {
+                border-radius: 22%;
+                background: currentColor;
+                opacity: 0.14;
+                animation: fz-pixel-trail 1800ms linear infinite;
+                animation-delay: calc((var(--pixel-step) - 16) * 112.5ms - var(--loader-clock, 0ms));
             }
-            @keyframes boot-signal-sweep {
-                from {
-                    background-position: -66.667% 0;
-                }
-                to {
-                    background-position: 166.667% 0;
-                }
-            }
-            @keyframes boot-signal-breathe {
-                0%,
-                100% {
-                    opacity: 0.35;
-                }
-                50% {
+            @keyframes fz-pixel-trail {
+                0% {
                     opacity: 1;
                 }
+                22%,
+                100% {
+                    opacity: 0.14;
+                }
+            }
+            #boot-recovery .fz-pixel-snake {
+                position: fixed;
+                top: 50%;
+                left: 50%;
+                transform: translate(-50%, -50%);
+            }
+            .fz-pixel-snake[hidden] {
+                display: none;
+            }
+            .no-motion .fz-pixel-snake > i {
+                --loader-clock: 0ms;
+                animation-play-state: paused;
             }
             @media (prefers-reduced-motion: reduce) {
-                #root:empty::before {
-                    background-position: 50% 0;
-                    animation-name: boot-signal-breathe;
-                    animation-timing-function: ease-in-out;
+                .fz-pixel-snake > i {
+                    --loader-clock: 0ms;
+                    animation-play-state: paused;
                 }
             }
         </style>
@@ -120,6 +118,11 @@
     <body class="bg-background text-foreground antialiased">
         <div id="root"></div>
         <section id="boot-recovery" role="status" aria-live="polite">
+            <span class="fz-pixel-snake" aria-hidden="true">
+                <i style="--pixel-step: 0"></i><i style="--pixel-step: 1"></i><i style="--pixel-step: 2"></i><i style="--pixel-step: 3"></i> <i style="--pixel-step: 7"></i><i style="--pixel-step: 6"></i><i style="--pixel-step: 5"></i
+                ><i style="--pixel-step: 4"></i> <i style="--pixel-step: 8"></i><i style="--pixel-step: 9"></i><i style="--pixel-step: 10"></i><i style="--pixel-step: 11"></i> <i style="--pixel-step: 15"></i><i style="--pixel-step: 14"></i
+                ><i style="--pixel-step: 13"></i><i style="--pixel-step: 12"></i>
+            </span>
             <p>正在打开创作空间</p>
             <button type="button" hidden>重新加载</button>
         </section>
@@ -127,8 +130,9 @@
             // 放在 #root 之后：外链样式加载完、首帧绘制前才执行，启动信号从这一刻对齐 performance.now()。
             (() => {
                 const bootRoot = document.getElementById("root");
-                bootRoot.style.setProperty("--boot-signal-clock", performance.now() + "ms");
                 const notice = document.getElementById("boot-recovery");
+                notice.style.setProperty("--loader-clock", performance.now() + "ms");
+                const indicator = notice.querySelector(".fz-pixel-snake");
                 const message = notice.querySelector("p");
                 const retry = notice.querySelector("button");
                 const entrySelector = 'script[type="module"][src]';
@@ -144,6 +148,7 @@
 
                 function updateMessage() {
                     const offline = navigator.onLine === false;
+                    indicator.hidden = offline || failed;
                     message.textContent = offline ? "网络连接中断，请检查连接。" : failed ? "启动资源加载失败，请重试。" : slow ? "加载较慢，仍在继续…" : "正在打开创作空间";
                     retry.hidden = !offline && !failed;
                 }

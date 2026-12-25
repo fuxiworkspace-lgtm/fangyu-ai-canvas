@@ -2,6 +2,7 @@ import { Button, Skeleton } from "antd";
 import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { WorkspaceSignalIcon, type WorkspaceSignalIconVariant } from "@/components/ui/aceternity/workspace-signal-icon";
+import { PixelSnake } from "@/components/ui/pixel-snake";
 import { cn } from "@/lib/utils";
 
 /**
@@ -39,11 +40,7 @@ export function WorkspaceState({
         <section
             data-kind={kind}
             role={kind === "error" ? "alert" : undefined}
-            className={cn(
-                "workspace-state grid w-full justify-items-center text-center",
-                compact ? "min-h-44 content-center py-8" : "min-h-[360px] grid-rows-[2fr_auto_3fr] py-12",
-                className,
-            )}
+            className={cn("workspace-state grid w-full justify-items-center text-center", compact ? "min-h-44 content-center py-8" : "min-h-[360px] grid-rows-[2fr_auto_3fr] py-12", className)}
         >
             {compact ? null : <span aria-hidden />}
             <div className="flex max-w-[44ch] flex-col items-center">
@@ -96,7 +93,16 @@ export function WorkspaceNoResultsState({
 
 export function WorkspaceErrorState({ title, description, actionLabel, onRetry, compact = false }: { title?: string; description?: string; actionLabel?: string; onRetry?: () => void; compact?: boolean }) {
     const { t } = useTranslation();
-    return <WorkspaceState kind="error" icon="error" title={title ?? t("account.layout.state.errorTitle")} description={description || t("account.layout.state.errorDescription")} compact={compact} action={onRetry ? <Button onClick={onRetry}>{actionLabel ?? t("account.layout.state.reload")}</Button> : undefined} />;
+    return (
+        <WorkspaceState
+            kind="error"
+            icon="error"
+            title={title ?? t("account.layout.state.errorTitle")}
+            description={description || t("account.layout.state.errorDescription")}
+            compact={compact}
+            action={onRetry ? <Button onClick={onRetry}>{actionLabel ?? t("account.layout.state.reload")}</Button> : undefined}
+        />
+    );
 }
 
 /** 没有权限：说明原因，给出返回或申请的出口，不展示内容结构。 */
@@ -110,7 +116,7 @@ export function WorkspaceLoadingState({ label, detail, rows = 3, className }: { 
     return (
         <section className={cn("workspace-loading-state py-8", className)} aria-busy="true" aria-live="polite">
             <div className="mb-5 flex items-center gap-3">
-                <WorkspaceSignalIcon variant="loading" size="sm" />
+                <PixelSnake size={28} />
                 <div>
                     <div className="text-sm font-medium">{label ?? t("account.layout.state.loading")}</div>
                     {detail ? <div className="mt-1 text-xs text-[var(--text-tertiary)]">{detail}</div> : null}
