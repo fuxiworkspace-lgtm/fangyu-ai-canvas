@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"slices"
 	"sort"
 	"strings"
 	"time"
@@ -94,6 +95,8 @@ func (s *Service) deleteUserAssetsWithResources(userID string, ids []string, pur
 	if err != nil {
 		return err
 	}
+	// 管理员也可以删除自己的导入记录；共享原件不参与个人文件清理。
+	resources = slices.DeleteFunc(resources, func(r model.Resource) bool { return r.OfficialLibrarySource })
 	ownedIDs := make([]string, 0, len(resources))
 	ownedIDSet := make(map[string]struct{}, len(resources))
 	for _, resource := range resources {

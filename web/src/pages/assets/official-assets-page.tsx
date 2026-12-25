@@ -11,6 +11,7 @@ import { CollectionGrid, PaginationBar, WorkspacePage } from "@/components/layou
 import { WorkspaceErrorState, WorkspaceLoadingState, WorkspaceNoResultsState, WorkspaceState } from "@/components/layout/workspace-state";
 import { ListSearchInput } from "@/components/ui/base/list-search-input";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
+import { accountFileStorageUsageQueryKey } from "@/lib/account-storage-usage";
 import { fetchOfficialAssets, importOfficialAssetToLibrary, officialAssetTopics, type OfficialAssetMediaType, type OfficialAssetTopic } from "@/services/api/official-assets";
 
 export function AssetLibrarySources({ userId, official }: { userId: string; official: boolean }) {
@@ -77,6 +78,7 @@ export function OfficialAssetsPage({ userId, sources }: { userId: string; source
         mutationFn: importOfficialAssetToLibrary,
         onSuccess: async () => {
             message.success(t("library.assets.official.added"));
+            void client.invalidateQueries({ queryKey: accountFileStorageUsageQueryKey });
             await Promise.all(["official-library", "asset-library", "asset-picker", "official-assets-picker"].map((key) => client.invalidateQueries({ queryKey: [key, userId] })));
         },
         onError: (error) => message.error(error.message),

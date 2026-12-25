@@ -756,7 +756,7 @@ func (s *Service) UpdateOfficialAsset(actor *model.User, id string, req UpdateOf
 		return s.AdminOfficialAssetDetail(actor, asset.ID)
 	}
 	fields["updated_at"] = time.Now().UTC()
-	if _, err := s.repo.UpdateOfficialAssetFields(asset.ID, fields); err != nil {
+	if _, err := s.repo.UpdateOfficialAssetFields(asset.ID, actor.ID, fields); err != nil {
 		return OfficialAssetDetail{}, err
 	}
 	return s.AdminOfficialAssetDetail(actor, asset.ID)
@@ -785,7 +785,7 @@ func (s *Service) setOfficialAssetStatus(actor *model.User, id string, target mo
 	if target == model.OfficialAssetStatusPublished && asset.PublishedAt == nil {
 		fields["published_at"] = time.Now().UTC()
 	}
-	if _, err := s.repo.UpdateOfficialAssetFields(asset.ID, fields); err != nil {
+	if _, err := s.repo.UpdateOfficialAssetFields(asset.ID, actor.ID, fields); err != nil {
 		return err
 	}
 	return nil
@@ -817,7 +817,7 @@ func (s *Service) UpdateOfficialAssetSortOrder(actor *model.User, id string, sor
 	if asset.DeletedAt != nil {
 		return NotFound("官方素材不存在")
 	}
-	_, err = s.repo.UpdateOfficialAssetFields(asset.ID, map[string]any{
+	_, err = s.repo.UpdateOfficialAssetFields(asset.ID, actor.ID, map[string]any{
 		"sort_order": sortOrder, "updated_at": time.Now().UTC(),
 	})
 	return err

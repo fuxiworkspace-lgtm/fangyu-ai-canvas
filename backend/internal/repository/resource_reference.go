@@ -608,6 +608,11 @@ func (r *Repository) DeleteAssetsAndResources(userID string, assetIDs []string, 
 		if err := tx.Where("asset_id IN ?", assetIDs).Delete(&model.AssetVersion{}).Error; err != nil {
 			return err
 		}
+		if tx.Migrator().HasTable(&model.OfficialAssetImport{}) {
+			if err := tx.Where("asset_id IN ?", assetIDs).Delete(&model.OfficialAssetImport{}).Error; err != nil {
+				return err
+			}
+		}
 		if err := tx.Delete(&model.Asset{}, "id IN ? AND user_id = ?", assetIDs, userID).Error; err != nil {
 			return err
 		}

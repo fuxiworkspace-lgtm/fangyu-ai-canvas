@@ -935,6 +935,20 @@ var yingceSchemaMigrations = []migration{
 	{version: 4, name: "official_recommendation_consent", checksum: "sha256:official-recommendation-consent-v64-20261031", apply: func(tx *gorm.DB) error { return tx.AutoMigrate(&model.OfficialAssetRecommendation{}) }},
 	{version: 5, name: "membership_cards", checksum: "sha256:yingce-membership-cards-v1", apply: migrateMembershipCards},
 	{version: 6, name: "media_parse_logs", checksum: "sha256:yingce-media-parse-logs-v1", apply: func(tx *gorm.DB) error { return tx.AutoMigrate(&model.MediaParseLog{}) }},
+	{version: 7, name: "official_library_storage", checksum: "official-library-storage-v1", apply: migrateOfficialLibraryStorage},
+}
+
+func migrateOfficialLibraryStorage(tx *gorm.DB) error {
+	if !tx.Migrator().HasColumn(&model.Resource{}, "OfficialLibrarySource") {
+		if err := tx.Migrator().AddColumn(&model.Resource{}, "OfficialLibrarySource"); err != nil {
+			return err
+		}
+	}
+	// 用户推荐的是已经拥有的私人文件，审核通过后仍保留其原始归属。
+	return tx.Exec(`UPDATE resources SET official_library_source = TRUE
+		WHERE EXISTS (SELECT 1 FROM official_assets o
+			WHERE o.resource_id = resources.id AND o.created_by = resources.user_id
+			  AND NOT EXISTS (SELECT 1 FROM official_asset_recommendations rec WHERE rec.official_asset_id = o.id))`).Error
 }
 
 // migrateDramaCastVoiceLooks 为短剧设定补角色声音（声音库条目与样本音频）和造型（所属角色、造型名、默认适用章节）。

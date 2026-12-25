@@ -195,15 +195,31 @@ func (r *Repository) OfficialAssetImportedByUser(officialAssetID string, userID 
 
 // CreateOfficialAsset 插入一行官方素材。
 func (r *Repository) CreateOfficialAsset(asset *model.OfficialAsset) error {
-	return r.db.Create(asset).Error
+	return r.db.Transaction(func(tx *gorm.DB) error {
+		if err := tx.Create(asset).Error; err != nil {
+			return err
+		}
+		return markOfficialLibrarySource(tx, asset.ResourceID, asset.CreatedBy)
+	})
 }
 
-// UpdateOfficialAssetFields 按字段更新一行官方素材（不含 status 流转专用的
-// published_at 语义——调用方把要改的字段连同 updated_at 一起放进 fields）。
-// 返回实际影响行数；0 表示该行不存在或已被软删，调用方应按不存在处理。
-func (r *Repository) UpdateOfficialAssetFields(id string, fields map[string]any) (int64, error) {
-	result := r.db.Model(&model.OfficialAsset{}).Where("id = ? AND deleted_at IS NULL", strings.TrimSpace(id)).Updates(fields)
-	return result.RowsAffected, result.Error
+func markOfficialLibrarySource(tx *gorm.DB, resourceID, uploaderID string) error {
+	return tx.Exec("UPDATE resources SET official_library_source = TRUE WHERE id = ? AND user_id = ?", resourceID, uploaderID).Error
+}
+
+// 更新原件和记录其存储归属同事务提交。替换封面或下架不会把旧原件算回上传人。
+func (r *Repository) UpdateOfficialAssetFields(id, uploaderID string, fields map[string]any) (int64, error) {
+	var changed int64
+	err := r.db.Transaction(func(tx *gorm.DB) error {
+		result := tx.Model(&model.OfficialAsset{}).Where("id = ? AND deleted_at IS NULL", strings.TrimSpace(id)).Updates(fields)
+		changed = result.RowsAffected
+		resourceID, replaced := fields["resource_id"].(string)
+		if result.Error != nil || changed == 0 || !replaced {
+			return result.Error
+		}
+		return markOfficialLibrarySource(tx, resourceID, uploaderID)
+	})
+	return changed, err
 }
 
 // SoftDeleteOfficialAsset 软删除一行官方素材（置 deleted_at）。

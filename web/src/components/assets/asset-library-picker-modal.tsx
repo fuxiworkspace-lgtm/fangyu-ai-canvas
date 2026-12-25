@@ -3,7 +3,8 @@ import { useTranslation } from "react-i18next";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { Check, ChevronDown, FileText, FolderOpen, HardDrive, Image as ImageIcon, LibraryBig, LoaderCircle, Music2, Puzzle, RotateCcw, Search, Trash2, Upload, UserRound, Video, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { keepPreviousData, useQuery } from "@tanstack/react-query";
+import { keepPreviousData, useQuery, useQueryClient } from "@tanstack/react-query";
+import { accountFileStorageUsageQueryKey } from "@/lib/account-storage-usage";
 import { useUserStore } from "@/stores/use-user-store";
 import { workspaceTeamId } from "@/lib/workspace-routes";
 
@@ -233,6 +234,7 @@ export function AssetLibraryPickerModal({
     onFolderAction,
 }: Props) {
     const { message } = App.useApp();
+    const queryClient = useQueryClient();
     const { t } = useTranslation();
     const [category, setCategory] = useState(initialCategory);
     const [mediaKind, setMediaKind] = useState<AssetPickerMediaKind | "all">("all");
@@ -474,6 +476,7 @@ export function AssetLibraryPickerModal({
                 return;
             }
             const result = projectId ? await importOfficialAssetToProject(item.id, projectId) : await importOfficialAssetToLibrary(item.id);
+            void queryClient.invalidateQueries({ queryKey: accountFileStorageUsageQueryKey });
             await loadAssetsForUse([result.asset.id], { refresh: true });
             const asset = useAssetStore.getState().assets.find((entry) => entry.id === result.asset.id);
             if (!asset) throw new Error("官方素材已导入，但本地素材记录尚未可用");

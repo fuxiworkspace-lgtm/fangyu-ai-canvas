@@ -7,6 +7,7 @@ package repository
 
 import (
 	"errors"
+	"strings"
 	"time"
 
 	"gorm.io/gorm"
@@ -130,33 +131,41 @@ func (r *Repository) ReleaseDailyUpload(userID string, day string, size int64) e
 }
 
 func (r *Repository) UserStoredFileBytes(userID string) (int64, error) {
-	var total int64
-	if r.db.Migrator().HasTable(&model.ResourceObjectPin{}) {
-		// 有效导出包独占保留的对象继续计入归属方；同一账号的资源和多个保留引用只算一次。
-		err := r.db.Raw(`SELECT COALESCE(SUM(files.size), 0) FROM (
-			SELECT identity, MAX(size) AS size FROM (
-				SELECT COALESCE(NULLIF(object_id, ''), COALESCE(NULLIF(provider, ''), 'local') || ':' || endpoint || ':' || bucket || ':' || object_key) AS identity, size
-				FROM resources WHERE user_id = ? AND status = ?
-				UNION ALL
-				SELECT objects.id AS identity, objects.size FROM resource_objects AS objects
-				JOIN resource_object_pins AS pins ON pins.object_id = objects.id
-				WHERE pins.owner_id = ? AND pins.expires_at > ? AND objects.status = 'ready'
-			) AS held_files GROUP BY identity
-		) AS files`, userID, model.ResourceStatusReady, userID, time.Now()).Scan(&total).Error
-		return total, err
+	ids := []string{"SELECT id FROM resources WHERE user_id = ? AND official_library_source = FALSE"}
+	args := []any{userID}
+	m := r.db.Migrator()
+	if m.HasTable(&model.Asset{}) {
+		// 兼容直接保存在素材 data 中的文件；历史素材不一定有版本或表现记录。
+		data := "CASE WHEN json_valid(payload_json) THEN payload_json -> 'data' END"
+		if r.db.Dialector.Name() == "postgres" {
+			data = "CASE WHEN pg_input_is_valid(payload_json, 'jsonb') THEN payload_json::jsonb -> 'data' END"
+		}
+		ids = append(ids, `SELECT COALESCE(NULLIF(data ->> 'resourceId', ''),
+			CASE WHEN data ->> 'storageKey' LIKE 'resource:%' THEN substr(data ->> 'storageKey', 10) END)
+			FROM (SELECT `+data+` AS data FROM assets WHERE user_id = ?) library`)
+		args = append(args, userID)
+		if m.HasTable(&model.AssetRepresentation{}) && m.HasTable(&model.AssetVersion{}) {
+			ids = append(ids, `SELECT rep.resource_id FROM assets a JOIN asset_versions v ON v.asset_id = a.id
+				JOIN asset_representations rep ON rep.asset_version_id = v.id WHERE a.user_id = ?`)
+			args = append(args, userID)
+		}
 	}
-	err := r.db.Raw(`
-		SELECT
-			COALESCE((
-				SELECT SUM(physical_resources.size)
-				FROM (
-					SELECT MAX(size) AS size
-					FROM resources
-					WHERE user_id = ? AND status = ?
-					GROUP BY COALESCE(NULLIF(object_id, ''), COALESCE(NULLIF(provider, ''), 'local') || ':' || endpoint || ':' || bucket || ':' || object_key)
-				) AS physical_resources
-			), 0)
-	`, userID, model.ResourceStatusReady).Scan(&total).Error
+	if m.HasTable(&model.VoiceProfile{}) {
+		ids = append(ids, "SELECT sample_resource_id FROM voice_profiles WHERE user_id = ?")
+		args = append(args, userID)
+	}
+	held := `SELECT COALESCE(NULLIF(object_id, ''), CASE WHEN COALESCE(object_key,'') <> '' THEN
+			COALESCE(NULLIF(provider,''),'local') || ':' || COALESCE(endpoint,'') || ':' || COALESCE(bucket,'') || ':' || object_key ELSE id END) AS identity, size
+		FROM resources WHERE status = 'ready' AND id IN (` + strings.Join(ids, " UNION ALL ") + ")"
+	if m.HasTable(&model.ResourceObjectPin{}) {
+		held += ` UNION ALL SELECT o.id AS identity, o.size FROM resource_objects o
+			JOIN resource_object_pins p ON p.object_id = o.id
+			WHERE p.owner_id = ? AND p.expires_at > ? AND o.status = 'ready'
+			AND NOT EXISTS (SELECT 1 FROM resources source WHERE source.object_id = o.id AND source.official_library_source = TRUE)`
+		args = append(args, userID, time.Now())
+	}
+	var total int64
+	err := r.db.Raw("SELECT COALESCE(SUM(size),0) FROM (SELECT MAX(size) AS size FROM ("+held+") held GROUP BY identity) files", args...).Scan(&total).Error
 	return total, err
 }
 
