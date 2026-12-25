@@ -27,6 +27,7 @@ export type InspirationCatalog = {
 };
 
 const CATALOG_SOURCES: { key: InspirationSourceId; file: string }[] = [
+    { key: "fangyu", file: "/material-library/fangyu-prompts.json" },
     { key: "seedance", file: "/inspirations/seedance.json" },
     { key: "haohaoxue", file: "/inspirations/haohaoxue.json" },
     { key: "youmind", file: "/inspirations/youmind.json" },

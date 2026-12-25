@@ -57,6 +57,7 @@ export function WorkbenchAssetPicker({ open, accept, maxCount, slotName, onClose
     const onlyImages = accept.length === 1 && accept[0] === "image";
     return (
         <AssetLibraryPickerModal
+            importOfficialToLibrary
             remoteLibrary
             acceptRemoteItems
             remoteKind={onlyImages ? "image" : undefined}

@@ -1945,6 +1945,7 @@ export default function CreatePage() {
             {libraryOpen ? (
                 <Suspense fallback={null}>
                     <AssetLibraryPickerModal
+                        importOfficialToLibrary
                         remoteLibrary
                         remoteKind={workspaceTeamId ? "text" : undefined}
                         confirmLabel={workspaceTeamId ? (count) => `插入文本（${count}）` : undefined}

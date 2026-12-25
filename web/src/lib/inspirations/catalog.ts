@@ -1,6 +1,6 @@
 import type { CreationMode } from "@/lib/creation-mode";
 
-export type InspirationSourceId = "original" | "chatgpt-prompts" | "seedance" | "haohaoxue" | "youmind";
+export type InspirationSourceId = "original" | "fangyu" | "chatgpt-prompts" | "seedance" | "haohaoxue" | "youmind";
 
 export type InspirationSourceInfo = {
     /** 卡片来源行上的短标签。 */
@@ -17,6 +17,7 @@ export type InspirationSourceInfo = {
 /** 来源表：新增外部灵感源时在这里加一项，卡片与页脚都按它渲染许可标识。 */
 export const inspirationSources: Record<InspirationSourceId, InspirationSourceInfo> = {
     original: { label: "原创提示词" },
+    fangyu: { label: "房语影视 · 摄影提示词", name: "房语影视" },
     "chatgpt-prompts": {
         label: "开源改编 · CC0",
         name: "awesome-chatgpt-prompts",

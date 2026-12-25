@@ -13,13 +13,14 @@ import { AssetLibraryCard } from "@/components/assets/asset-library-card";
 import { CachedResourceImage } from "@/components/cached-resource-image";
 import { PaginationBar } from "@/components/layout/workspace-page";
 import { cn } from "@/lib/utils";
+import { resourceFileUrl } from "@/services/api/resources";
 import { assetCategoryLabel } from "@/lib/asset-category";
 import { translate } from "@/i18n";
 import type { ExternalAssetPickerReference } from "@/lib/plugins/plugin-types";
 import { flushAssetStorePersistence, useAssetStore, type Asset } from "@/stores/use-asset-store";
 import { listProjectAssetsPage, type ProjectAsset } from "@/services/api/projects";
 import { deleteAssetsWithRemoteSync, loadAssetLibraryPage, loadAssetsForUse, localSavedRemotePendingMessage, saveRemoteUserDataNow } from "@/services/user-data-sync";
-import { fetchOfficialAssets, importOfficialAssetToProject, type OfficialAsset } from "@/services/api/official-assets";
+import { fetchOfficialAssets, importOfficialAssetToLibrary, importOfficialAssetToProject, type OfficialAsset } from "@/services/api/official-assets";
 
 import "./asset-library-picker-modal.css";
 
@@ -46,10 +47,10 @@ export const ASSET_PICKER_MEDIA_KIND_LABELS: Record<AssetPickerMediaKind, string
 const DEFAULT_MEDIA_KINDS: AssetPickerMediaKind[] = ["image", "video", "audio"];
 const PICKER_SKELETON_CARDS = 8;
 
-export function officialAssetMediaKind(remoteKind?: string, mediaKind: AssetPickerMediaKind | "all" = "all"): "image" | "video" | undefined {
-    if (remoteKind === "image" || remoteKind === "video") return remoteKind;
-    if (remoteKind) return undefined;
-    return mediaKind === "image" || mediaKind === "video" ? mediaKind : undefined;
+export function officialAssetMediaKind(remoteKind?: string, mediaKind: AssetPickerMediaKind | "all" = "all"): OfficialAsset["mediaType"] | undefined {
+    const requested = remoteKind || mediaKind;
+    if (requested === "audio" || requested === "video" || requested === "image" || requested === "entity") return requested;
+    return undefined;
 }
 
 export type AssetLibraryPickerItem = {
@@ -72,6 +73,7 @@ export type AssetLibraryPickerItem = {
     folderId?: string;
     external?: ExternalAssetPickerReference;
     officialAsset?: OfficialAsset;
+    importedFromOfficialId?: string;
 };
 
 export function officialAssetToPickerItem(asset: OfficialAsset): AssetLibraryPickerItem {
@@ -150,6 +152,7 @@ function useAssetPickerSurfaceTone(open: boolean): AssetPickerSurfaceTone {
 
 type Props = {
     remoteLibrary?: boolean;
+    importOfficialToLibrary?: boolean;
     /** 按项目分页读取图片，复用服务端搜索与分类，不加载全项目媒体。 */
     projectId?: string;
     remoteKind?: string;
@@ -198,6 +201,7 @@ type Props = {
 };
 
 export function AssetLibraryPickerModal({
+    importOfficialToLibrary = false,
     remoteLibrary = false,
     projectId,
     remoteKind,
@@ -462,7 +466,7 @@ export function AssetLibraryPickerModal({
         setImportingOfficialId(item.id);
         setError("");
         try {
-            if (!projectId) {
+            if (!projectId && !importOfficialToLibrary) {
                 const pickerItem = officialAssetToPickerItem(item);
                 setImportedPickerItems((current) => [...current.filter((entry) => entry.officialAsset?.id !== item.id), pickerItem]);
                 setImportedOfficialIds((current) => new Set(current).add(item.id));
@@ -470,7 +474,7 @@ export function AssetLibraryPickerModal({
                 message.success("已选择官方素材，将直接引用到画布");
                 return;
             }
-            const result = await importOfficialAssetToProject(item.id, projectId);
+            const result = projectId ? await importOfficialAssetToProject(item.id, projectId) : await importOfficialAssetToLibrary(item.id);
             await loadAssetsForUse([result.asset.id], { refresh: true });
             const asset = useAssetStore.getState().assets.find((entry) => entry.id === result.asset.id);
             if (!asset) throw new Error("官方素材已导入，但本地素材记录尚未可用");
@@ -478,14 +482,17 @@ export function AssetLibraryPickerModal({
                 id: asset.id,
                 title: asset.title,
                 category: asset.category || item.category,
-                kindLabel: item.mediaType === "video" ? "视频" : "图片",
+                kindLabel: ASSET_PICKER_MEDIA_KIND_LABELS[item.mediaType],
+                importedFromOfficialId: item.id,
+                remoteAssetId: asset.id,
+                disabledReason: remoteItemDisabledReason?.(asset),
                 asset,
                 description: asset.note || item.description,
                 searchText: item.tags.join(" "),
             };
             setImportedPickerItems((current) => [...current.filter((entry) => entry.id !== pickerItem.id), pickerItem]);
             setImportedOfficialIds((current) => new Set(current).add(item.id));
-            setSelected((current) => new Set(multiple ? [...current, pickerItem.id] : [pickerItem.id]));
+            if (!pickerItem.disabledReason) setSelected((current) => new Set(multiple ? [...current, pickerItem.id] : [pickerItem.id]));
             if (remoteEnabled) void remoteQuery.refetch();
             message.success(result.alreadyImported ? "官方素材已在素材库中" : projectId ? "已加入当前项目" : "已加入素材库");
         } catch (reason) {
@@ -779,12 +786,12 @@ export function AssetLibraryPickerModal({
                                 <div className="asset-picker-empty">
                                     <LoaderCircle className="animate-spin" />
                                     <strong>正在读取官方素材</strong>
-                                    <span>官方图片和视频会按页加载。</span>
+                                    <span>官方素材会按页加载。</span>
                                 </div>
                             ) : source === "official" && officialQuery.data?.items?.length ? (
                                 <div className="asset-picker-grid">
                                     {officialQuery.data.items.map((item) => {
-                                        const imported = importedOfficialIds.has(item.id) ? importedPickerItems.find((entry) => entry.officialAsset?.id === item.id || (entry.asset?.metadata?.officialAssetId || entry.id) === item.id) : undefined;
+                                        const imported = importedOfficialIds.has(item.id) ? importedPickerItems.find((entry) => entry.officialAsset?.id === item.id || entry.importedFromOfficialId === item.id) : undefined;
                                         return imported ? (
                                             <PickerCard key={item.id} item={imported} selected={selected.has(imported.id)} onToggle={() => toggle(imported)} />
                                         ) : (
@@ -1000,10 +1007,26 @@ function OfficialPickerCard({ item, importing, onImport, projectId }: { item: Of
     return (
         <AssetLibraryCard className="asset-picker-card relative">
             <div className="assets-cover asset-picker-card-media">
-                <CachedResourceImage eager storageKey={item.coverStorageKey} alt={item.title} decoding="async" fallback={<div className="assets-cover-fallback">{item.mediaType === "video" ? <Video /> : <ImageIcon />}</div>} />
+                {item.mediaType === "audio" ? (
+                    <AudioWaveArt seed={item.id} />
+                ) : item.mediaType === "video" ? (
+                    <video src={resourceFileUrl(item.resourceId)} aria-label={item.title} controls playsInline preload="metadata" className="size-full object-contain" />
+                ) : (
+                    <CachedResourceImage
+                        eager
+                        storageKey={item.coverStorageKey}
+                        alt={item.title}
+                        decoding="async"
+                        fallback={
+                            <div className="assets-cover-fallback">
+                                <ImageIcon />
+                            </div>
+                        }
+                    />
+                )}
                 <span className="assets-cover-vignette" aria-hidden="true" />
                 <span className="assets-cover-badges">
-                    <span className="assets-cover-badge is-kind">官方{item.mediaType === "video" ? "视频" : "图片"}</span>
+                    <span className="assets-cover-badge is-kind">官方{ASSET_PICKER_MEDIA_KIND_LABELS[item.mediaType]}</span>
                 </span>
             </div>
             <div className="asset-picker-card-copy">
@@ -1019,6 +1042,13 @@ function OfficialPickerCard({ item, importing, onImport, projectId }: { item: Of
                     </span>
                 ) : null}
             </div>
+            {item.mediaType === "audio" ? <audio controls preload="none" aria-label={item.title} src={resourceFileUrl(item.resourceId)} className="w-full px-2 pb-1" /> : null}
+            {item.description ? (
+                <details className="px-3 pb-2 text-xs">
+                    <summary className="cursor-pointer">素材说明</summary>
+                    <p className="mt-2 max-h-40 overflow-auto whitespace-pre-wrap select-text">{item.description}</p>
+                </details>
+            ) : null}
             <div className="flex gap-2 px-3 pb-3">
                 <Button type="primary" size="small" loading={importing} onClick={onImport}>
                     {projectId ? "加入当前项目" : "加入素材库"}
