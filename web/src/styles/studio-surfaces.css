@@ -197,6 +197,60 @@ html:root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar .app-w
     background-image: var(--studio-panel-wash);
 }
 
+/* The artwork occupies the space between the library heading and its actions. */
+html:root[data-skin="classic"] .app-user-workspace .canvas-library-home {
+    container: canvas-library / inline-size;
+}
+
+html:root[data-skin="classic"] .app-user-workspace .canvas-library-home .canvas-library-banner {
+    isolation: isolate;
+    background: var(--studio-panel-wash), var(--user-surface-muted);
+    --canvas-art-opacity: 0.86;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset: 0 11% 0 26%;
+        z-index: -1;
+        pointer-events: none;
+        background: url("../pages/canvas/canvas-library-ribbon.jpg") center 50% / cover no-repeat;
+        mask-image: radial-gradient(ellipse 50% 86% at 50% 50%, black 48%, transparent 100%);
+        opacity: var(--canvas-art-opacity);
+        mix-blend-mode: multiply;
+    }
+
+    & > :is(.app-page-header, .collection-toolbar) {
+        background: transparent;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+}
+
+html:root[data-skin="classic"].dark .app-user-workspace .canvas-library-home .canvas-library-banner {
+    --canvas-art-opacity: 0.46;
+
+    &::before {
+        filter: invert(1) hue-rotate(165deg) saturate(0.56);
+        mix-blend-mode: screen;
+    }
+}
+
+@container canvas-library (max-width: 720px) {
+    html:root[data-skin="classic"] .app-user-workspace .canvas-library-home .canvas-library-banner {
+        padding-top: 78px;
+
+        &::before {
+            inset: 0 4% auto;
+            height: 74px;
+            background-size: auto 110%;
+        }
+
+        & > .app-page-header {
+            flex-wrap: wrap;
+        }
+    }
+}
+
 /* The two batch redraw panels sit on the normal workspace backdrop. */
 :root[data-skin="classic"] .app-user-workspace .app-user-content:has(#br-series) section.bg-card.border-border {
     background-image: linear-gradient(120deg, color-mix(in srgb, var(--user-surface) 50%, var(--studio-light)), color-mix(in srgb, var(--studio-mid) 76%, var(--studio-edge)));
@@ -307,7 +361,7 @@ html:root[data-skin="classic"] .drama-create-page .drama-root {
     --drama-corner-light: radial-gradient(ellipse 72% 110% at 4% 98%, color-mix(in srgb, var(--user-surface) 88%, var(--studio-snow)), transparent 82%);
     --drama-card-wash: var(--drama-corner-light), radial-gradient(ellipse 61% 94% at 70% 24%, color-mix(in srgb, var(--studio-edge) 21%, transparent), transparent 100%), var(--user-surface);
     --drama-hover-wash: var(--drama-corner-light), radial-gradient(ellipse 66% 100% at 70% 24%, color-mix(in srgb, var(--studio-glacier) 30%, transparent), transparent 100%), var(--user-surface);
-    --drama-selected-wash: var(--drama-corner-light), radial-gradient(ellipse 68% 105% at 70% 24%, color-mix(in srgb, var(--studio-glacier) 12%, transparent), transparent 100%), var(--user-surface);
+    --drama-selected-wash: radial-gradient(ellipse at 8% 98%, color-mix(in srgb, var(--user-surface) 72%, transparent), transparent 70%), color-mix(in srgb, var(--studio-action) 7%, var(--user-surface));
 }
 
 html:root[data-skin="classic"] .drama-library .studio-band .app-page-header {
@@ -352,7 +406,7 @@ html:root[data-skin="classic"] .drama-create-page .drama-root :is(.drama-review-
     &:is([aria-pressed="true"], [aria-checked="true"]) {
         background: var(--drama-selected-wash);
         color: var(--studio-action);
-        border-color: color-mix(in srgb, var(--studio-focus) 65%, var(--drama-line));
+        border-color: var(--studio-focus);
         box-shadow: none;
 
         & strong {
@@ -366,7 +420,39 @@ html:root[data-skin="classic"] .drama-create-page .drama-root :is(.drama-review-
     }
 }
 
-/* Options without a radio dot use a short stroke that takes no space from the label. */
+html:root[data-skin="classic"] .drama-create-page .drama-root :is(.drama-review-mode, .drama-media-mode):is([aria-pressed="true"], [aria-checked="true"]) {
+    position: relative;
+
+    &::before {
+        content: "";
+        position: absolute;
+        inset-block: 5px;
+        inset-inline-start: 2px;
+        width: 3px;
+        border-radius: 2px;
+        background: var(--studio-action);
+        pointer-events: none;
+    }
+
+    & .drama-radio {
+        background: var(--studio-action);
+        border-color: var(--studio-action);
+        color: var(--studio-on-action);
+    }
+
+    & .drama-radio::after {
+        content: "";
+        width: 6px;
+        height: 10px;
+        border: solid currentColor;
+        border-width: 0 2px 2px 0;
+        border-radius: 0;
+        background: transparent;
+        transform: translateY(-1px) rotate(45deg);
+    }
+}
+
+/* Compact choices have a shorter marker to leave the label clear. */
 html:root[data-skin="classic"] .drama-create-page :is(.drama-style-composition-theme, .drama-style-composition-form, .drama-ratio)[aria-pressed="true"] {
     position: relative;
 

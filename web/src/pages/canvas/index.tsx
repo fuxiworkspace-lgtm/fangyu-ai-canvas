@@ -205,8 +205,8 @@ export default function CanvasPage() {
     if (hydrated && !libraryQuery.isError && (mode === "new" || mode === "recent" || mode === "handoff")) return <main className="flex h-full items-center justify-center bg-background text-sm text-stone-500">正在打开画布...</main>;
 
     return (
-        <WorkspacePage className="studio-collection-page">
-            <div className="studio-band">
+        <WorkspacePage className="studio-collection-page canvas-library-home">
+            <div className="studio-band canvas-library-banner">
                 <PageHeader
                     title="自由画布"
                     description="把镜头、素材和想法留在同一张画布里。"
