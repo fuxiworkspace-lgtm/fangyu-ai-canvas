@@ -529,10 +529,10 @@ function emptyModelLabel(config: AiConfig, capability?: ModelCapability) {
 
 function ModelSourceBadge({ sources }: { sources: string[] }) {
     if (!sources.some(Boolean)) return null;
-    const description = "接入平台：" + sources.map((value) => value || "未标记").join("、");
+    const description = "渠道标记：" + sources.map((value) => value || "未标记").join("、");
     return (
         <span className="model-picker-source-badge" title={description} aria-label={description}>
-            {sources.length === 1 ? sources[0] : "多来源"}
+            {sources.length === 1 ? sources[0] : "多渠道"}
         </span>
     );
 }

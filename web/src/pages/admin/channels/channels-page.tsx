@@ -1,6 +1,6 @@
 import { App, Button, Form, Input, InputNumber, Segmented, Spin, Switch } from "antd";
 import { AdminModal } from "@/pages/admin/ui/overlays";
-import { ChevronRight, Copy, Download, GripVertical, ListOrdered, Pencil, Plus, Power, Search, Trash2, Upload } from "lucide-react";
+import { ChevronRight, Copy, Download, GripVertical, ListOrdered, Pencil, Plus, Power, Search, Tag, Trash2, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { useSearchParams } from "react-router";
 import { AdminSearchInput } from "../components/admin-search-input";
@@ -77,7 +77,7 @@ export default function ChannelsPage() {
     });
     const [channels, setChannels] = useState<ModelChannel[]>([]);
     const [websites, setWebsites] = useState<ChannelWebsite[]>([]);
-    const [websiteDialog, setWebsiteDialog] = useState<ChannelWebsite | "new" | null>(null);
+    const [websiteDialog, setWebsiteDialog] = useState<{ website: ChannelWebsite; labelOnly?: boolean } | "new" | null>(null);
     const [addingToWebsite, setAddingToWebsite] = useState<ChannelWebsite | null>(null);
     const [autoFetchChannelId, setAutoFetchChannelId] = useState<string | null>(null);
     const [loading, setLoading] = useState(true);
@@ -557,7 +557,10 @@ export default function ChannelsPage() {
                                         <h2 className="font-semibold">{selectedWebsite.name}</h2>
                                         <p className="truncate text-xs text-foreground/50">{selectedWebsite.baseUrl}</p>
                                     </div>
-                                    <Button onClick={() => setWebsiteDialog(selectedWebsite)}>编辑网站</Button>
+                                    <Button icon={<Tag className="size-4" />} onClick={() => setWebsiteDialog({ website: selectedWebsite, labelOnly: true })}>
+                                        前台标记 · {selectedWebsite.sourceLabel || "未设置"}
+                                    </Button>
+                                    <Button onClick={() => setWebsiteDialog({ website: selectedWebsite })}>编辑网站</Button>
                                     <MerchantSiteSettings key={selectedWebsite.id} website={selectedWebsite} />
                                     {selectedWebsite.keyCount === 0 && (
                                         <Button
@@ -769,7 +772,8 @@ export default function ChannelsPage() {
             </AdminModal>
             {websiteDialog && (
                 <ChannelWebsiteDialog
-                    website={websiteDialog === "new" ? undefined : websiteDialog}
+                    website={websiteDialog === "new" ? undefined : websiteDialog.website}
+                    labelOnly={websiteDialog !== "new" && websiteDialog.labelOnly}
                     onClose={() => setWebsiteDialog(null)}
                     onSaved={async (website) => {
                         updateUrl({ website: website.id, channel: "" });

@@ -5,7 +5,7 @@ import { ChannelHeadersEditor } from "@/components/channel-headers-editor";
 import { AdminModal } from "../ui/overlays";
 import { saveAdminChannelWebsite, type ChannelWebsite, type ChannelWebsiteInput } from "@/services/api/channel-websites";
 
-export function ChannelWebsiteDialog({ website, onClose, onSaved }: { website?: ChannelWebsite; onClose: () => void; onSaved: (website: ChannelWebsite) => Promise<void> }) {
+export function ChannelWebsiteDialog({ website, labelOnly = false, onClose, onSaved }: { website?: ChannelWebsite; labelOnly?: boolean; onClose: () => void; onSaved: (website: ChannelWebsite) => Promise<void> }) {
     const { message, modal } = App.useApp();
     const [form] = Form.useForm<ChannelWebsiteInput>();
     const [saving, setSaving] = useState(false);
@@ -45,26 +45,26 @@ export function ChannelWebsiteDialog({ website, onClose, onSaved }: { website?: 
     return (
         <AdminModal
             open
-            title={website ? "编辑 API 网站" : "新增 API 网站"}
+            title={labelOnly ? "设置前台标记" : website ? "编辑 API 网站" : "新增 API 网站"}
             onCancel={() => !saving && onClose()}
-            width={680}
+            width={labelOnly ? 420 : 680}
             footer={
                 <Button type="primary" loading={saving} onClick={() => void save()}>
-                    保存网站
+                    {labelOnly ? "保存标记" : "保存网站"}
                 </Button>
             }
         >
             <Form form={form} layout="vertical" requiredMark={false}>
-                <Form.Item name="name" label="网站名称" rules={[{ required: true, max: 80 }]}>
+                <Form.Item hidden={labelOnly} name="name" label="网站名称" rules={[{ required: true, max: 80 }]}>
                     <Input placeholder="例如：我的 API 网站" />
                 </Form.Item>
-                <Form.Item name="sourceLabel" label="前端来源标记" extra="显示在此网站的模型旁，留空可隐藏标记。" rules={[{ max: 24 }]}>
-                    <Input maxLength={24} placeholder="例如 A6API" />
+                <Form.Item name="sourceLabel" label="前台标记" extra="用户在模型旁看到这个代号。建议填写 O、A 等简短标记，留空即可隐藏。" rules={[{ max: 24 }]}>
+                    <Input maxLength={24} placeholder="例如 O" autoFocus={labelOnly} allowClear />
                 </Form.Item>
-                <Form.Item name="baseUrl" label="API Base URL" rules={[{ required: true }]} extra="保留实际版本及租户路径，不会按域名合并。">
+                <Form.Item hidden={labelOnly} name="baseUrl" label="API Base URL" rules={[{ required: true }]} extra="保留实际版本及租户路径，不会按域名合并。">
                     <Input placeholder="https://api.example.com/v1" />
                 </Form.Item>
-                <Form.Item name="apiFormat" label="模型目录格式">
+                <Form.Item hidden={labelOnly} name="apiFormat" label="模型目录格式">
                     <Select
                         options={[
                             { value: "openai", label: "OpenAI /models" },
@@ -72,10 +72,10 @@ export function ChannelWebsiteDialog({ website, onClose, onSaved }: { website?: 
                         ]}
                     />
                 </Form.Item>
-                <Form.Item name="proxyUrl" label="出站代理" extra="留空跟随系统代理。">
+                <Form.Item hidden={labelOnly} name="proxyUrl" label="出站代理" extra="留空跟随系统代理。">
                     <Input placeholder="socks5://127.0.0.1:1080" />
                 </Form.Item>
-                <Form.Item name="headers" label="公共请求头" extra="仅支持 Anthropic-Version、OpenAI-Beta；其他请求头在各 Key 分组内填写。">
+                <Form.Item hidden={labelOnly} name="headers" label="公共请求头" extra="仅支持 Anthropic-Version、OpenAI-Beta；其他请求头在各 Key 分组内填写。">
                     <ChannelHeadersEditor />
                 </Form.Item>
             </Form>
