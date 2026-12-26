@@ -15,7 +15,9 @@ import { createGenerationTask, waitForGenerationTask, type GenerationTask } from
 import { downloadBrowserMedia } from "@/services/browser-download";
 import { getMediaBlob } from "@/services/file-storage";
 import { readStudioTask } from "@/services/studio-task";
-import { modelOptionLabel, resolveModelChannel, selectableModelsByCapability, type AiConfig } from "@/stores/use-config-store";
+import { resolveModelChannel, type AiConfig } from "@/stores/use-config-store";
+import { audioStudioModels } from "@/lib/audio-studio";
+import { AudioStudioModelField } from "./audio-studio-model-field";
 
 const actions = [
     ["generate", "生成音乐", MusicIcon],
@@ -51,7 +53,7 @@ export function MusicLyricsTool({ config, userId, credits, initialTopic, onUse }
     const run = useRef<AbortController | null>(null);
     const attempt = useRef({ signature: "", key: "" });
     useEffect(() => () => run.current?.abort(), []);
-    const models = selectableModelsByCapability(config, "text");
+    const models = audioStudioModels(config, "lyrics");
     const model = models.includes(choice) ? choice : models.includes(config.textModel) ? config.textModel : models[0] || "";
     const generation = {
         ...config,
@@ -63,9 +65,10 @@ export function MusicLyricsTool({ config, userId, credits, initialTopic, onUse }
     const quoteRequest = needsQuote ? systemModelQuoteRequest(generation, model, "text") : undefined;
     const quote = useQuery({ queryKey: ["music-lyrics-quote", userId, quoteRequest], enabled: !!userId && !!quoteRequest, queryFn: ({ signal }) => quoteModel(quoteRequest!, signal), retry: false });
     const price = quote.data?.quote.amountMicrocredits;
+    const validPrice = price !== undefined && Number.isSafeInteger(price) && price >= 0 && !quote.isError;
 
     async function generate() {
-        if (!model || !topic.trim() || run.current || (needsQuote && (price === undefined || quote.isError))) return;
+        if (!model || !topic.trim() || run.current || (needsQuote && !validPrice)) return;
         const controller = new AbortController();
         run.current = controller;
         const session = captureUserSession();
@@ -104,17 +107,7 @@ export function MusicLyricsTool({ config, userId, credits, initialTopic, onUse }
                 歌词主题
                 <textarea maxLength={3000} value={topic} onChange={(event) => setTopic(event.target.value)} placeholder="这首歌想讲怎样的故事？" />
             </label>
-            <label>
-                文本模型
-                <select value={model} onChange={(event) => setChoice(event.target.value)} disabled={!models.length || busy}>
-                    {!models.length && <option value="">暂无可用的文本模型</option>}
-                    {models.map((value) => (
-                        <option key={value} value={value}>
-                            {modelOptionLabel(config, value)}
-                        </option>
-                    ))}
-                </select>
-            </label>
+            <AudioStudioModelField config={config} models={models} value={model} capability="text" label="歌词文本模型" busy={busy} quote={needsQuote && validPrice ? quote.data?.quote : undefined} onChange={setChoice} />
             <details className="fz-music-settings">
                 <summary>风格设置</summary>
                 <label>
@@ -123,10 +116,19 @@ export function MusicLyricsTool({ config, userId, credits, initialTopic, onUse }
                 </label>
             </details>
             {error && <p role="alert">{error}</p>}
-            {needsQuote && price === undefined && <small>{quote.isFetching ? "正在获取文本模型报价…" : "当前无法获取文本模型报价"}</small>}
-            <button type="button" className="fz-audio-primary" disabled={!userId || !topic.trim() || !model || busy || (needsQuote && (price === undefined || quote.isError))} onClick={() => void generate()}>
+            {needsQuote && !validPrice && (
+                <small>
+                    {quote.isFetching ? "正在获取文本模型报价…" : "当前无法获取文本模型报价"}{" "}
+                    {quote.isError && (
+                        <button type="button" onClick={() => void quote.refetch()}>
+                            重新报价
+                        </button>
+                    )}
+                </small>
+            )}
+            <button type="button" className="fz-audio-primary" disabled={!userId || !topic.trim() || !model || busy || (needsQuote && !validPrice)} onClick={() => void generate()}>
                 <FilePenLine /> {busy ? "正在创作歌词…" : "生成歌词"}
-                {needsQuote && price !== undefined ? ` · 预估 ${formatCredits(price)} 积分` : ""}
+                {needsQuote && validPrice ? ` · ${quote.data?.quote.estimated ? "预估 " : ""}${formatCredits(price)} 积分` : ""}
             </button>
             {!!lyrics && (
                 <>

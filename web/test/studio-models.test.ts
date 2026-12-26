@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { audioStudioModels } from "@/lib/audio-studio";
+import { systemModelQuoteRequest } from "@/lib/model-pricing";
 import { listVideoProcessingModels } from "@/lib/canvas/canvas-video-processing";
 import { defaultModelCapabilityConfig } from "@/lib/model-capabilities";
 import { localUpscaleSize } from "@/lib/video-upscale";
@@ -58,6 +59,31 @@ test("工作室按已公开协议和模型用途匹配，排除停用、未声�
     expect(audioStudioModels(config, "tts").map(modelOptionName)).toEqual(["speech"]);
     expect(audioStudioModels(config, "music").map(modelOptionName)).toEqual(["suno-v6", "composer"]);
     expect(listVideoProcessingModels(config, "enhance").map(modelOptionName)).toEqual(["enhance"]);
+});
+
+test("工作室同名音乐型号分渠道报价并提交，歌词目录只收录可用文本型号", async () => {
+    const channels = ["music-a", "music-b"].map((id) =>
+        createModelChannel({
+            id,
+            scope: "system",
+            models: ["suno-v6", "lyrics", "offline"],
+            modelCosts: [
+                { model: "suno-v6", capability: "audio", protocol: "openai-fit-music", billingMode: "fixed_request", unitPriceMicrocredits: 1000000 },
+                { model: "lyrics", capability: "text", protocol: "openai-fit-chat", billingMode: "fixed_request", unitPriceMicrocredits: 0 },
+                { model: "offline", capability: "text", protocol: "openai-fit-chat", available: false, billingMode: "fixed_request", unitPriceMicrocredits: 0 },
+            ],
+        }),
+    );
+    const config = { ...defaultConfig, channels };
+    expect(audioStudioModels(config, "lyrics")).toEqual(channels.map(({ id }) => encodeChannelModel(id, "lyrics")));
+    const choices = audioStudioModels(config, "music");
+    expect(choices).toEqual(channels.map(({ id }) => encodeChannelModel(id, "suno-v6")));
+    for (const [index, value] of choices.entries()) {
+        const selection = { ...config, audioModel: value, model: value, audioMode: "music" as const, taskWorkflowProvider: "model" as const };
+        expect(systemModelQuoteRequest(selection, value, "audio")).toMatchObject({ channelId: channels[index].id, modelKey: "suno-v6", intent: { capability: "audio" } });
+        const task = await prepareBackendGenerationTask({ mode: "audio", config: selection, prompt: "测试" });
+        expect(task.input).toMatchObject({ config: { channelId: channels[index].id, model: "suno-v6" } });
+    }
 });
 
 test("本机输出尺寸与编码器共用倍率和横竖屏 4K 上限", () => {

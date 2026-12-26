@@ -18,9 +18,10 @@ import { resolveResourceUrl } from "@/services/api/resources";
 import { createGenerationTask, type GenerationTask } from "@/services/api/task-center";
 import { readStudioTask } from "@/services/studio-task";
 import { downloadBrowserMedia } from "@/services/browser-download";
-import { modelOptionLabel, modelOptionName, resolveModelChannel, resolveModelRequestConfig, useEffectiveConfig } from "@/stores/use-config-store";
+import { resolveModelChannel, resolveModelRequestConfig, useEffectiveConfig } from "@/stores/use-config-store";
 import { useUserStore } from "@/stores/use-user-store";
 import "./audio-studio.css";
+import { AudioStudioModelField } from "./audio-studio-model-field";
 import { emptySunoDraft, SunoMusicFields, sunoSubmission, type SunoDraft } from "./suno-music-fields";
 import { MusicActionPicker, MusicLyricsTool, MusicStemTool, type MusicAction } from "./music-studio-tools";
 
@@ -55,14 +56,13 @@ function AudioStudio({ userId }: { userId?: string }) {
     const lock = useRef(false);
     const attempt = useRef({ signature: "", key: "" });
     const models = audioStudioModels(config, mode);
-    const model = models.includes(choices[mode]) ? choices[mode] : models[0] || "";
+    const model = models.includes(choices[mode]) ? choices[mode] : models.includes(config.audioModel) ? config.audioModel : models[0] || "";
     const modelRequest = model ? resolveModelRequestConfig(config, model) : undefined;
     const protocol = modelRequest?.interfaceType;
     const suno = mode === "music" && protocol === "openai-fit-music";
     const showSongDraft = mode === "music" && (suno || !model);
     const aladfar = modelRequest?.model === "suno-aladfar";
     const draft = songDrafts[model] || songDrafts[""] || emptySunoDraft;
-    const modelDescription = model ? resolveModelChannel(config, model).modelCosts?.find((item) => item.model === modelOptionName(model))?.description : "";
     const generationTool = mode === "tts" || musicAction === "generate";
     const speechControls = mode === "tts" && isStudioSpeechProtocol(protocol);
     const selectedConfig = { ...config, model, audioModel: model, taskWorkflowProvider: "model" as const, audioMode: mode, count: "1" };
@@ -184,25 +184,19 @@ function AudioStudio({ userId }: { userId?: string }) {
                             ))}
                         </div>
                         {generationTool && (
-                            <label className={mode === "music" ? "fz-music-model" : undefined}>
-                                生成模型
-                                <select
-                                    value={model}
-                                    disabled={!models.length}
-                                    onChange={(e) => {
-                                        setChoices({ ...choices, [mode]: e.target.value });
-                                        setError("");
-                                    }}
-                                >
-                                    {!models.length && <option value="">暂无可用的{modes[mode]}模型</option>}
-                                    {models.map((value) => (
-                                        <option key={value} value={value}>
-                                            {modelOptionLabel(config, value)}
-                                        </option>
-                                    ))}
-                                </select>
-                                {modelDescription && <small>{modelDescription}</small>}
-                            </label>
+                            <AudioStudioModelField
+                                config={config}
+                                models={models}
+                                value={model}
+                                capability="audio"
+                                label={mode === "music" ? "音乐模型" : "配音模型"}
+                                busy={busy}
+                                quote={quoteNeeded && validPrice && !quote.isError ? quote.data?.quote : undefined}
+                                onChange={(next) => {
+                                    setChoices((previous) => ({ ...previous, [mode]: next }));
+                                    setError("");
+                                }}
+                            />
                         )}
                         {generationTool && !models.length && !workspaceTeamId && (
                             <div className="fz-music-unavailable" role="status">

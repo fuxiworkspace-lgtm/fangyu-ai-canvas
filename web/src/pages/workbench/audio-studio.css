@@ -100,8 +100,38 @@
     border: 1px solid var(--border);
     border-radius: 8px;
 }
-.fz-music-actions button[aria-pressed="true"],
-.fz-music-model select {
+.fz-audio-model-field {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+.fz-audio-model-field legend {
+    width: 100%;
+    margin-bottom: 8px;
+    font-size: 13px;
+    font-weight: 580;
+}
+.fz-audio-model-field .creation-model-picker.fz-audio-model-trigger {
+    width: 100%;
+    max-width: none;
+    min-height: 42px;
+    padding-inline: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    background: var(--studio-tint);
+}
+.fz-audio-model-field .fz-audio-model-trigger[aria-expanded="true"] {
+    border-color: var(--studio-accent);
+}
+.fz-audio-model-description {
+    display: block;
+    margin-top: 8px;
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+    line-height: 1.6;
+}
+.fz-music-actions button[aria-pressed="true"] {
     background: var(--studio-tint);
     border-color: var(--studio-accent);
 }

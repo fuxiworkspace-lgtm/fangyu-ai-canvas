@@ -14,11 +14,13 @@ export function audioStudioMode(protocol?: string, declared?: AudioStudioMode): 
     return declared;
 }
 
-export function audioStudioModels(config: AiConfig, mode: AudioStudioMode) {
-    return selectableModelsByCapability(config, "audio").filter((value) => {
+export function audioStudioModels(config: AiConfig, mode: AudioStudioMode | "lyrics") {
+    return selectableModelsByCapability(config, mode === "lyrics" ? "text" : "audio").filter((value) => {
         const channel = resolveModelChannel(config, value);
         const cost = channel.modelCosts?.find((entry) => entry.model === modelOptionName(value));
+        if (channel.enabled === false || cost?.available === false) return false;
+        if (mode === "lyrics") return true;
         const protocol = resolveModelRequestConfig(config, value).interfaceType;
-        return channel.enabled !== false && cost?.available !== false && audioStudioMode(protocol, cost?.capabilityConfig?.audio?.studioMode) === mode;
+        return audioStudioMode(protocol, cost?.capabilityConfig?.audio?.studioMode) === mode;
     });
 }
