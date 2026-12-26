@@ -307,7 +307,7 @@ html:root[data-skin="classic"] .drama-create-page .drama-root {
     --drama-corner-light: radial-gradient(ellipse 72% 110% at 4% 98%, color-mix(in srgb, var(--user-surface) 88%, var(--studio-snow)), transparent 82%);
     --drama-card-wash: var(--drama-corner-light), radial-gradient(ellipse 61% 94% at 70% 24%, color-mix(in srgb, var(--studio-edge) 21%, transparent), transparent 100%), var(--user-surface);
     --drama-hover-wash: var(--drama-corner-light), radial-gradient(ellipse 66% 100% at 70% 24%, color-mix(in srgb, var(--studio-glacier) 30%, transparent), transparent 100%), var(--user-surface);
-    --drama-selected-wash: var(--drama-corner-light), radial-gradient(ellipse 68% 105% at 70% 24%, color-mix(in srgb, var(--studio-action) 12%, transparent), transparent 100%), var(--workspace-accent-soft);
+    --drama-selected-wash: var(--drama-corner-light), radial-gradient(ellipse 68% 105% at 70% 24%, color-mix(in srgb, var(--studio-glacier) 12%, transparent), transparent 100%), var(--user-surface);
 }
 
 html:root[data-skin="classic"] .drama-library .studio-band .app-page-header {
@@ -344,7 +344,7 @@ html:root[data-skin="classic"] .drama-create-page .drama-root :is(.drama-review-
     color: var(--user-ink);
     border: 1px solid var(--drama-line);
 
-    &:enabled:hover {
+    &:enabled:hover:not([aria-pressed="true"], [aria-checked="true"]) {
         background: var(--drama-hover-wash);
         border-color: var(--drama-line-strong);
     }
@@ -352,13 +352,34 @@ html:root[data-skin="classic"] .drama-create-page .drama-root :is(.drama-review-
     &:is([aria-pressed="true"], [aria-checked="true"]) {
         background: var(--drama-selected-wash);
         color: var(--studio-action);
-        border-color: var(--studio-focus);
-        box-shadow: inset 0 0 0 1px var(--studio-focus);
+        border-color: color-mix(in srgb, var(--studio-focus) 65%, var(--drama-line));
+        box-shadow: none;
+
+        & strong {
+            font-weight: 650;
+        }
     }
 
     &:focus-visible {
         outline: 2px solid var(--studio-focus);
         outline-offset: 2px;
+    }
+}
+
+/* Options without a radio dot use a short stroke that takes no space from the label. */
+html:root[data-skin="classic"] .drama-create-page :is(.drama-style-composition-theme, .drama-style-composition-form, .drama-ratio)[aria-pressed="true"] {
+    position: relative;
+
+    &::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: 2px;
+        width: 12px;
+        border-bottom: 2px solid currentColor;
+        border-radius: 2px;
+        transform: translateX(-50%);
+        pointer-events: none;
     }
 }
 
