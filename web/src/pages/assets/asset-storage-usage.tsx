@@ -1,4 +1,4 @@
-import { HardDrive } from "lucide-react";
+import { CapacityIcon } from "@/components/icons/workbench-actions";
 import { useTranslation } from "react-i18next";
 
 import { useAccountFileStorageUsage } from "@/hooks/use-account-file-storage-usage";
@@ -24,7 +24,7 @@ export function AssetStorageUsage() {
             title={stateMessage ? t("library.assets.storage.hintWithState", { state: stateMessage }) : t("library.assets.storage.hint")}
         >
             <span className="assets-storage-usage-icon" aria-hidden="true">
-                <HardDrive />
+                <CapacityIcon />
             </span>
             <span className="assets-storage-usage-title">{meter.state === "read_only" ? t("library.assets.storage.readOnly") : meter.state === "grace" ? t("library.assets.storage.overQuota") : t("library.assets.storage.title")}</span>
             {usage ? (

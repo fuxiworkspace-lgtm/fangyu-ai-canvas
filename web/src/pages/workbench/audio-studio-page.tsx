@@ -1,5 +1,6 @@
+import { MusicIcon, SpeechIcon } from "@/components/icons/workbench-actions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { AudioLines, Download, FolderClock, Headphones, LayoutGrid, Mic2, Music2, Play, Radio } from "lucide-react";
+import { AudioLines, Download, FolderClock, Headphones, LayoutGrid, Play, Radio } from "lucide-react";
 import { useRef, useState, type FormEvent } from "react";
 import { Link, useSearchParams } from "react-router";
 import { WorkspacePage } from "@/components/layout/workspace-page";
@@ -177,7 +178,7 @@ function AudioStudio({ userId }: { userId?: string }) {
                                         setError("");
                                     }}
                                 >
-                                    {key === "tts" ? <Mic2 /> : <Music2 />}
+                                    {key === "tts" ? <SpeechIcon /> : <MusicIcon />}
                                     {modes[key]}
                                 </button>
                             ))}

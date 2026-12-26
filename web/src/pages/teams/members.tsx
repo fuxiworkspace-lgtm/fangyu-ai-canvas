@@ -1,7 +1,7 @@
+import { MembersIcon } from "@/components/icons/workbench-actions";
 import { useEffect, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, App, Button, Input, Popconfirm, Select, Table, Tag } from "antd";
-import { UserPlus } from "lucide-react";
 import { Link, useNavigate, useOutletContext } from "react-router";
 import { PageHeader, TableSurface } from "@/components/layout/workspace-page";
 import { AppModal } from "@/components/ui/product/app-modal";
@@ -109,7 +109,7 @@ export function TeamMembersPane() {
                     description="成员共享团队内容，个人账号与个人积分保持独立。"
                     actions={
                         owner ? (
-                            <Button type="primary" icon={<UserPlus className="size-4" />} onClick={() => setOpen(true)}>
+                            <Button type="primary" icon={<MembersIcon className="size-4" />} onClick={() => setOpen(true)}>
                                 邀请成员
                             </Button>
                         ) : (

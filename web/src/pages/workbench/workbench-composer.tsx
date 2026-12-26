@@ -1,5 +1,6 @@
+import { InspirationIcon, MotionReferenceIcon, SceneTemplateIcon, ShotTemplateIcon, UploadAssetIcon } from "@/components/icons/workbench-actions";
 import { Button, Dropdown, Progress, Select, Switch } from "antd";
-import { ArrowRight, ArrowUp, Check, ChevronDown, ChevronUp, Clapperboard, FolderOpen, ImagePlus, Images, LayoutGrid, Lightbulb, Megaphone, Mic, Palette, PenLine, ScanSearch, ShoppingBag, UserRound, X } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, ChevronUp, Clapperboard, FolderOpen, ImagePlus, Images, LayoutGrid, Megaphone, Mic, Palette, PenLine, ScanSearch, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useState, type DragEvent, type ReactNode } from "react";
 
 import { AntTooltip as Tooltip } from "@/components/ui/base/tooltip/ant-tooltip";
@@ -87,7 +88,7 @@ export function SceneSection({
             aside={
                 <Button size="small" type="text" className="wb-text-action" onClick={onOpenLibrary}>
                     全部场景
-                    <ArrowRight className="size-3.5" />
+                    {kind === "video" ? <ShotTemplateIcon className="size-4" /> : <SceneTemplateIcon className="size-3.5" />}
                 </Button>
             }
         >
@@ -222,7 +223,7 @@ function ReferenceGroup({
 }) {
     const [dragging, setDragging] = useState(false);
     const full = Boolean(disabledReason) || items.length >= limit;
-    const UploadIcon = videoInput ? Clapperboard : ImagePlus;
+    const UploadIcon = videoInput ? MotionReferenceIcon : UploadAssetIcon;
     return (
         <div
             className={cn("wb-ref-row", dragging && "is-dragging")}
@@ -323,7 +324,7 @@ export function ReferenceSection({
     ) : null;
     const inspirationButton = onOpenInspirations && (
         <button type="button" className="wb-ref-action" title="去灵感大厅参考提示词" onClick={(event) => onOpenInspirations(event.currentTarget)}>
-            <Lightbulb />
+            <InspirationIcon />
             <small>参考灵感</small>
         </button>
     );

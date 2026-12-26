@@ -1,3 +1,4 @@
+import { EnqueueIcon, RetryFailedIcon } from "@/components/icons/workbench-actions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Checkbox, Input, InputNumber, Pagination, Radio, Select, Tag } from "antd";
 import { Archive, Clapperboard, CloudUpload, FolderOpen, Layers } from "lucide-react";
@@ -16,8 +17,18 @@ import { useUserStore } from "@/stores/use-user-store";
 import "@/pages/projects/drama.css";
 
 const initialSettings: BatchSettings = {
-    series: "", style: "", region: "", language: "", aspectRatio: "9:16", segmentSeconds: 10, budgetMicrocredits: 30_000_000,
-    review: "auto", plot: "preserve", dialogue: "preserve", exportFilm: true, exportDraft: false,
+    series: "",
+    style: "",
+    region: "",
+    language: "",
+    aspectRatio: "9:16",
+    segmentSeconds: 10,
+    budgetMicrocredits: 30_000_000,
+    review: "auto",
+    plot: "preserve",
+    dialogue: "preserve",
+    exportFilm: true,
+    exportDraft: false,
 };
 const modelNames: Record<DramaCapability, string> = { text: "视频理解模型", image: "参考图模型", video: "视频生成模型" };
 const modelTypes: DramaCapability[] = ["text", "image", "video"];
@@ -36,7 +47,14 @@ function selectOptions(options: ReadonlyArray<readonly [string, string]>) {
 }
 
 function Field({ id, label, children }: { id: string; label: string; children: ReactNode }) {
-    return <div className="flex min-w-0 flex-col gap-1.5"><label className="text-sm font-medium" htmlFor={id}>{label}</label>{children}</div>;
+    return (
+        <div className="flex min-w-0 flex-col gap-1.5">
+            <label className="text-sm font-medium" htmlFor={id}>
+                {label}
+            </label>
+            {children}
+        </div>
+    );
 }
 
 function errorMessage(error: unknown) {
@@ -86,7 +104,9 @@ function BatchRedrawWorkspace({ userId, admin }: { userId: string; admin: boolea
         if (selection) return options.find((item) => choiceId(item.choice) === selection);
         return options.find((item) => type !== "video" || fitsVideo(item, settings));
     };
-    const text = chosen("text"), image = chosen("image"), video = chosen("video");
+    const text = chosen("text"),
+        image = chosen("image"),
+        video = chosen("video");
     const ready = text && image && video && fitsVideo(video, settings);
     const paused = queue.data?.paused;
     const working = progress !== "";
@@ -149,7 +169,7 @@ function BatchRedrawWorkspace({ userId, admin }: { userId: string; admin: boolea
     function start() {
         if (!ready || !files.length || settings.budgetMicrocredits <= 0) return;
         void run("准备上传…", async (signal, session) => {
-            const batchId = submission.current ||= crypto.randomUUID();
+            const batchId = (submission.current ||= crypto.randomUUID());
             const sources = [];
             for (const [index, file] of files.entries()) {
                 setProgress(`上传视频 ${index + 1}/${files.length}`);
@@ -185,53 +205,292 @@ function BatchRedrawWorkspace({ userId, admin }: { userId: string; admin: boolea
     return (
         <WorkspacePage>
             <div className="mx-auto max-w-7xl space-y-5">
-                <PageHeader title="批量转绘" description="批量导入原视频，后台逐条完成拆解、剧集制作与归档。" actions={imageEnabled ? <Link className="flex items-center gap-2 text-sm text-primary" to="/batch-redraw/images"><Layers className="size-4" />图片批量转绘</Link> : undefined} />
+                <PageHeader
+                    title="批量转绘"
+                    description="批量导入原视频，后台逐条完成拆解、剧集制作与归档。"
+                    actions={
+                        imageEnabled ? (
+                            <Link className="flex items-center gap-2 text-sm text-primary" to="/batch-redraw/images">
+                                <Layers className="size-4" />
+                                图片批量转绘
+                            </Link>
+                        ) : undefined
+                    }
+                />
                 <section className="space-y-5 rounded-2xl border border-border bg-card p-4 sm:p-6" aria-label="转绘设置">
                     <div className="flex flex-wrap items-center gap-3">
-                        <input ref={upload} type="file" aria-label="批量转绘原视频" accept="video/*,.mp4,.mov,.webm,.m4v" multiple hidden onChange={(event) => { addFiles(event.target.files); event.target.value = ""; }} />
-                        <Button icon={<CloudUpload className="size-4" />} disabled={working} onClick={() => upload.current?.click()}>选择视频</Button>
+                        <input
+                            ref={upload}
+                            type="file"
+                            aria-label="批量转绘原视频"
+                            accept="video/*,.mp4,.mov,.webm,.m4v"
+                            multiple
+                            hidden
+                            onChange={(event) => {
+                                addFiles(event.target.files);
+                                event.target.value = "";
+                            }}
+                        />
+                        <Button icon={<CloudUpload className="size-4" />} disabled={working} onClick={() => upload.current?.click()}>
+                            选择视频
+                        </Button>
                         <span className="text-sm text-muted-foreground">已选 {files.length} 个视频</span>
-                        <Button type="text" disabled={!files.length || working} onClick={() => { setFiles([]); submission.current = ""; setError(""); }}>清空</Button>
+                        <Button
+                            type="text"
+                            disabled={!files.length || working}
+                            onClick={() => {
+                                setFiles([]);
+                                submission.current = "";
+                                setError("");
+                            }}
+                        >
+                            清空
+                        </Button>
                     </div>
-                    {files.length > 0 && <div className="flex flex-wrap gap-2" aria-label="已选视频">{files.map((file, index) => <Tag key={index} closable={!working} onClose={(event) => { event.preventDefault(); submission.current = ""; setFiles(files.filter((item) => item !== file)); }} className="max-w-full truncate">{file.name}</Tag>)}</div>}
+                    {files.length > 0 && (
+                        <div className="flex flex-wrap gap-2" aria-label="已选视频">
+                            {files.map((file, index) => (
+                                <Tag
+                                    key={index}
+                                    closable={!working}
+                                    onClose={(event) => {
+                                        event.preventDefault();
+                                        submission.current = "";
+                                        setFiles(files.filter((item) => item !== file));
+                                    }}
+                                    className="max-w-full truncate"
+                                >
+                                    {file.name}
+                                </Tag>
+                            ))}
+                        </div>
+                    )}
                     <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
-                        <Field id="br-series" label="剧名（用于素材分组）"><Input id="br-series" maxLength={60} value={settings.series} placeholder="未填写时归为未分组" disabled={working} onChange={(event) => update("series", event.target.value)} /></Field>
-                        <Field id="br-style" label="风格预设"><Select id="br-style" value={settings.style} disabled={working} onChange={(value) => update("style", value)} options={selectOptions([["", "沿用原片"], ["电影感写实", "电影感写实"], ["日系二维动画", "日系二维动画"], ["三维动画", "三维动画"], ["国风水墨", "国风水墨"], ["彩色漫画", "彩色漫画"]])} /></Field>
-                        <Field id="br-region" label="地区"><Select id="br-region" value={settings.region} disabled={working} onChange={(value) => update("region", value)} options={selectOptions([["", "不变"], ["中国大陆", "中国大陆"], ["北美", "北美"], ["日本", "日本"], ["韩国", "韩国"], ["东南亚", "东南亚"], ["欧洲", "欧洲"]])} /></Field>
-                        <Field id="br-language" label="台词语言"><Select id="br-language" value={settings.language} disabled={working || settings.dialogue === "preserve"} onChange={(value) => update("language", value)} options={selectOptions([["", "不变"], ["普通话", "普通话"], ["粤语", "粤语"], ["英语", "英语"], ["日语", "日语"], ["韩语", "韩语"], ["西班牙语", "西班牙语"]])} /></Field>
-                        <Field id="br-ratio" label="成片比例"><Select id="br-ratio" value={settings.aspectRatio} disabled={working} onChange={(value) => update("aspectRatio", value)} options={["9:16", "16:9", "1:1", "3:4", "4:3"].map((value) => ({ value, label: value }))} /></Field>
-                        <Field id="br-length" label="每段时长（秒）"><InputNumber id="br-length" className="w-full" min={4} max={60} precision={0} value={settings.segmentSeconds} disabled={working} onChange={(value) => update("segmentSeconds", value ?? 0)} /></Field>
-                        <Field id="br-budget" label="每条费用上限（积分）"><InputNumber id="br-budget" className="w-full" min={0.000001} max={1_000_000} step={1} value={settings.budgetMicrocredits / 1_000_000} disabled={working} onChange={(value) => update("budgetMicrocredits", Math.round((value ?? 0) * 1_000_000))} /></Field>
-                        <Field id="br-check" label="剧本检查"><Select id="br-check" value={settings.review} disabled={working} onChange={(value) => update("review", value)} options={selectOptions([["auto", "自动检查并修订"], ["manual", "人工确认后生成视频"], ["skip", "跳过检查"]])} /></Field>
-                        {modelTypes.map((type) => <Field key={type} id={`br-${type}`} label={modelNames[type]}><Select id={`br-${type}`} value={chosen(type) ? choiceId(chosen(type)!.choice) : undefined} loading={modelQuery.isLoading} disabled={working} placeholder="暂无可用模型" onChange={(value) => { submission.current = ""; setSelectedModels((previous) => ({ ...previous, [type]: value })); }} options={(modelQuery.data?.options[type] || []).map((option) => ({ value: choiceId(option.choice), label: [option.label, option.priceLabel].filter(Boolean).join(" · "), disabled: type === "video" && !fitsVideo(option, settings) }))} /></Field>)}
+                        <Field id="br-series" label="剧名（用于素材分组）">
+                            <Input id="br-series" maxLength={60} value={settings.series} placeholder="未填写时归为未分组" disabled={working} onChange={(event) => update("series", event.target.value)} />
+                        </Field>
+                        <Field id="br-style" label="风格预设">
+                            <Select
+                                id="br-style"
+                                value={settings.style}
+                                disabled={working}
+                                onChange={(value) => update("style", value)}
+                                options={selectOptions([
+                                    ["", "沿用原片"],
+                                    ["电影感写实", "电影感写实"],
+                                    ["日系二维动画", "日系二维动画"],
+                                    ["三维动画", "三维动画"],
+                                    ["国风水墨", "国风水墨"],
+                                    ["彩色漫画", "彩色漫画"],
+                                ])}
+                            />
+                        </Field>
+                        <Field id="br-region" label="地区">
+                            <Select
+                                id="br-region"
+                                value={settings.region}
+                                disabled={working}
+                                onChange={(value) => update("region", value)}
+                                options={selectOptions([
+                                    ["", "不变"],
+                                    ["中国大陆", "中国大陆"],
+                                    ["北美", "北美"],
+                                    ["日本", "日本"],
+                                    ["韩国", "韩国"],
+                                    ["东南亚", "东南亚"],
+                                    ["欧洲", "欧洲"],
+                                ])}
+                            />
+                        </Field>
+                        <Field id="br-language" label="台词语言">
+                            <Select
+                                id="br-language"
+                                value={settings.language}
+                                disabled={working || settings.dialogue === "preserve"}
+                                onChange={(value) => update("language", value)}
+                                options={selectOptions([
+                                    ["", "不变"],
+                                    ["普通话", "普通话"],
+                                    ["粤语", "粤语"],
+                                    ["英语", "英语"],
+                                    ["日语", "日语"],
+                                    ["韩语", "韩语"],
+                                    ["西班牙语", "西班牙语"],
+                                ])}
+                            />
+                        </Field>
+                        <Field id="br-ratio" label="成片比例">
+                            <Select id="br-ratio" value={settings.aspectRatio} disabled={working} onChange={(value) => update("aspectRatio", value)} options={["9:16", "16:9", "1:1", "3:4", "4:3"].map((value) => ({ value, label: value }))} />
+                        </Field>
+                        <Field id="br-length" label="每段时长（秒）">
+                            <InputNumber id="br-length" className="w-full" min={4} max={60} precision={0} value={settings.segmentSeconds} disabled={working} onChange={(value) => update("segmentSeconds", value ?? 0)} />
+                        </Field>
+                        <Field id="br-budget" label="每条费用上限（积分）">
+                            <InputNumber
+                                id="br-budget"
+                                className="w-full"
+                                min={0.000001}
+                                max={1_000_000}
+                                step={1}
+                                value={settings.budgetMicrocredits / 1_000_000}
+                                disabled={working}
+                                onChange={(value) => update("budgetMicrocredits", Math.round((value ?? 0) * 1_000_000))}
+                            />
+                        </Field>
+                        <Field id="br-check" label="剧本检查">
+                            <Select
+                                id="br-check"
+                                value={settings.review}
+                                disabled={working}
+                                onChange={(value) => update("review", value)}
+                                options={selectOptions([
+                                    ["auto", "自动检查并修订"],
+                                    ["manual", "人工确认后生成视频"],
+                                    ["skip", "跳过检查"],
+                                ])}
+                            />
+                        </Field>
+                        {modelTypes.map((type) => (
+                            <Field key={type} id={`br-${type}`} label={modelNames[type]}>
+                                <Select
+                                    id={`br-${type}`}
+                                    value={chosen(type) ? choiceId(chosen(type)!.choice) : undefined}
+                                    loading={modelQuery.isLoading}
+                                    disabled={working}
+                                    placeholder="暂无可用模型"
+                                    onChange={(value) => {
+                                        submission.current = "";
+                                        setSelectedModels((previous) => ({ ...previous, [type]: value }));
+                                    }}
+                                    options={(modelQuery.data?.options[type] || []).map((option) => ({
+                                        value: choiceId(option.choice),
+                                        label: [option.label, option.priceLabel].filter(Boolean).join(" · "),
+                                        disabled: type === "video" && !fitsVideo(option, settings),
+                                    }))}
+                                />
+                            </Field>
+                        ))}
                     </div>
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-3 text-sm">
-                        <div className="flex flex-wrap items-center gap-2"><span className="font-medium">剧情</span><Radio.Group aria-label="剧情" value={settings.plot} disabled={working} onChange={(event) => update("plot", event.target.value)} options={selectOptions([["preserve", "保留原剧情"], ["adapt", "允许改编"]])} /></div>
-                        <div className="flex flex-wrap items-center gap-2"><span className="font-medium">台词</span><Radio.Group aria-label="台词" value={settings.dialogue} disabled={working} onChange={(event) => update("dialogue", event.target.value)} options={selectOptions([["preserve", "保留原台词"], ["localize", "本地化"], ["shorten", "缩短改写"]])} /></div>
-                        <Checkbox checked={settings.exportFilm} disabled={working} onChange={(event) => update("exportFilm", event.target.checked)}>导出成片</Checkbox>
-                        <Checkbox checked={settings.exportDraft} disabled={working} onChange={(event) => update("exportDraft", event.target.checked)}>导出剪映草稿</Checkbox>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium">剧情</span>
+                            <Radio.Group
+                                aria-label="剧情"
+                                value={settings.plot}
+                                disabled={working}
+                                onChange={(event) => update("plot", event.target.value)}
+                                options={selectOptions([
+                                    ["preserve", "保留原剧情"],
+                                    ["adapt", "允许改编"],
+                                ])}
+                            />
+                        </div>
+                        <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-medium">台词</span>
+                            <Radio.Group
+                                aria-label="台词"
+                                value={settings.dialogue}
+                                disabled={working}
+                                onChange={(event) => update("dialogue", event.target.value)}
+                                options={selectOptions([
+                                    ["preserve", "保留原台词"],
+                                    ["localize", "本地化"],
+                                    ["shorten", "缩短改写"],
+                                ])}
+                            />
+                        </div>
+                        <Checkbox checked={settings.exportFilm} disabled={working} onChange={(event) => update("exportFilm", event.target.checked)}>
+                            导出成片
+                        </Checkbox>
+                        <Checkbox checked={settings.exportDraft} disabled={working} onChange={(event) => update("exportDraft", event.target.checked)}>
+                            导出剪映草稿
+                        </Checkbox>
                     </div>
-                    {modelQuery.isError && <Alert type="error" showIcon message="模型目录加载失败" action={<Button size="small" onClick={() => void modelQuery.refetch()}>重试</Button>} />}
-                    {modelQuery.isSuccess && !ready && <Alert showIcon type="info" message="请选择可读视频的文本模型、参考图模型和符合当前画幅与时长的视频模型。" action={admin ? <Link className="text-primary" to="/admin/channels">配置模型渠道</Link> : undefined} />}
+                    {modelQuery.isError && (
+                        <Alert
+                            type="error"
+                            showIcon
+                            message="模型目录加载失败"
+                            action={
+                                <Button size="small" onClick={() => void modelQuery.refetch()}>
+                                    重试
+                                </Button>
+                            }
+                        />
+                    )}
+                    {modelQuery.isSuccess && !ready && (
+                        <Alert
+                            showIcon
+                            type="info"
+                            message="请选择可读视频的文本模型、参考图模型和符合当前画幅与时长的视频模型。"
+                            action={
+                                admin ? (
+                                    <Link className="text-primary" to="/admin/channels">
+                                        配置模型渠道
+                                    </Link>
+                                ) : undefined
+                            }
+                        />
+                    )}
                     <div className="flex flex-wrap items-center gap-2">
-                        <Button type="primary" disabled={!ready || !files.length || working || settings.budgetMicrocredits <= 0} onClick={start}>{paused ? "加入暂停队列" : "加入队列并开始"}</Button>
-                        <Button disabled={working || !queue.data} onClick={() => act(paused ? "resume" : "pause")}>{paused ? "恢复队列" : "暂停"}</Button>
-                        <Button disabled={working || !counts.failed} onClick={() => act("retry-failed")}>只重跑失败</Button>
-                        <Button disabled={working || !queue.data} title="检查后台已保存的作业及过期租约" onClick={() => act("recover")}>重启解锁</Button>
-                        <Button icon={<Archive className="size-4" />} onClick={() => changeView("archive")}>打开归档目录</Button>
-                        <Button icon={<FolderOpen className="size-4" />} onClick={() => changeView("library")}>剧集素材库</Button>
+                        <Button type="primary" icon={<EnqueueIcon size={16} />} disabled={!ready || !files.length || working || settings.budgetMicrocredits <= 0} onClick={start}>
+                            {paused ? "加入暂停队列" : "加入队列并开始"}
+                        </Button>
+                        <Button disabled={working || !queue.data} onClick={() => act(paused ? "resume" : "pause")}>
+                            {paused ? "恢复队列" : "暂停"}
+                        </Button>
+                        <Button icon={<RetryFailedIcon size={16} />} disabled={working || !counts.failed} onClick={() => act("retry-failed")}>
+                            只重跑失败
+                        </Button>
+                        <Button disabled={working || !queue.data} title="检查后台已保存的作业及过期租约" onClick={() => act("recover")}>
+                            重启解锁
+                        </Button>
+                        <Button icon={<Archive className="size-4" />} onClick={() => changeView("archive")}>
+                            打开归档目录
+                        </Button>
+                        <Button icon={<FolderOpen className="size-4" />} onClick={() => changeView("library")}>
+                            剧集素材库
+                        </Button>
                     </div>
                     {paused && <p className="text-sm text-muted-foreground">队列已暂停。已发出的模型任务可以完成，恢复后继续后续步骤。</p>}
-                    {progress && <p role="status" className="text-sm text-primary">{progress}</p>}
-                    {message && <p role="status" className="text-sm text-primary">{message}</p>}
+                    {progress && (
+                        <p role="status" className="text-sm text-primary">
+                            {progress}
+                        </p>
+                    )}
+                    {message && (
+                        <p role="status" className="text-sm text-primary">
+                            {message}
+                        </p>
+                    )}
                     {error && <Alert type="error" message={error} showIcon />}
                 </section>
                 <section className="rounded-2xl border border-border bg-card p-4 sm:p-6" aria-label="任务和素材">
                     <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-                        <div><h2 className="text-lg font-semibold">{view === "queue" ? "任务队列" : view === "archive" ? "归档目录" : "剧集素材库"}</h2><p className="mt-1 text-sm text-muted-foreground">共 {visibleTotal}{view === "queue" && ` · ${Object.entries(statusLabels).map(([key, label]) => `${label} ${counts[key as BatchJobStatus] || 0}`).join(" · ")}`}</p></div>
+                        <div>
+                            <h2 className="text-lg font-semibold">{view === "queue" ? "任务队列" : view === "archive" ? "归档目录" : "剧集素材库"}</h2>
+                            <p className="mt-1 text-sm text-muted-foreground">
+                                共 {visibleTotal}
+                                {view === "queue" &&
+                                    ` · ${Object.entries(statusLabels)
+                                        .map(([key, label]) => `${label} ${counts[key as BatchJobStatus] || 0}`)
+                                        .join(" · ")}`}
+                            </p>
+                        </div>
                         {view !== "queue" && <Button onClick={() => changeView("queue")}>返回队列</Button>}
                     </div>
-                    {queue.isError && <Alert type="error" showIcon message={errorMessage(queue.error)} action={<Button size="small" onClick={() => void queue.refetch()}>刷新</Button>} />}
+                    {queue.isError && (
+                        <Alert
+                            type="error"
+                            showIcon
+                            message={errorMessage(queue.error)}
+                            action={
+                                <Button size="small" onClick={() => void queue.refetch()}>
+                                    刷新
+                                </Button>
+                            }
+                        />
+                    )}
                     {queue.isPending && <p className="py-8 text-center text-muted-foreground">读取后台队列…</p>}
                     {queue.data && <BatchJobList jobs={queue.data.jobs} view={view} openDraft={setDraft} />}
                     {visibleTotal > 30 && <Pagination className="mt-4" current={page} pageSize={30} total={visibleTotal} showSizeChanger={false} onChange={setPage} />}
@@ -245,23 +504,57 @@ function BatchRedrawWorkspace({ userId, admin }: { userId: string; admin: boolea
 }
 
 function BatchJobList({ jobs, view, openDraft }: { jobs: BatchJob[]; view: BatchView; openDraft: (job: BatchJob) => void }) {
-    if (!jobs.length) return <div className="grid justify-items-center gap-2 py-10 text-sm text-muted-foreground"><Clapperboard className="size-6" />{view === "queue" ? "选择视频后加入队列。" : view === "archive" ? "暂无已归档任务。" : "暂无已建档剧集。"}</div>;
-    return <ul className="divide-y divide-border">{jobs.map((job, index) => {
-        const project = job.projectId ? `/projects/${encodeURIComponent(job.projectId)}` : undefined;
-        const episode = project && job.episodeId ? `${project}/e/${encodeURIComponent(job.episodeId)}` : project;
-        return <li key={job.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
-            {view === "library" && jobs[index - 1]?.series !== job.series && <h3 className="w-full text-sm font-semibold">{job.series}</h3>}
-            <div className="min-w-0 flex-1 basis-56">
-                <div className="mb-1 flex flex-wrap items-center gap-2"><strong className="break-all text-sm">{job.title}</strong><Tag color={colors[job.status]}>{statusLabels[job.status]}</Tag></div>
-                <div className="text-xs text-muted-foreground">{view !== "library" && `${job.series} · `}{stages[job.stage]}</div>
-                {job.error && <div className="mt-1 break-words text-sm text-destructive">{job.error}</div>}
+    if (!jobs.length)
+        return (
+            <div className="grid justify-items-center gap-2 py-10 text-sm text-muted-foreground">
+                <Clapperboard className="size-6" />
+                {view === "queue" ? "选择视频后加入队列。" : view === "archive" ? "暂无已归档任务。" : "暂无已建档剧集。"}
             </div>
-            <div className="flex flex-wrap items-center gap-3 text-sm">
-                {episode && view !== "library" && <Link className="text-primary" to={job.status === "review" ? `${episode}?tab=script` : episode}>{job.status === "review" ? "打开剧本检查" : "查看剧集"}</Link>}
-                {project && <Link className="text-primary" to={`${project}?view=cast`}>角色与场景</Link>}
-                {job.finalResourceId && <a className="text-primary" href={resourceFileUrl(job.finalResourceId)} download={`${job.title}.mp4`}>下载成片</a>}
-                {job.status === "completed" && job.exportDraft && <Button size="small" onClick={() => openDraft(job)}>下载剪映草稿</Button>}
-            </div>
-        </li>;
-    })}</ul>;
+        );
+    return (
+        <ul className="divide-y divide-border">
+            {jobs.map((job, index) => {
+                const project = job.projectId ? `/projects/${encodeURIComponent(job.projectId)}` : undefined;
+                const episode = project && job.episodeId ? `${project}/e/${encodeURIComponent(job.episodeId)}` : project;
+                return (
+                    <li key={job.id} className="flex flex-wrap items-start justify-between gap-3 py-4">
+                        {view === "library" && jobs[index - 1]?.series !== job.series && <h3 className="w-full text-sm font-semibold">{job.series}</h3>}
+                        <div className="min-w-0 flex-1 basis-56">
+                            <div className="mb-1 flex flex-wrap items-center gap-2">
+                                <strong className="break-all text-sm">{job.title}</strong>
+                                <Tag color={colors[job.status]}>{statusLabels[job.status]}</Tag>
+                            </div>
+                            <div className="text-xs text-muted-foreground">
+                                {view !== "library" && `${job.series} · `}
+                                {stages[job.stage]}
+                            </div>
+                            {job.error && <div className="mt-1 break-words text-sm text-destructive">{job.error}</div>}
+                        </div>
+                        <div className="flex flex-wrap items-center gap-3 text-sm">
+                            {episode && view !== "library" && (
+                                <Link className="text-primary" to={job.status === "review" ? `${episode}?tab=script` : episode}>
+                                    {job.status === "review" ? "打开剧本检查" : "查看剧集"}
+                                </Link>
+                            )}
+                            {project && (
+                                <Link className="text-primary" to={`${project}?view=cast`}>
+                                    角色与场景
+                                </Link>
+                            )}
+                            {job.finalResourceId && (
+                                <a className="text-primary" href={resourceFileUrl(job.finalResourceId)} download={`${job.title}.mp4`}>
+                                    下载成片
+                                </a>
+                            )}
+                            {job.status === "completed" && job.exportDraft && (
+                                <Button size="small" onClick={() => openDraft(job)}>
+                                    下载剪映草稿
+                                </Button>
+                            )}
+                        </div>
+                    </li>
+                );
+            })}
+        </ul>
+    );
 }

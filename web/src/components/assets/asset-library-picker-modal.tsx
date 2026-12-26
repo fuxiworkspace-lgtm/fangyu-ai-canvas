@@ -1,3 +1,4 @@
+import { OfficialLibraryIcon } from "@/components/icons/workbench-actions";
 import { App, Button, Dropdown, Popconfirm } from "antd";
 import { useTranslation } from "react-i18next";
 import { AppModal } from "@/components/ui/product/app-modal";
@@ -693,7 +694,7 @@ export function AssetLibraryPickerModal({
                                 </button>
                                 {officialAvailable ? (
                                     <button type="button" role="tab" aria-selected={source === "official"} className={cn("asset-picker-source-tab", source === "official" && "is-active")} onClick={() => selectSource("official")}>
-                                        <LibraryBig aria-hidden="true" />
+                                        <OfficialLibraryIcon aria-hidden="true" />
                                         <span>官方素材</span>
                                         <em>{officialSourceCount}</em>
                                     </button>

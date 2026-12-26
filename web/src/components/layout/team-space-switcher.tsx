@@ -1,5 +1,6 @@
+import { SwitchSpaceIcon } from "@/components/icons/workbench-actions";
 import { useQuery } from "@tanstack/react-query";
-import { ChevronsUpDown, UsersRound } from "lucide-react";
+import { UsersRound } from "lucide-react";
 import type { ReactNode } from "react";
 import { useLocation } from "react-router";
 import { useSpaceCreditOverview } from "@/hooks/use-space-credit-overview";
@@ -39,7 +40,7 @@ export function TeamSpaceSwitcher({ collapsed, onNavigate, personalMark }: { col
             {!collapsed ? (
                 <>
                     <span className="truncate font-medium">{label}</span>
-                    <ChevronsUpDown className="ml-auto size-3.5 shrink-0 opacity-45" strokeWidth={1.65} aria-hidden />
+                    <SwitchSpaceIcon className="ml-auto size-3.5 shrink-0 opacity-45" aria-hidden />
                 </>
             ) : null}
         </button>

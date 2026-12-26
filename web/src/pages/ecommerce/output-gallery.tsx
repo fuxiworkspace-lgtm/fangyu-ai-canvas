@@ -1,3 +1,4 @@
+import { ExportWorksIcon } from "@/components/icons/workbench-actions";
 import { useState, type ReactNode } from "react";
 import { Button, Checkbox } from "antd";
 import { ArrowDownToLine, Clapperboard, Image as ImageIcon, RotateCcw, Trash2 } from "lucide-react";
@@ -157,7 +158,7 @@ export function EcommerceOutputGallery({
                         </Button>
                     ) : null}
                     {onExport ? (
-                        <Button size="small" icon={<ArrowDownToLine size={14} />} disabled={!exportCount || exportDisabled} onClick={onExport} aria-label={`导出图片，共 ${exportCount} 张`}>
+                        <Button size="small" icon={<ExportWorksIcon size={14} />} disabled={!exportCount || exportDisabled} onClick={onExport} aria-label={`导出图片，共 ${exportCount} 张`}>
                             {selected.size ? `导出已选 ${exportCount}` : exportCount > 1 ? `导出全部 ${exportCount}` : "导出"}
                         </Button>
                     ) : null}
@@ -354,7 +355,7 @@ function OutputCard({
                         做成视频
                     </Button>
                 ) : null}
-                {assetId && resourceId ? <Button size="small" type="text" icon={<ArrowDownToLine size={14} />} aria-label={`下载第 ${index + 1} 张`} onClick={() => onDownload({ image, index, assetId, resourceId })} /> : null}
+                {assetId && resourceId ? <Button size="small" type="text" icon={<ExportWorksIcon size={14} />} aria-label={`下载第 ${index + 1} 张`} onClick={() => onDownload({ image, index, assetId, resourceId })} /> : null}
                 <Button size="small" type="text" icon={<Trash2 size={14} />} aria-label={`从本轮移除第 ${index + 1} 张`} onClick={onRemove} />
             </footer>
         </article>

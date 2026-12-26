@@ -1,3 +1,4 @@
+import { InspirationIcon } from "@/components/icons/workbench-actions";
 import { workspacePath, workspaceTeamId } from "@/lib/workspace-routes";
 import { captureSkillLibraryAccess, hasSkillLibraryAccess, isSkillLibraryAccessCurrent, useSkillLibraryAccess } from "@/lib/skill-access";
 import { lazy, Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
@@ -1858,7 +1859,7 @@ export default function CreatePage() {
                                         onChange={(value) => setBothActiveHall(value as "discover" | "inspirations")}
                                         options={[
                                             { label: "发现广场 · 画布模板", value: "discover" },
-                                            { label: "灵感大厅 · 提示词库", value: "inspirations" },
+                                            { label: "灵感大厅 · 提示词库", value: "inspirations", icon: <InspirationIcon size={14} /> },
                                         ]}
                                     />
                                 </div>

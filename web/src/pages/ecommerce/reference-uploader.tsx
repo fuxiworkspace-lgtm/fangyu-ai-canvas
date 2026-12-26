@@ -1,4 +1,5 @@
-import { Plus, X } from "lucide-react";
+import { ProductAssetsIcon } from "@/components/icons/workbench-actions";
+import { X } from "lucide-react";
 import { Popover, Select } from "antd";
 import { useRef, useState } from "react";
 import { resourceFileUrl, resourceStorageKey } from "@/services/api/resources";
@@ -148,7 +149,7 @@ export function ReferenceUploader({
     const addTile = (
         <CommerceHint text="上传本地商品主图或细节图，支持一次添加多张，也可直接拖入或粘贴。">
             <label className={`commerce-reference-add ${busy ? "is-uploading" : ""}`}>
-                {busy ? <span className="commerce-reference-spinner" aria-hidden="true" /> : <Plus size={25} strokeWidth={1.5} aria-hidden="true" />}
+                {busy ? <span className="commerce-reference-spinner" aria-hidden="true" /> : <ProductAssetsIcon size={25} />}
                 <span>{busy ? "上传中…" : full ? "参考图已满" : dragging ? "松开添加" : references.length ? "继续添加" : compact ? "商品图" : "上传或拖入商品图"}</span>
                 <input
                     type="file"

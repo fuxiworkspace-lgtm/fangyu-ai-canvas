@@ -1,4 +1,4 @@
-import { ArrowUpRight } from "lucide-react";
+import { CapacityIcon } from "@/components/icons/workbench-actions";
 import { createElement, useCallback } from "react";
 import { Link } from "react-router";
 import { useTranslation } from "react-i18next";
@@ -52,7 +52,7 @@ export function WorkspaceSidebarStorageMeter({ collapsed }: { collapsed: boolean
             "label-reset": t("account.layout.storage.scanReset"),
         },
         <Link slot="manage" to="/assets" title={manage} aria-label={manage} onFocus={() => preloadWorkspaceRoute("/assets")} onPointerEnter={() => preloadWorkspaceRoute("/assets")}>
-            <ArrowUpRight size={16} aria-hidden="true" />
+            <CapacityIcon size={16} aria-hidden="true" />
         </Link>,
     );
 }

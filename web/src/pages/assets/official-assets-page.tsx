@@ -1,9 +1,10 @@
+import { OfficialLibraryIcon } from "@/components/icons/workbench-actions";
 import { App } from "antd";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { Link, useSearchParams } from "react-router";
-import { FolderOpen, LibraryBig } from "lucide-react";
+import { FolderOpen } from "lucide-react";
 import "./asset-library-sources.css";
 import { OfficialAssetCard } from "@/components/assets/official-asset-card";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
@@ -35,7 +36,7 @@ export function AssetLibrarySources({ userId, official }: { userId: string; offi
                 <span>{t("library.assets.official.personal")}</span>
             </Link>
             <Link to={{ search: officialParams.toString() }} aria-current={official ? "page" : undefined}>
-                <LibraryBig aria-hidden="true" size={18} />
+                <OfficialLibraryIcon size={18} />
                 <span>{t("library.assets.official.title")}</span>
                 {count.data !== undefined && !count.isError ? <span className="asset-library-source-count">{count.data}</span> : null}
             </Link>

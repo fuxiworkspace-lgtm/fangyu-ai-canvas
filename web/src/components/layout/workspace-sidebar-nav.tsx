@@ -1,5 +1,6 @@
+import { MembersIcon, TeamWalletIcon } from "@/components/icons/workbench-actions";
 import { Popover } from "antd";
-import { AudioLines, ChevronRight, ChevronsUpDown, CircleUserRound, Clapperboard, Clock3, Expand, ImagePlay, Layers, Link2, MonitorSmartphone, PanelLeftClose, PanelLeftOpen, Store, UsersRound, Video, Wallet, FileText } from "lucide-react";
+import { AudioLines, ChevronRight, ChevronsUpDown, CircleUserRound, Clapperboard, Clock3, Expand, ImagePlay, Layers, Link2, MonitorSmartphone, PanelLeftClose, PanelLeftOpen, Store, UsersRound, Video } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { mediaParseQuery } from "@/services/api/media-parse";
 import { LayoutGroup, motion, useReducedMotion } from "motion/react";
@@ -387,8 +388,8 @@ export function WorkspaceSidebarNav({ collapsed, onNavigate, onOpenSearch, onExp
                           ...personalNav.groups[0].items
                               .filter((item) => item.id === "canvas" || item.id === "assets" || (features.creditsEnabled && item.id === "home"))
                               .map((item) => ({ ...item, to: `${base}${item.id === "home" ? "/create" : item.to}` })),
-                          { id: "team-members", title: "成员与邀请", icon: UsersRound, to: `${base}/members` },
-                          ...(features.creditsEnabled ? [{ id: "team-wallet", title: "团队积分", icon: Wallet, to: `${base}/wallet` }] : []),
+                          { id: "team-members", title: "成员与邀请", icon: MembersIcon, to: `${base}/members` },
+                          ...(features.creditsEnabled ? [{ id: "team-wallet", title: "团队积分", icon: TeamWalletIcon, to: `${base}/wallet` }] : []),
                       ],
                   },
               ],

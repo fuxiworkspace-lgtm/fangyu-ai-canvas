@@ -1,3 +1,4 @@
+import { ApprovePlanIcon } from "@/components/icons/workbench-actions";
 import { Button, Modal } from "antd";
 import { useRef, useState } from "react";
 import type { EcommerceDraft, EcommercePlan } from "@/services/api/ecommerce";
@@ -54,6 +55,7 @@ export function GenerationConfirmation({
             <Button
                 type="primary"
                 block
+                icon={<ApprovePlanIcon size={16} />}
                 loading={busy || confirming}
                 disabled={busy || completed}
                 onClick={() => {

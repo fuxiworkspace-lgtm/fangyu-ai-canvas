@@ -1,3 +1,4 @@
+import { DetailsIcon } from "@/components/icons/workbench-actions";
 import { App, Button, Image } from "antd";
 import { Check, CheckCircle2, Copy, Download, FileText, ImageIcon, Music, Play, RotateCcw, Subtitles } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -400,7 +401,10 @@ export function MediaParseResult({ work, onReset }: { work: ParsedWork; onReset?
                     <div className="mp-inspector">
                         <div className="mp-inspector-head">
                             <span className="mp-help">{metaLine}</span>
-                            <h2>{work.title || "解析结果"}</h2>
+                            <h2>
+                                <DetailsIcon size={16} className="mr-1 inline-block align-text-bottom" />
+                                {work.title || "解析结果"}
+                            </h2>
                         </div>
 
                         {text || subtitles.length > 0 || (activeVideo && audios.length > 0) || covers.length > 0 ? (
@@ -417,7 +421,10 @@ export function MediaParseResult({ work, onReset }: { work: ParsedWork; onReset?
                     <div className="mp-gallery-head">
                         <div className="mp-gallery-title">
                             {!hasSplitStage && <span className="mp-help">{metaLine}</span>}
-                            <h2>{!hasSplitStage ? work.title || "解析结果" : `图集素材 · ${images.length} 张`}</h2>
+                            <h2>
+                                <DetailsIcon size={16} className="mr-1 inline-block align-text-bottom" />
+                                {!hasSplitStage ? work.title || "解析结果" : `图集素材 · ${images.length} 张`}
+                            </h2>
                             <span className="mp-help">
                                 共 {images.length} 张高清原图{liveCount > 0 ? `（含 ${liveCount} 张实况）` : ""}
                             </span>
@@ -450,7 +457,10 @@ export function MediaParseResult({ work, onReset }: { work: ParsedWork; onReset?
                     {images.length === 0 && (
                         <div className="mp-inspector-head">
                             <span className="mp-help">{metaLine}</span>
-                            <h2>{work.title || "解析结果"}</h2>
+                            <h2>
+                                <DetailsIcon size={16} className="mr-1 inline-block align-text-bottom" />
+                                {work.title || "解析结果"}
+                            </h2>
                         </div>
                     )}
                     <InspectorPanel text={text} subtitles={subtitles} audios={audios} covers={covers} previewAudio={work.preview} onSaveText={saveText} />

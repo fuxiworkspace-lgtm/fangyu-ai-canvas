@@ -1,3 +1,4 @@
+import { TalkIcon } from "@/components/icons/workbench-actions";
 import { ImageSizePicker } from "@/components/image-size-picker";
 import { ParameterSettingSection, VideoDurationMenu, VideoSettingsMenu } from "@/components/video-parameter-fields";
 import { workspaceTeamId } from "@/lib/workspace-routes";
@@ -131,7 +132,7 @@ export function CreationWorkspaceToolbar({
                 <Button size="small" loading={openingCanvas} onClick={onContinueCanvas}>
                     画布中继续
                 </Button>
-                <Button size="small" onClick={onNewConversation}>
+                <Button size="small" icon={<TalkIcon size={14} />} onClick={onNewConversation}>
                     新建创作
                 </Button>
                 <Button size="small" onClick={onOpenHistory}>

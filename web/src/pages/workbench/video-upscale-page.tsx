@@ -1,5 +1,6 @@
+import { CompareIcon, DownloadFilmIcon } from "@/components/icons/workbench-actions";
 import { useQueries, useQuery, useQueryClient } from "@tanstack/react-query";
-import { ArrowUpRight, Download, Expand, Film, FolderClock, Upload } from "lucide-react";
+import { ArrowUpRight, Expand, Film, FolderClock, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { WorkspacePage } from "@/components/layout/workspace-page";
@@ -175,25 +176,23 @@ function UpscaleStudio({ userId }: { userId?: string }) {
                 const saved = await uploadMediaFile(file, "video", undefined, { signal: abort.signal, expectedUserId: userId });
                 assertCurrentUserSession(session);
                 abort.signal.throwIfAborted();
-                useAssetStore
-                    .getState()
-                    .addAsset({
-                        kind: "video",
-                        title: file.name.replace(/\.mp4$/i, ""),
-                        coverUrl: saved.preview?.url || "",
-                        source: "视频放大",
-                        tags: ["本机放大"],
-                        metadata: { scale, sourceKey: source.key },
-                        data: {
-                            url: saved.url,
-                            storageKey: saved.storageKey,
-                            width: saved.width || target?.width || 0,
-                            height: saved.height || target?.height || 0,
-                            durationMs: saved.durationMs || info?.durationMs,
-                            mimeType: "video/mp4",
-                            bytes: saved.bytes,
-                        },
-                    });
+                useAssetStore.getState().addAsset({
+                    kind: "video",
+                    title: file.name.replace(/\.mp4$/i, ""),
+                    coverUrl: saved.preview?.url || "",
+                    source: "视频放大",
+                    tags: ["本机放大"],
+                    metadata: { scale, sourceKey: source.key },
+                    data: {
+                        url: saved.url,
+                        storageKey: saved.storageKey,
+                        width: saved.width || target?.width || 0,
+                        height: saved.height || target?.height || 0,
+                        durationMs: saved.durationMs || info?.durationMs,
+                        mimeType: "video/mp4",
+                        bytes: saved.bytes,
+                    },
+                });
                 await flushAssetStorePersistence();
                 if (!saved.pendingRemoteUpload) {
                     await saveRemoteUserDataNow([]);
@@ -417,12 +416,12 @@ function UpscaleStudio({ userId }: { userId?: string }) {
                         <section className="fz-audio-card fz-audio-monitor">
                             <div className="fz-audio-section-head">
                                 <h2>
-                                    <Expand />
+                                    <CompareIcon />
                                     画面对比
                                 </h2>
                                 {output?.url && (
                                     <button onClick={() => void downloadBrowserMedia({ storageKey: output.storageKey, url: output.url, fileName: output.name }).catch((cause) => setError(reasonText(cause)))}>
-                                        <Download />
+                                        <DownloadFilmIcon />
                                         下载成片
                                     </button>
                                 )}

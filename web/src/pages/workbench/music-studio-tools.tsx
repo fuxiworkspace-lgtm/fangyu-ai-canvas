@@ -1,6 +1,7 @@
+import { MusicIcon } from "@/components/icons/workbench-actions";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef, useState } from "react";
-import { FilePenLine, GitFork, Music2, Repeat2, WandSparkles } from "lucide-react";
+import { FilePenLine, GitFork, Repeat2, WandSparkles } from "lucide-react";
 import { formatCredits } from "@/constant/credits";
 import { AUDIO_STEM_LABELS, type AudioStemProgress } from "@/lib/audio-stem/contracts";
 import { createClientUUID } from "@/lib/client-id";
@@ -17,7 +18,7 @@ import { readStudioTask } from "@/services/studio-task";
 import { modelOptionLabel, resolveModelChannel, selectableModelsByCapability, type AiConfig } from "@/stores/use-config-store";
 
 const actions = [
-    ["generate", "生成音乐", Music2],
+    ["generate", "生成音乐", MusicIcon],
     ["lyrics", "生成歌词", FilePenLine],
     ["extend", "音乐延伸", Repeat2],
     ["cover", "Cover 改编", WandSparkles],

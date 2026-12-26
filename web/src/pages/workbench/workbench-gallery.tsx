@@ -1,3 +1,4 @@
+import { SceneTemplateIcon, ShotTemplateIcon } from "@/components/icons/workbench-actions";
 import { Button, Dropdown, Input } from "antd";
 import { ArrowUpRight, CircleAlert, Clapperboard, Copy, Download, Ellipsis, ImageOff, ImagePlus, LoaderCircle, Maximize2, Play, RefreshCw, RotateCcw, Search, SquarePen, X } from "lucide-react";
 import { memo, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
@@ -454,7 +455,7 @@ export function WorkbenchGallery({
                             title={kind === "image" ? "从角色设定到分镜画面" : "用一张商品图，批量生成商品视频"}
                             description={kind === "image" ? "选择场景模板，或直接描述画面。生成结果在这里按批次保存，可下载或用作下一张图的参考。" : "选好镜头场景，上传商品首帧，一次可并行生成多条。生成的视频按批次保存在这里。"}
                             action={
-                                <Button type="primary" onClick={onOpenLibrary}>
+                                <Button type="primary" icon={kind === "video" ? <ShotTemplateIcon size={16} /> : <SceneTemplateIcon size={16} />} onClick={onOpenLibrary}>
                                     选择出品场景
                                 </Button>
                             }

@@ -1,3 +1,4 @@
+import { FavoriteSkillIcon, InstallSkillIcon } from "@/components/icons/workbench-actions";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { App, Button, Dropdown, Input } from "antd";
@@ -13,7 +14,6 @@ import {
     FolderInput,
     FolderPlus,
     Globe2,
-    Heart,
     Library,
     LoaderCircle,
     Lock,
@@ -74,7 +74,7 @@ const scopeOptions: { label: string; value: SkillScope; icon: LucideIcon }[] = [
     { label: "技能广场", value: "public", icon: Store },
     { label: "我的技能", value: "mine", icon: Library },
     { label: "我创建的", value: "created", icon: UserRound },
-    { label: "我的收藏", value: "favorites", icon: Heart },
+    { label: "我的收藏", value: "favorites", icon: FavoriteSkillIcon },
 ];
 
 /* 分类图标映射：左侧导航里的分类图标，未知分类回退 Boxes。 */
@@ -487,7 +487,7 @@ export default function SkillsPage() {
                     ) : scope === "mine" ? (
                         <Button onClick={() => selectScope("public")}>去技能广场</Button>
                     ) : isAdmin && (scope === "created" || scope === "public") ? (
-                        <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setInstallOpen(true)}>
+                        <Button type="primary" icon={<InstallSkillIcon className="size-4" />} onClick={() => setInstallOpen(true)}>
                             安装技能
                         </Button>
                     ) : undefined
@@ -631,7 +631,7 @@ export default function SkillsPage() {
                                             按行业推荐
                                         </Button>
                                         {isAdmin ? (
-                                            <Button type="primary" icon={<Plus className="size-4" />} onClick={() => setInstallOpen(true)}>
+                                            <Button type="primary" icon={<InstallSkillIcon className="size-4" />} onClick={() => setInstallOpen(true)}>
                                                 安装技能
                                             </Button>
                                         ) : null}
@@ -907,7 +907,7 @@ function SkillCard({
             <div className="skill-tile-footer">
                 <Tooltip title={likeLabel}>
                     <button type="button" disabled={loading} className="skill-tile-stat is-like" aria-pressed={skill.isLike} aria-label={likeLabel} onClick={onLike}>
-                        <Heart aria-hidden="true" />
+                        <FavoriteSkillIcon aria-hidden="true" />
                         <span>{formatSkillCount(skill.likeCount)}</span>
                     </button>
                 </Tooltip>

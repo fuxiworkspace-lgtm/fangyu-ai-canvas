@@ -1,6 +1,7 @@
+import { SourceLinkIcon } from "@/components/icons/workbench-actions";
 import { useQuery } from "@tanstack/react-query";
 import { App, Button, Input, Spin } from "antd";
-import { AlertCircle, Check, ClipboardPaste, LayoutGrid, Link2, Loader2, Search, X } from "lucide-react";
+import { AlertCircle, Check, LayoutGrid, Link2, Loader2, Search, X } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { WorkspacePage } from "@/components/layout/workspace-page";
 import { AppModal } from "@/components/ui/product/app-modal/app-modal";
@@ -475,7 +476,7 @@ function ParseForm({ config, refresh, userID }: { config: ParserConfig; refresh:
                             </button>
                         ) : (
                             <button className="mp-ghost-btn" type="button" onClick={() => void paste()}>
-                                <ClipboardPaste size={14} />
+                                <SourceLinkIcon size={14} />
                                 <span>一键粘贴</span>
                             </button>
                         )}

@@ -1,3 +1,4 @@
+import { RedrawIcon, ShotTemplateIcon } from "@/components/icons/workbench-actions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { Alert, Button, Pagination, Tag } from "antd";
 import { ArrowRight, ArrowUpRight, Clapperboard, Paintbrush, Upload } from "lucide-react";
@@ -19,7 +20,7 @@ const entrances = [
         action: "开始拆镜",
         href: "/video-remake?view=new",
         cover: "/studio-covers/novel-to-film.webp",
-        icon: Clapperboard,
+        icon: ShotTemplateIcon,
     },
     {
         title: "光影重绘",
@@ -27,7 +28,7 @@ const entrances = [
         action: "进入重绘画布",
         href: "/video-remake/canvas",
         cover: "/short-drama-styles/ink-narrative.jpg",
-        icon: Paintbrush,
+        icon: RedrawIcon,
     },
 ];
 

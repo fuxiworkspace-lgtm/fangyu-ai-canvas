@@ -1,8 +1,9 @@
+import { DetailsIcon } from "@/components/icons/workbench-actions";
 import { Button } from "antd";
 import { useTranslation } from "react-i18next";
 import { IconButton } from "@/components/ui/base/buttons";
 import { Tooltip } from "@/components/ui/base/tooltip";
-import { ChevronRight, Eye, FolderKanban, Play, RotateCcw } from "lucide-react";
+import { Eye, FolderKanban, Play, RotateCcw } from "lucide-react";
 import { useState, type MouseEvent } from "react";
 
 import { MediaPreview } from "@/components/media-preview";
@@ -105,7 +106,7 @@ export function TaskListRow({
                     </Tooltip>
                 ) : null}
                 <Tooltip title={t("library.tasks.row.viewDetail")}>
-                    <IconButton size="sm" variant="ghost" icon={ChevronRight} aria-label={t("library.tasks.row.viewDetail")} onClick={onOpen} />
+                    <IconButton size="sm" variant="ghost" icon={DetailsIcon} aria-label={t("library.tasks.row.viewDetail")} onClick={onOpen} />
                 </Tooltip>
             </div>
         </article>

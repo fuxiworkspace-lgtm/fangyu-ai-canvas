@@ -1,3 +1,4 @@
+import { UploadAssetIcon } from "@/components/icons/workbench-actions";
 import { workspacePath, workspaceTeamId } from "@/lib/workspace-routes";
 import { uploadImage } from "@/services/image-storage";
 import { assetStorageUsageQueryKey, AssetStorageUsage } from "./asset-storage-usage";
@@ -5,7 +6,7 @@ import { readFileAsDataUrl, readImageMeta, formatBytes } from "@/lib/image-utils
 import { uploadMediaFile } from "@/services/file-storage";
 import { exportAssets, readAssetPackage } from "./asset-transfer";
 import { WorkspacePage, CollectionGrid, PaginationBar } from "@/components/layout/workspace-page";
-import { Trash2, RotateCcw, Plus, Images, FolderOpen, FileUp, Upload, Download, MoreHorizontal, LayoutGrid, FolderPlus, PencilLine, AlertTriangle, ShieldCheck } from "lucide-react";
+import { Trash2, RotateCcw, Plus, FolderOpen, FileUp, Upload, Download, MoreHorizontal, LayoutGrid, FolderPlus, PencilLine, AlertTriangle, ShieldCheck } from "lucide-react";
 import { ListSearchInput } from "@/components/ui/base/list-search-input";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { Select } from "@/components/ui/base/select";
@@ -754,7 +755,7 @@ function PersonalAssetsPage({ sources }: { sources: ReactNode }) {
                                     <Button type="primary" icon={<Plus />} onClick={openCreate}>
                                         {t("library.assets.page.create")}
                                     </Button>
-                                    <Button icon={<Images />} onClick={() => setBatchUploadOpen(true)}>
+                                    <Button icon={<UploadAssetIcon size={16} />} onClick={() => setBatchUploadOpen(true)}>
                                         {t("library.assets.page.uploadImages")}
                                     </Button>
                                     {arkEnabled ? (

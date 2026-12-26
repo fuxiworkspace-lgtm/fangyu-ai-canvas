@@ -1,3 +1,4 @@
+import { TaskFilterIcon } from "@/components/icons/workbench-actions";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { agentCommandRef } from "@/lib/agent-page-controls";
 import { App, Button, Form, Input } from "antd";
@@ -495,6 +496,7 @@ export default function TasksPage() {
                         />
                         <Select
                             className="task-center-filter"
+                            prefix={<TaskFilterIcon size={14} />}
                             value={kindFilter}
                             onChange={(value) => {
                                 setKindFilter(value as TaskKindFilter);

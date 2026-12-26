@@ -1,7 +1,8 @@
+import { DetailsIcon, SourceLinkIcon } from "@/components/icons/workbench-actions";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { App, Button, Input, Modal, Typography } from "antd";
 import { Switch } from "@/components/ui/base/switch";
-import { AudioLines, CalendarDays, CheckCircle2, Clock3, CreditCard, ExternalLink, Film, FolderOpen, Image as ImageIcon, MessageSquareText, PlugZap, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal } from "lucide-react";
+import { AudioLines, CalendarDays, CheckCircle2, Clock3, CreditCard, ExternalLink, Film, Image as ImageIcon, MessageSquareText, PlugZap, RefreshCw, Search, Settings2, ShieldCheck, SlidersHorizontal } from "lucide-react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router";
 
@@ -391,6 +392,7 @@ export default function PluginsPage() {
                                                                             <div className="plugin-card-title-row">
                                                                                 <h3>{plugin.manifest.name}</h3>
                                                                                 <span className="plugin-version">v{plugin.manifest.version}</span>
+                                                                                <DetailsIcon className="size-3.5 shrink-0" />
                                                                             </div>
                                                                             <div className="plugin-card-labels">
                                                                                 {Boolean(plugin.manifest.contributes?.providers?.length) && <ProtocolUpstreamTag kind={plugin.manifest.upstreamKind} />}
@@ -571,7 +573,7 @@ export default function PluginsPage() {
                                                 <Button type="primary" icon={<CheckCircle2 className="size-4" />} onClick={saveEagleConfig}>
                                                     保存配置
                                                 </Button>
-                                                <Button icon={<FolderOpen className="size-4" />} disabled={!settingsEnabled} onClick={() => navigate("/plugins/eagle")}>
+                                                <Button icon={<SourceLinkIcon className="size-4" />} disabled={!settingsEnabled} onClick={() => navigate("/plugins/eagle")}>
                                                     打开 Eagle 素材库
                                                 </Button>
                                                 <Button icon={<ExternalLink className="size-4" />} href="https://api.eagle.cool/" target="_blank">

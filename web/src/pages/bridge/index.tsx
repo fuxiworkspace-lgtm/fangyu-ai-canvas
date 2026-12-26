@@ -1,3 +1,4 @@
+import { DetailsIcon, DeviceIcon } from "@/components/icons/workbench-actions";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Input, Select } from "antd";
 import { Activity, AlertTriangle, BookOpen, Check, Copy, Download, FileBox, FileText, FolderCheck, KeyRound, Laptop, LayoutGrid, Pause, Pencil, Play, Plus, RefreshCw, ShieldCheck, SlidersHorizontal, Terminal, Trash2, Wrench } from "lucide-react";
@@ -446,7 +447,7 @@ export default function BridgePage() {
 
                         <button type="button" className={`bridge-toc-link ${activeSection === "bridge-grants" ? "is-active" : ""}`} onClick={() => scrollToSection("bridge-grants")}>
                             <span className="bridge-toc-link-main">
-                                <KeyRound className="size-3.5 shrink-0" aria-hidden="true" />
+                                <DetailsIcon className="size-3.5 shrink-0" />
                                 <span>会话批授权</span>
                             </span>
                             <span className="bridge-toc-count">{grants.filter((g) => g.active).length}</span>
@@ -517,7 +518,8 @@ export default function BridgePage() {
                                         {releaseQuery.data?.version ? <span className="bridge-chip is-mono">v{releaseQuery.data.version}</span> : null}
                                     </div>
                                     <p className="bridge-hero-desc">
-                                        在你的电脑安装轻量桌面客户端（macOS / Windows / Linux），让在线FZ漫场 Agent 在你划定的信任范围内调用本地 MCP、受控 Shell 和本机软件；同时支持反向把在线画布暴露给 Codex / Claude Code。无需公网 IP，路径和密钥留在本机。
+                                        在你的电脑安装轻量桌面客户端（macOS / Windows / Linux），让在线FZ漫场 Agent 在你划定的信任范围内调用本地 MCP、受控 Shell 和本机软件；同时支持反向把在线画布暴露给 Codex / Claude Code。无需公网
+                                        IP，路径和密钥留在本机。
                                     </p>
                                 </div>
                             </div>
@@ -529,7 +531,7 @@ export default function BridgePage() {
                                     输入配对码
                                 </Button>
                                 {devices.length > 0 ? (
-                                    <Button type="primary" icon={<Plus className="size-3.5" />} onClick={() => setShowSetupModal(true)}>
+                                    <Button type="primary" icon={<DeviceIcon className="size-3.5" />} onClick={() => setShowSetupModal(true)}>
                                         添加新设备
                                     </Button>
                                 ) : null}

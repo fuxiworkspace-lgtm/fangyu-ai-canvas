@@ -1,7 +1,8 @@
+import { NovelIcon, PasteScriptIcon } from "@/components/icons/workbench-actions";
 import { useDeferredValue, useEffect, useRef, useState, type DragEvent } from "react";
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { App, Button, Dropdown } from "antd";
-import { ArrowUpRight, BookOpenText, ClipboardPaste, Clapperboard, ExternalLink, FileUp, MoreHorizontal, Plus, Trash2 } from "lucide-react";
+import { ArrowUpRight, BookOpenText, Clapperboard, ExternalLink, MoreHorizontal, Trash2 } from "lucide-react";
 import { ListSearchInput } from "@/components/ui/base/list-search-input";
 import { agentCommandRef } from "@/lib/agent-page-controls";
 import { Link, useNavigate } from "react-router";
@@ -105,10 +106,10 @@ export default function DramaListPage() {
 
     const actions = (
         <div className="collection-header-actions">
-            <Button ref={agentCommandRef("pasteScript")} icon={<ClipboardPaste />} onClick={() => navigate("/projects/new?paste=1")}>
+            <Button ref={agentCommandRef("pasteScript")} icon={<PasteScriptIcon />} onClick={() => navigate("/projects/new?paste=1")}>
                 粘贴正文
             </Button>
-            <Button type="primary" icon={<Plus />} onClick={() => fileRef.current?.click()}>
+            <Button type="primary" icon={<NovelIcon size={16} />} onClick={() => fileRef.current?.click()}>
                 上传小说
             </Button>
         </div>
@@ -182,7 +183,7 @@ export default function DramaListPage() {
                 {dragging ? (
                     <div className="drama-library-drop" aria-hidden>
                         <div>
-                            <FileUp className="size-8" />
+                            <NovelIcon className="size-8" />
                             <strong>松开即可开始新短剧</strong>
                             <span>TXT / Markdown，自动识别编码与章节</span>
                         </div>
@@ -214,10 +215,10 @@ function UploadHero({ onPick, onPaste }: { onPick: () => void; onPaste: () => vo
             <h2>拖入一本小说，开始做短剧</h2>
             <p>支持 TXT / Markdown，最多 600 万字。确认风格、参考图方案和审阅方式后，系统自动改编、拆集、建角色、出分镜并合成成片。</p>
             <div className="flex flex-wrap justify-center gap-2">
-                <Button type="primary" size="large" icon={<FileUp className="size-4" />} onClick={onPick}>
+                <Button type="primary" size="large" icon={<NovelIcon className="size-4" />} onClick={onPick}>
                     选择小说文件
                 </Button>
-                <Button size="large" icon={<ClipboardPaste className="size-4" />} onClick={onPaste}>
+                <Button size="large" icon={<PasteScriptIcon className="size-4" />} onClick={onPaste}>
                     粘贴正文
                 </Button>
             </div>

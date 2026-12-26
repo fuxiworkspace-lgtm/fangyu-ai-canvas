@@ -1,3 +1,4 @@
+import { ImportCanvasIcon, NewCanvasIcon } from "@/components/icons/workbench-actions";
 import { workspacePath, workspaceTeamId } from "@/lib/workspace-routes";
 import { migrateCanvasNodeModel } from "@/lib/canvas/migrate-canvas-node-model";
 import { createElement, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
@@ -5,7 +6,7 @@ import { useNavigate, useSearchParams } from "react-router";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { App, Button, Dropdown, Modal } from "antd";
 import { Select } from "@/components/ui/base/select";
-import { ArrowDownAZ, Clock3, Download, FileUp, History, ListFilter, LoaderCircle, Plus, SlidersHorizontal } from "lucide-react";
+import { ArrowDownAZ, Clock3, Download, History, ListFilter, LoaderCircle, SlidersHorizontal } from "lucide-react";
 import { ListSearchInput } from "@/components/ui/base/list-search-input";
 
 import { CollectionGrid, PageHeader, WorkspacePage } from "@/components/layout/workspace-page";
@@ -212,10 +213,10 @@ export default function CanvasPage() {
                     meta={<span className="app-projects-header-meta">{totalProjects} 个</span>}
                     actions={
                         <div className="collection-header-actions">
-                            <Button type="primary" disabled={!hydrated} icon={<Plus />} onClick={createAndEnter}>
+                            <Button type="primary" disabled={!hydrated} icon={<NewCanvasIcon size={16} />} onClick={createAndEnter}>
                                 新建画布
                             </Button>
-                            <Button disabled={!hydrated || !canTransfer} title={transferHint} icon={<FileUp />} onClick={() => useCanvasTransferStore.getState().openImport({})}>
+                            <Button disabled={!hydrated || !canTransfer} title={transferHint} icon={<ImportCanvasIcon size={16} />} onClick={() => useCanvasTransferStore.getState().openImport({})}>
                                 导入
                             </Button>
                         </div>
@@ -329,7 +330,7 @@ export default function CanvasPage() {
                         title={createElement("motion-ink-stream", { text: "让第一个想法落在画布上" })}
                         description={createElement("motion-ink-stream", { text: "图片、分镜和灵感，都可以在这里自由组织。" })}
                         action={
-                            <Button type="primary" icon={<Plus className="size-6" />} aria-label="新建画布" disabled={!hydrated} title={hydrated ? undefined : "正在恢复本地画布，完成后可新建"} onClick={createAndEnter}>
+                            <Button type="primary" icon={<NewCanvasIcon className="size-6" />} aria-label="新建画布" disabled={!hydrated} title={hydrated ? undefined : "正在恢复本地画布，完成后可新建"} onClick={createAndEnter}>
                                 {createElement("motion-ink-stream", { text: "新建画布" })}
                             </Button>
                         }
