@@ -723,8 +723,15 @@
     cursor: pointer;
     transition: background-color var(--wb-motion);
 }
-.wb-drop:hover {
+.wb-drop:hover:not(:disabled) {
     background: var(--wb-hover);
+}
+.wb-drop:disabled {
+    cursor: not-allowed;
+    color: var(--wb-ink-3);
+}
+.wb-drop:disabled .wb-drop-copy small {
+    white-space: normal;
 }
 .wb-drop-icon {
     display: grid;

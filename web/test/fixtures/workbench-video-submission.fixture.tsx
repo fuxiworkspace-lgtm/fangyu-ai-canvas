@@ -30,6 +30,8 @@ mock.module("antd", () => ({ ...antd, App: { useApp: () => app } }));
 const stores = await import("../../src/stores/use-config-store");
 let config: AiConfig;
 mock.module("@/stores/use-config-store", () => ({ ...stores, useEffectiveConfig: () => config }));
+const resources = await import("../../src/services/api/resources");
+mock.module("@/services/api/resources", () => ({ ...resources, uploadResourceFile: async () => ({ id: "motion-clip" }) }));
 const api = await import("../../src/services/api/workbench");
 const requests: Parameters<typeof api.createWorkbenchTask>[0][] = [];
 mock.module("@/services/api/workbench", () => ({
@@ -82,6 +84,8 @@ try {
         capability.video!.defaultResolution = "720p";
         capability.video!.generateAudio = { supported: supportedAudio, default: false };
         capability.video!.watermark = { supported: false, default: false };
+        capability.video!.operations = ["text_to_video", "reference_to_video"];
+        capability.video!.references.maxVideos = supportedAudio ? 1 : 0;
         config = {
             ...stores.defaultConfig,
             videoGenerateAudio: "true",
@@ -129,6 +133,35 @@ try {
             assert.equal(quote.intent.options.size, expected.ratio);
             assert.equal(quote.intent.options.vquality, expected.resolution);
             assert.equal(quote.intent.options.videoGenerateAudio, supportedAudio ? true : undefined);
+            const group = host.querySelector('[role="group"][aria-label="运动参考视频"]')!;
+            const upload = group.querySelector<HTMLButtonElement>("button.wb-drop")!;
+            assert.equal(upload.disabled, !supportedAudio);
+            assert.equal(group.querySelector<HTMLButtonElement>("button.wb-ref-library")!.disabled, !supportedAudio);
+            if (supportedAudio) {
+                await act(async () => upload.click());
+                const input = host.querySelector<HTMLInputElement>('input[type="file"]')!;
+                assert.equal(input.accept, "video/*");
+                Object.defineProperty(input, "files", { configurable: true, value: [new File(["fixture"], "motion.mp4", { type: "video/mp4" })] });
+                await act(async () => {
+                    input.dispatchEvent(new dom.Event("change", { bubbles: true }));
+                });
+                assert.ok(group.querySelector("video"), errors.join(";"));
+                assert.equal(group.querySelector<HTMLButtonElement>("button.wb-ref-library")!.disabled, true);
+                await act(async () => submit!());
+                assert.deepEqual(requests.pop()?.references, [{ resourceId: "motion-clip", kind: "video", role: "reference" }]);
+                const limited = { ...capability, video: { ...capability.video!, references: { ...capability.video!.references, maxVideos: 0 } } };
+                config = { ...config, channels: config.channels.map((channel) => ({ ...channel, modelCosts: channel.modelCosts?.map((cost) => ({ ...cost, capabilityConfig: limited })) })) };
+                await act(async () =>
+                    root.render(
+                        <MemoryRouter>
+                            <WorkbenchPage kind="video" />
+                        </MemoryRouter>,
+                    ),
+                );
+                assert.ok(group.querySelector("video"), "model change must keep the uploaded clip removable");
+                await act(async () => submit!());
+                assert.equal(requests.length, 0);
+            }
         } finally {
             await act(async () => root.unmount());
             host.remove();

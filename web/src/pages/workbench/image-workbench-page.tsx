@@ -18,6 +18,7 @@ import { imageQualityLabel } from "@/lib/image-quality";
 import { fillablePrompt } from "@/lib/inspirations/resolve";
 import { imageResolutionUsesQuality } from "@/lib/image-size-presets";
 import { modelCapabilityConfigFor } from "@/lib/model-capabilities";
+import { modelCompatibilityError } from "@/lib/model-selection";
 import { preserveImageSettings as normalizeImageValue, preserveVideoSettings as normalizeVideoValue, mediaSettingIssues } from "@/lib/media-settings";
 import { MediaSettingsNotice } from "@/components/media-settings-notice";
 import { modelQuoteRequest, requestCreditCost } from "@/lib/model-pricing";
@@ -47,7 +48,7 @@ import {
 } from "./workbench-batches";
 import { ChoiceChips, ComposerFooter, ComposerSection, CountStepper, PromptSection, ReferenceSection, SceneSection, SwitchRow, videoRatioOptions, type WorkbenchReference } from "./workbench-composer";
 import { WorkbenchGallery, type GalleryActions, type GalleryBatch, type GalleryFilter, type GalleryTile } from "./workbench-gallery";
-import { missingWorkbenchInput, workbenchPromptRequired, workbenchVideoOperation } from "./workbench-input";
+import { missingWorkbenchInput, motionReferenceLimit, toolAllowsMotionReference, workbenchPromptRequired, workbenchVideoOperation, type WorkbenchReferenceTarget } from "./workbench-input";
 import { isModelIdLike, WORKBENCH_INSPIRATIONS, WORKBENCH_SPEC_TIPS, workbenchQuickTools, workbenchRatioUsage } from "./workbench-presets";
 import { SceneLibraryModal } from "./workbench-scene-library";
 import { WorkbenchViewer } from "./workbench-viewer";
@@ -203,8 +204,8 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     }, []);
     useEffect(() => () => referencesRef.current.forEach(revokeReferencePreview), []);
     const fileRef = useRef<HTMLInputElement>(null);
-    const [uploadSlotKey, setUploadSlotKey] = useState<string | undefined>();
-    const [assetPicker, setAssetPicker] = useState<{ slotKey?: string } | null>(null);
+    const [uploadTarget, setUploadTarget] = useState<WorkbenchReferenceTarget>();
+    const [assetPicker, setAssetPicker] = useState<WorkbenchReferenceTarget | null>(null);
 
     const preferencesHydrated = useCreationPreferencesStore((state) => state.hydrated);
     const rememberImageSettings = useCreationPreferencesStore((state) => state.rememberImageSettings);
@@ -255,7 +256,12 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const requestedCount = Math.min(batchLimit, Math.max(1, Math.floor(count) || 1));
     const plan = useMemo(() => planWorkbenchBatch(kind, requestedCount, maxOutputsPerTask), [kind, maxOutputsPerTask, requestedCount]);
     const promptMaxChars = kind === "image" ? imageProfile?.references.promptMaxChars || 32000 : videoProfile?.references.promptMaxChars || 8000;
-    const unslottedLimit = kind === "image" ? imageProfile?.references.maxImages || 0 : (videoProfile?.references.maxImages || 0) + (videoProfile?.references.maxVideos || 0) + (videoProfile?.references.maxAudios || 0);
+    const modelCost = selectedModel ? resolveModelChannel(config, selectedModel).modelCosts?.find((item) => item.model === modelOptionName(selectedModel)) : undefined;
+    const specs = modelCost?.logicalCapabilityProfiles?.length ? modelCost.logicalCapabilityProfiles : modelCost?.logicalCapabilitySpec ? [modelCost.logicalCapabilitySpec] : undefined;
+    const videoLimit = kind === "video" && selectedModel ? motionReferenceLimit(videoProfile, specs) : 0;
+    const sceneAllowsVideo = toolAllowsMotionReference(tool) && (!tool?.inputContract?.slots.length || tool.inputContract.slots.some((slot) => slot.mediaTypes.includes("video")));
+    const videoUnavailable = !selectedModel ? "先在下方选择视频模型" : !videoLimit ? "当前模型不支持运动参考视频，可在下方更换模型" : !sceneAllowsVideo ? "此模板不接收视频，可切换到自由创作" : undefined;
+    const unslottedLimit = kind === "image" ? imageProfile?.references.maxImages || 0 : (videoProfile?.references.maxImages || 0) + videoLimit + (videoProfile?.references.maxAudios || 0);
     const quickTools = useMemo(() => workbenchQuickTools(kind, tools), [kind, tools]);
     const promptRequired = workbenchPromptRequired(tool);
     const missingInput = missingWorkbenchInput(tool, references);
@@ -694,13 +700,17 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         (mediaKind: MediaKind) => {
             if (kind === "image") return mediaKind === "image" ? imageProfile?.references.maxImages || 0 : 0;
             if (mediaKind === "image") return videoProfile?.references.maxImages || 0;
-            if (mediaKind === "video") return videoProfile?.references.maxVideos || 0;
+            if (mediaKind === "video") return videoLimit;
             return videoProfile?.references.maxAudios || 0;
         },
-        [imageProfile, kind, videoProfile],
+        [imageProfile, kind, videoLimit, videoProfile],
     );
     const supportedReferenceKinds = (["image", "video", "audio"] as const).filter((mediaKind) => referenceLimitFor(mediaKind) > 0);
-    const acceptedReferenceKinds = (slotKey?: string) => tool?.inputContract?.slots.find((slot) => slot.key === slotKey)?.mediaTypes ?? supportedReferenceKinds;
+    const remainingFor = (target: WorkbenchReferenceTarget) => {
+        const slot = tool?.inputContract?.slots.find((item) => item.key === target.slotKey);
+        const remaining = target.mediaTypes.reduce((total, type) => total + Math.max(0, referenceLimitFor(type) - references.filter((item) => item.kind === type).length), 0);
+        return slot ? Math.max(0, Math.min(remaining, slot.maxCount - references.filter((item) => item.slotKey === slot.key).length)) : remaining;
+    };
 
     /** 换场景时尽量保留已上传素材：按媒体类型放进新场景的槽位，放不下的才移除。 */
     const reassignReferences = (next: WorkbenchTool | null) => {
@@ -731,7 +741,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
 
     const chooseTool = (next: WorkbenchTool | null) => {
         reassignReferences(next);
-        setUploadSlotKey(undefined);
+        setUploadTarget(undefined);
         setTool(next);
         setLibraryOpen(false);
         const params = new URLSearchParams(searchParams);
@@ -782,12 +792,29 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         return slots.find(fits) || null;
     };
 
-    const appendReferences = (items: Array<{ kind: MediaKind; name: string; previewUrl: string; resourceId?: string; file?: File }>, preferredSlotKey?: string) => {
+    const appendReferences = (items: Array<{ kind: MediaKind; name: string; previewUrl: string; resourceId?: string; file?: File }>, targetGroup?: WorkbenchReferenceTarget) => {
+        const preferredSlotKey = targetGroup?.slotKey;
         const slots = tool?.inputContract?.slots || [];
         const accepted: Array<{ reference: WorkbenchReference; file?: File }> = [];
         const rejected = new Set<string>();
         for (const item of items) {
             const pending = accepted.map((entry) => entry.reference);
+            const limit = referenceLimitFor(item.kind);
+            const sameKind = [...referencesRef.current, ...pending].filter((entry) => entry.kind === item.kind).length;
+            const wrongGroup = targetGroup && !targetGroup.mediaTypes.includes(item.kind);
+            if (wrongGroup || sameKind >= limit || (item.kind === "video" && videoUnavailable)) {
+                rejected.add(
+                    wrongGroup
+                        ? `此处只接受${targetGroup.mediaTypes.map(mediaLabel).join("、")}`
+                        : item.kind === "video" && videoUnavailable
+                          ? videoUnavailable
+                          : limit
+                            ? `${mediaLabel(item.kind)}最多 ${limit} 个`
+                            : `当前模型不支持参考${mediaLabel(item.kind)}`,
+                );
+                if (item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
+                continue;
+            }
             let slotKey: string | undefined;
             let slot: WorkbenchReferenceSlot | undefined;
             if (slots.length) {
@@ -803,14 +830,6 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 }
                 slot = target;
                 slotKey = target.key;
-            } else {
-                const sameKind = [...referencesRef.current, ...pending].filter((entry) => entry.kind === item.kind).length;
-                const limit = referenceLimitFor(item.kind);
-                if (sameKind >= limit) {
-                    rejected.add(limit ? `${mediaLabel(item.kind)}最多 ${limit} 个` : `当前模型不支持参考${mediaLabel(item.kind)}`);
-                    if (item.previewUrl.startsWith("blob:")) URL.revokeObjectURL(item.previewUrl);
-                    continue;
-                }
             }
             const role = kind === "video" && item.kind === "image" ? defaultVideoRole(slot, [...referencesRef.current, ...pending]) : "reference";
             accepted.push({
@@ -833,7 +852,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         return accepted;
     };
 
-    const addFiles = async (files: FileList | File[], preferredSlotKey?: string) => {
+    const addFiles = async (files: FileList | File[], target?: WorkbenchReferenceTarget) => {
         const list = Array.from(files);
         const allowed = kind === "image" ? ["image"] : ["image", "video", "audio"];
         const typed = list.flatMap((file) => {
@@ -843,7 +862,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         if (typed.length < list.length) message.warning(kind === "image" ? "只能上传图片" : "只能上传图片、视频或音频");
         const accepted = appendReferences(
             typed.map(({ file, mediaKind }) => ({ kind: mediaKind, name: mediaKind === "audio" ? audioUploadTitleFromFileName(file.name) : file.name, previewUrl: URL.createObjectURL(file), file })),
-            preferredSlotKey,
+            target,
         );
         await Promise.all(
             accepted.map(async ({ reference, file }) => {
@@ -861,11 +880,11 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     };
 
     /** 已在服务端的资源直接作为参考；换不到展示地址通常是资源已删除或不属于当前账号，不放进面板。 */
-    const addResourceReferences = async (items: Array<{ resourceId: string; kind: MediaKind; name: string }>, preferredSlotKey?: string) => {
+    const addResourceReferences = async (items: Array<{ resourceId: string; kind: MediaKind; name: string }>, target?: WorkbenchReferenceTarget) => {
         const resolved = await Promise.all(items.map(async (item) => ({ ...item, previewUrl: (await resolveWorkbenchResourceURL(item.resourceId, item.kind === "image" ? "thumbnail" : "original")) || "" })));
         const available = resolved.filter((item) => item.previewUrl);
         if (available.length < resolved.length) message.warning(`${resolved.length - available.length} 个素材已不存在或暂时无法读取，未添加`);
-        return appendReferences(available, preferredSlotKey);
+        return appendReferences(available, target);
     };
 
     const removeReference = (reference: WorkbenchReference) => {
@@ -928,7 +947,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const resetComposer = () => {
         referencesRef.current.forEach(revokeReferencePreview);
         setReferences([]);
-        setUploadSlotKey(undefined);
+        setUploadTarget(undefined);
         setTool(null);
         setPreset(null);
         setPresetPending(null);
@@ -948,9 +967,18 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     };
 
     // ---------- 提交 ----------
-    const settingsError = mediaSettingIssues(composerConfig, kind, selectedModel)
-        .map((item) => item.message)
-        .join("；");
+    const videoCount = references.filter((item) => item.kind === "video").length;
+    const requiredVideoCount = tool?.inputContract?.slots.reduce((sum, slot) => sum + (slot.mediaTypes.length === 1 && slot.mediaTypes[0] === "video" ? Math.max(slot.minCount, Number(slot.required)) : 0), 0) ?? 0;
+    const motionInputError =
+        requiredVideoCount > videoLimit
+            ? `此模板至少需要 ${requiredVideoCount} 个参考视频，请更换模型或模板`
+            : videoCount > 0 &&
+              (videoUnavailable || (videoCount > videoLimit ? `当前模型最多支持 ${videoLimit} 个运动参考视频，请移除多余视频或更换模型` : modelCompatibilityError(config, selectedModel, { ...pickerRequirements, videoOperation: "reference_to_video" })));
+    const settingsError =
+        motionInputError ||
+        mediaSettingIssues(composerConfig, kind, selectedModel)
+            .map((item) => item.message)
+            .join("；");
     const disabledReason = settingsError
         ? settingsError
         : !selectedModel
@@ -1235,7 +1263,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
         setPreset(restoredPreset);
         setPresetPending(null);
         setPrompt(detail.prompt || first.prompt || "");
-        setUploadSlotKey(undefined);
+        setUploadTarget(undefined);
         referencesRef.current.forEach(revokeReferencePreview);
         const restoredReferences = await Promise.all(
             snapshot.references.map(async (reference, index): Promise<WorkbenchReference> => ({
@@ -1571,12 +1599,14 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                             references={references}
                             unslottedLimit={unslottedLimit}
                             supportedKinds={supportedReferenceKinds}
-                            onPick={(slotKey) => {
-                                setUploadSlotKey(slotKey);
+                            videoLimit={videoLimit}
+                            videoUnavailable={videoUnavailable}
+                            onPick={(target) => {
+                                setUploadTarget(target);
                                 window.setTimeout(() => fileRef.current?.click(), 0);
                             }}
-                            onDropFiles={(files, slotKey) => void addFiles(files, slotKey)}
-                            onOpenLibrary={(slotKey) => setAssetPicker({ slotKey })}
+                            onDropFiles={(files, target) => void addFiles(files, target)}
+                            onOpenLibrary={setAssetPicker}
                             onOpenInspirations={openInspirations}
                             onRemove={removeReference}
                             onRoleChange={(reference, role) => setReferences((current) => withUniqueFrameRole(current, reference.id, role))}
@@ -1703,12 +1733,10 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 className="sr-only"
                 tabIndex={-1}
                 aria-hidden
-                accept={acceptedReferenceKinds(uploadSlotKey)
-                    .map((type) => `${type}/*`)
-                    .join(",")}
+                accept={(uploadTarget?.mediaTypes ?? supportedReferenceKinds).map((type) => `${type}/*`).join(",")}
                 multiple
                 onChange={(event) => {
-                    if (event.target.files?.length) void addFiles(event.target.files, uploadSlotKey);
+                    if (event.target.files?.length) void addFiles(event.target.files, uploadTarget);
                     event.currentTarget.value = "";
                 }}
             />
@@ -1737,15 +1765,11 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 <Suspense fallback={null}>
                     <WorkbenchAssetPicker
                         open
-                        accept={acceptedReferenceKinds(assetPicker.slotKey)}
-                        maxCount={(() => {
-                            const slot = tool?.inputContract?.slots.find((item) => item.key === assetPicker.slotKey);
-                            if (slot) return Math.max(0, slot.maxCount - references.filter((item) => item.slotKey === slot.key).length);
-                            return Math.max(0, unslottedLimit - references.length);
-                        })()}
+                        accept={assetPicker.mediaTypes}
+                        maxCount={remainingFor(assetPicker)}
                         slotName={tool?.inputContract?.slots.find((item) => item.key === assetPicker.slotKey)?.name}
                         onClose={() => setAssetPicker(null)}
-                        onPick={(items) => void addResourceReferences(items, assetPicker.slotKey)}
+                        onPick={(items) => void addResourceReferences(items, assetPicker)}
                     />
                 </Suspense>
             ) : null}

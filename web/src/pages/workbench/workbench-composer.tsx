@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 import type { WorkbenchKind, WorkbenchPromptPreset, WorkbenchReferenceSlot, WorkbenchTool } from "@/services/api/workbench";
 
 import { workbenchMediaLabel } from "./workbench-catalog";
+import type { WorkbenchReferenceTarget } from "./workbench-input";
 import { workbenchRatioUsage, workbenchSceneTone, workbenchToolSubtitle, type InspirationGroup, type SceneTone } from "./workbench-presets";
 
 export type WorkbenchReference = {
@@ -196,6 +197,8 @@ function ReferenceGroup({
     limit,
     label,
     detail,
+    disabledReason,
+    videoInput,
     onPick,
     onDrop,
     onOpenLibrary,
@@ -208,6 +211,8 @@ function ReferenceGroup({
     limit: number;
     label: string;
     detail: string;
+    disabledReason?: string;
+    videoInput?: boolean;
     onPick: () => void;
     onDrop: (files: File[]) => void;
     onOpenLibrary: () => void;
@@ -216,14 +221,16 @@ function ReferenceGroup({
     onRoleChange: (reference: WorkbenchReference, role: WorkbenchReference["role"]) => void;
 }) {
     const [dragging, setDragging] = useState(false);
-    const full = items.length >= limit;
+    const full = Boolean(disabledReason) || items.length >= limit;
+    const UploadIcon = videoInput ? Clapperboard : ImagePlus;
     return (
         <div
             className={cn("wb-ref-row", dragging && "is-dragging")}
             onDragOver={(event) => {
-                if (full || !hasDraggedFiles(event)) return;
+                if (!hasDraggedFiles(event)) return;
                 event.preventDefault();
-                setDragging(true);
+                event.dataTransfer.dropEffect = full ? "none" : "copy";
+                setDragging(!full);
             }}
             onDragLeave={(event) => {
                 if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setDragging(false);
@@ -238,16 +245,26 @@ function ReferenceGroup({
             {items.map((reference) => (
                 <ReferenceThumb key={reference.id} reference={reference} kind={kind} onRemove={() => onRemove(reference)} onRoleChange={(role) => onRoleChange(reference, role)} />
             ))}
-            {full ? null : items.length ? (
+            {disabledReason ? (
+                <button type="button" className="wb-drop" disabled>
+                    <span className="wb-drop-icon">
+                        <UploadIcon />
+                    </span>
+                    <span className="wb-drop-copy">
+                        <strong>{label}</strong>
+                        <small>{disabledReason}</small>
+                    </span>
+                </button>
+            ) : full ? null : items.length ? (
                 <Tooltip title={label}>
                     <button type="button" className="wb-ref-add" data-icon-only aria-label={label} onClick={onPick}>
-                        <ImagePlus />
+                        <UploadIcon />
                     </button>
                 </Tooltip>
             ) : (
                 <button type="button" className="wb-drop" onClick={onPick}>
                     <span className="wb-drop-icon">
-                        <ImagePlus />
+                        <UploadIcon />
                     </span>
                     <span className="wb-drop-copy">
                         <strong>{label}</strong>
@@ -256,7 +273,7 @@ function ReferenceGroup({
                 </button>
             )}
             {inspirationButton}
-            <button type="button" className="wb-ref-action wb-ref-library" aria-label="从素材库选择" title={full ? "已达到数量上限" : "从素材库选择"} disabled={full} onClick={onOpenLibrary}>
+            <button type="button" className="wb-ref-action wb-ref-library" aria-label="从素材库选择" title={disabledReason || (full ? "已达到数量上限" : "从素材库选择")} disabled={full} onClick={onOpenLibrary}>
                 <FolderOpen />
                 <small>素材库</small>
             </button>
@@ -270,6 +287,8 @@ export function ReferenceSection({
     references,
     unslottedLimit,
     supportedKinds,
+    videoLimit = 0,
+    videoUnavailable,
     onPick,
     onDropFiles,
     onOpenLibrary,
@@ -283,18 +302,20 @@ export function ReferenceSection({
     references: WorkbenchReference[];
     unslottedLimit: number;
     supportedKinds: readonly WorkbenchReference["kind"][];
-    onPick: (slotKey?: string) => void;
-    onDropFiles: (files: File[], slotKey?: string) => void;
-    onOpenLibrary: (slotKey?: string) => void;
+    videoLimit?: number;
+    videoUnavailable?: string;
+    onPick: (target: WorkbenchReferenceTarget) => void;
+    onDropFiles: (files: File[], target: WorkbenchReferenceTarget) => void;
+    onOpenLibrary: (target: WorkbenchReferenceTarget) => void;
     onOpenInspirations?: (button: HTMLButtonElement) => void;
     onRemove: (reference: WorkbenchReference) => void;
     onRoleChange: (reference: WorkbenchReference, role: WorkbenchReference["role"]) => void;
     onClear: () => void;
 }) {
     const slots = tool?.inputContract?.slots || [];
-    const kinds = slots.length ? [...new Set(slots.flatMap((slot) => slot.mediaTypes))] : supportedKinds;
+    const kinds = slots.length ? supportedKinds.filter((type) => slots.some((slot) => slot.mediaTypes.includes(type))) : supportedKinds;
     const labels = { image: "图片", video: "视频", audio: "音频" };
-    const mediaHint = kind === "image" ? "支持拖拽、粘贴截图" : `${kinds.map((type) => labels[type]).join(" / ")}，支持拖拽`;
+    const mediaHint = kind === "image" ? "支持拖拽、粘贴截图" : kinds.length ? `${kinds.map((type) => labels[type]).join(" / ")}，支持拖拽` : "当前模型不接受参考素材";
     const clearAction = references.length ? (
         <Button size="small" type="text" className="wb-text-action" onClick={onClear}>
             清空
@@ -306,60 +327,124 @@ export function ReferenceSection({
             <small>参考灵感</small>
         </button>
     );
-    const renderGroup = (items: WorkbenchReference[], options: { slotKey?: string; limit: number; label: string; detail: string }) => (
+    const renderGroup = (items: WorkbenchReference[], target: WorkbenchReferenceTarget, options: { limit: number; label: string; detail: string; videoInput?: boolean; disabledReason?: string }) => (
         <ReferenceGroup
             kind={kind}
             items={items}
             limit={options.limit}
             label={options.label}
             detail={options.detail}
-            onPick={() => onPick(options.slotKey)}
-            onDrop={(files) => onDropFiles(files, options.slotKey)}
-            onOpenLibrary={() => onOpenLibrary(options.slotKey)}
-            inspirationButton={options.slotKey === slots[0]?.key ? inspirationButton : undefined}
+            videoInput={options.videoInput}
+            disabledReason={options.disabledReason}
+            onPick={() => onPick(target)}
+            onDrop={(files) => onDropFiles(files, target)}
+            onOpenLibrary={() => onOpenLibrary(target)}
+            inspirationButton={inspirationButton}
             onRemove={onRemove}
             onRoleChange={onRoleChange}
         />
     );
-    if (!slots.length) {
+    if (kind === "image" && !slots.length) {
         if (unslottedLimit <= 0) {
             return (
-                <ComposerSection title={kind === "image" ? "商品素材" : "参考素材"} hint="当前模型不接受参考素材">
+                <ComposerSection title="商品素材" hint="当前模型不接受参考素材">
                     <p className="wb-muted-note">换一个支持参考图的模型后，可以上传商品原图保持外观一致。</p>
                     {inspirationButton}
                 </ComposerSection>
             );
         }
         return (
-            <ComposerSection title={kind === "image" ? "商品素材" : "参考素材"} hint={`${references.length} / ${unslottedLimit} · ${mediaHint}`} aside={clearAction}>
-                {renderGroup(references, {
-                    limit: unslottedLimit,
-                    label: kind === "image" ? "上传商品图" : "上传参考素材",
-                    detail: kind === "image" ? "白底或实拍图，外观越清晰越好" : kinds.includes("image") ? "图片可设为首帧或尾帧" : "可从素材库选择已有文件",
-                })}
+            <ComposerSection title="商品素材" hint={`${references.length} / ${unslottedLimit} · ${mediaHint}`} aside={clearAction}>
+                {renderGroup(
+                    references,
+                    { mediaTypes: [...supportedKinds] },
+                    {
+                        limit: unslottedLimit,
+                        label: "上传商品图",
+                        detail: "白底或实拍图，外观越清晰越好",
+                    },
+                )}
             </ComposerSection>
         );
     }
+    const motionSlots = slots.filter((slot) => slot.mediaTypes.includes("video"));
+    const otherSlots = slots.filter((slot) => slot.mediaTypes.some((type) => type !== "video"));
+    const otherKinds = supportedKinds.filter((type) => type !== "video");
+    const videoCount = references.filter((item) => item.kind === "video").length;
+    const freeMaterials = !slots.length && (otherKinds.length > 0 || references.some((item) => item.kind !== "video"));
     return (
-        <ComposerSection title="商品素材" hint={mediaHint} aside={clearAction}>
+        <ComposerSection title={slots.length ? "商品素材" : "参考素材"} hint={mediaHint} aside={clearAction}>
             <div className="wb-slot-list">
-                {slots.map((slot) => {
-                    const items = references.filter((reference) => reference.slotKey === slot.key);
+                {freeMaterials &&
+                    renderGroup(
+                        references.filter((item) => item.kind !== "video"),
+                        { mediaTypes: otherKinds },
+                        {
+                            limit: unslottedLimit - videoLimit,
+                            label: "上传参考素材",
+                            detail: otherKinds.includes("image") ? "图片可设为首帧或尾帧" : "可从素材库选择已有文件",
+                        },
+                    )}
+                {otherSlots.map((slot) => {
+                    const slotItems = references.filter((reference) => reference.slotKey === slot.key);
+                    const items = slotItems.filter((reference) => reference.kind !== "video");
+                    const mediaTypes = slot.mediaTypes.filter((type) => type !== "video" && supportedKinds.includes(type));
                     const required = slot.required || slot.minCount > 0;
-                    const missing = required && !items.some((item) => item.resourceId && !item.uploading && !item.error);
+                    const missing = required && !slotItems.some((item) => item.resourceId && !item.uploading && !item.error);
                     return (
                         <div key={slot.key} className={cn("wb-slot", missing && "is-missing")}>
                             <div className="wb-slot-head">
                                 <strong>{slot.name || "参考素材"}</strong>
                                 <span className={cn("wb-badge", required && "is-required")}>{required ? "必填" : "可选"}</span>
                                 <small>
-                                    {items.length} / {slot.maxCount}
+                                    {slotItems.length} / {slot.maxCount}
                                 </small>
                             </div>
-                            {renderGroup(items, { slotKey: slot.key, limit: slot.maxCount, label: `上传${slot.name || "素材"}`, detail: slotRequirementText(slot) })}
+                            {renderGroup(
+                                items,
+                                { slotKey: slot.key, mediaTypes },
+                                {
+                                    limit: slot.maxCount - (slotItems.length - items.length),
+                                    label: `上传${slot.name || "素材"}`,
+                                    detail: slotRequirementText(slot),
+                                    disabledReason: !mediaTypes.length ? "当前模型不支持此类素材" : undefined,
+                                },
+                            )}
                         </div>
                     );
                 })}
+                {kind === "video" &&
+                    (motionSlots.length ? motionSlots : [undefined]).map((slot, index) => {
+                        const items = references.filter((item) => item.kind === "video" && (item.slotKey === slot?.key || (index === 0 && !motionSlots.some((entry) => entry.key === item.slotKey))));
+                        const otherInSlot = slot ? references.filter((item) => item.slotKey === slot.key && item.kind !== "video").length : 0;
+                        const limit = Math.max(0, Math.min(videoLimit - (videoCount - items.length), slot ? slot.maxCount - otherInSlot : videoLimit));
+                        const required = slot?.mediaTypes.length === 1 && (slot.required || slot.minCount > 0);
+                        const title = motionSlots.length > 1 ? `运动参考视频 · ${slot?.name}` : "运动参考视频";
+                        return (
+                            <div key={slot?.key || "motion"} className="wb-slot" role="group" aria-label={title}>
+                                <div className="wb-slot-head">
+                                    <strong>{title}</strong>
+                                    <span className={cn("wb-badge", required && "is-required")}>{required ? "必填" : "可选"}</span>
+                                    {!videoUnavailable && (
+                                        <small>
+                                            {items.length} / {limit}
+                                        </small>
+                                    )}
+                                </div>
+                                {renderGroup(
+                                    items,
+                                    { slotKey: slot?.key, mediaTypes: ["video"] },
+                                    {
+                                        limit,
+                                        videoInput: true,
+                                        label: "上传运动参考视频",
+                                        detail: slot && slot.name !== title ? `用于${slot.name}` : "参考镜头运动和动作节奏",
+                                        disabledReason: videoUnavailable,
+                                    },
+                                )}
+                            </div>
+                        );
+                    })}
             </div>
         </ComposerSection>
     );
