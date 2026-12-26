@@ -92,6 +92,12 @@ html:root[data-skin="classic"] .app-user-workspace .app-workspace-shell .app-wor
     background: transparent !important;
 }
 
+/* Give the current navigation row a softer tint than a primary action. */
+html:root[data-skin="classic"]:not(.dark) .app-workspace-sidebar .app-workspace-nav-link.is-active {
+    --studio-action-wash: linear-gradient(112deg, #c1d5e4, #d4e3ed);
+    --studio-on-action: #2c495e;
+}
+
 html:root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar .app-workspace-nav-active-pill {
     background: var(--studio-action-wash) !important;
 }
