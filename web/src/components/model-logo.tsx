@@ -6,7 +6,7 @@ import { toc } from "@lobehub/icons/es/toc";
 
 import { cn } from "@/lib/utils";
 import { createModelLogoResolver } from "@/lib/model-logo-id";
-import { createModelLogoOption, MODEL_LOGO_CATEGORIES, MODEL_LOGO_FEATURED, type ModelLogoCategory } from "@/lib/model-logo-catalog";
+import { createModelLogoOption, familyLogoOptions, MODEL_FAMILY_MARKS, MODEL_LOGO_CATEGORIES, MODEL_LOGO_FEATURED, type ModelLogoCategory } from "@/lib/model-logo-catalog";
 import { AppModal } from "@/components/ui/product/app-modal";
 
 type LobeIconComponent = ComponentType<SVGProps<SVGSVGElement> & { size?: number | string }>;
@@ -20,13 +20,14 @@ const iconLoaders = Object.fromEntries(
         .map(([path, loader]) => [path.match(/\/([^/]+)\/components\/(?:Mono|Color)\.js$/)?.[1], loader])
         .filter((entry): entry is [string, () => Promise<LobeIconComponent>] => Boolean(entry[0] && entry[1])),
 ) as Record<string, () => Promise<LobeIconComponent>>;
-const resolveIconId = createModelLogoResolver(Object.keys(iconLoaders));
+const resolveIconId = createModelLogoResolver([...Object.keys(iconLoaders), ...Object.keys(MODEL_FAMILY_MARKS)]);
 const iconRegistry = new Map<string, LobeIconComponent>();
 const iconLoadPromises = new Map<string, Promise<LobeIconComponent | undefined>>();
 const iconOptions = toc
     .filter((item) => item.group === "model" || item.group === "provider" || item.group === "application")
     .map(createModelLogoOption)
-    .filter((item) => Boolean(iconLoaders[item.id]));
+    .filter((item) => Boolean(iconLoaders[item.id]))
+    .concat(familyLogoOptions);
 
 const logoFilters = [{ id: "all", label: "全部" } as const, ...MODEL_LOGO_CATEGORIES];
 type ModelLogoFilter = ModelLogoCategory | "all";
@@ -69,8 +70,21 @@ export function ModelLogo({ icon: rawIcon, size = 18, className }: { icon?: stri
             cancelled = true;
         };
     }, [icon]);
+    const mark = icon && MODEL_FAMILY_MARKS[icon];
+    if (mark) {
+        return (
+            <span
+                data-model-icon={icon}
+                aria-hidden
+                className={cn("inline-flex shrink-0 items-center justify-center rounded-[24%] font-bold leading-none text-white", className)}
+                style={{ width: size, height: size, fontSize: size * 0.52, backgroundColor: mark.background }}
+            >
+                {mark.initials}
+            </span>
+        );
+    }
     if (!Icon) return <Cpu className={cn("shrink-0 text-foreground/45", className)} size={size} aria-hidden />;
-    return <Icon size={size} className={cn("shrink-0", className)} aria-hidden />;
+    return <Icon data-model-icon={icon} size={size} className={cn("shrink-0", className)} aria-hidden />;
 }
 
 export function ModelIconPicker({ value, onChange }: { value?: string; onChange?: (value: string) => void }) {

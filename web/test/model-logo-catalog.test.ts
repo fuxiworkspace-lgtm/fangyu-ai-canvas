@@ -1,12 +1,20 @@
 import { describe, expect, test } from "bun:test";
 import { toc } from "@lobehub/icons/es/toc";
-import { createModelLogoOption, getModelLogoCatalogIssues, MODEL_LOGO_CATEGORIES, MODEL_LOGO_FEATURED } from "../src/lib/model-logo-catalog";
+import { createModelLogoOption, familyLogoOptions, getModelLogoCatalogIssues, MODEL_FAMILY_MARKS, MODEL_LOGO_CATEGORIES, MODEL_LOGO_FEATURED } from "../src/lib/model-logo-catalog";
 
 const catalog = toc.filter((item) => ["model", "provider", "application"].includes(item.group));
 const options = catalog.map(createModelLogoOption);
 const option = (id: string) => options.find((item) => item.id === id)!;
 
 describe("模型 Logo 用途目录", () => {
+    test("工作台系列字标可以按名称和视频分类选择，且不会覆盖厂商图标", () => {
+        for (const item of familyLogoOptions) {
+            expect(option(item.id)).toBeUndefined();
+            expect(item.categories).toContain("video");
+            expect(item.searchText).toContain(item.title.toLowerCase());
+            expect(MODEL_FAMILY_MARKS[item.id].initials).toMatch(/^[A-Z]{2}$/);
+        }
+    });
     test("库升级后新增图标须分类，删除或改名的图标须清理分类、名称、别名和推荐项", () => {
         expect(getModelLogoCatalogIssues(catalog)).toEqual({ unclassifiedIds: [], staleIds: [] });
     });

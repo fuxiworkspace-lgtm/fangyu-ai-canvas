@@ -8,6 +8,22 @@ export const MODEL_LOGO_CATEGORIES = [
 
 export type ModelLogoCategory = (typeof MODEL_LOGO_CATEGORIES)[number]["id"];
 
+// 本地图标库未收录的系列使用工作台字标，避免借用其他厂商的 Logo。
+export const MODEL_FAMILY_MARKS: Record<string, { title: string; initials: string; background: string }> = {
+    FzMagi: { title: "MAGI", initials: "MG", background: "#563bac" },
+    FzMuse: { title: "Muse", initials: "MU", background: "#884266" },
+    FzVideoEnhance: { title: "视频增强 · Enhance Video", initials: "HD", background: "#315b83" },
+    FzHappyWan: { title: "HappyWan", initials: "HW", background: "#176c62" },
+};
+
+export const familyLogoOptions = Object.entries(MODEL_FAMILY_MARKS).map(([id, mark]) => ({
+    id,
+    title: mark.title,
+    label: mark.title,
+    searchText: `${id} ${mark.title}`.toLowerCase(),
+    categories: ["video"] as ModelLogoCategory[],
+}));
+
 export const MODEL_LOGO_FEATURED: Record<ModelLogoCategory, string[]> = {
     image: ["OpenAI", "Gemini", "Midjourney", "Flux", "Jimeng", "Stability", "Ideogram", "Recraft", "AdobeFirefly", "Kolors", "CogView", "NanoBanana"],
     video: ["Sora", "Kling", "Runway", "Vidu", "Luma", "Hailuo", "Pika", "PixVerse", "Jimeng", "CogVideo", "Hunyuan", "Minimax"],
