@@ -1,6 +1,6 @@
 import { InspirationIcon, MotionReferenceIcon, SceneTemplateIcon, ShotTemplateIcon, UploadAssetIcon } from "@/components/icons/workbench-actions";
 import { Button, Dropdown, Progress, Select, Switch } from "antd";
-import { ArrowUp, Check, ChevronDown, ChevronUp, Clapperboard, FolderOpen, ImagePlus, Images, LayoutGrid, Megaphone, Mic, Palette, PenLine, ScanSearch, ShoppingBag, UserRound, X } from "lucide-react";
+import { ArrowUp, Check, ChevronDown, ChevronRight, ChevronUp, Clapperboard, FolderOpen, ImagePlus, Images, LayoutGrid, Megaphone, Mic, Palette, PenLine, ScanSearch, ShoppingBag, UserRound, X } from "lucide-react";
 import { useEffect, useState, type DragEvent, type ReactNode } from "react";
 
 import { AntTooltip as Tooltip } from "@/components/ui/base/tooltip/ant-tooltip";
@@ -80,25 +80,26 @@ export function SceneSection({
     onChoose: (tool: WorkbenchTool | null) => void;
     onRetry: () => void;
 }) {
-    const subtitle = tool ? workbenchToolSubtitle(tool) : kind === "image" ? "不套用场景模板，直接描述想要的商品画面" : "不套用场景模板，直接描述镜头里发生什么";
+    const subtitle = tool ? workbenchToolSubtitle(tool) : kind === "image" ? "角色设定、分镜与商品主图" : "商品展示、运镜与细节特写";
+    const Icon = kind === "image" ? SceneTemplateIcon : ShotTemplateIcon;
     return (
-        <ComposerSection
-            title="出品场景"
-            hint={tool ? undefined : "自动套用模板与素材要求"}
-            aside={
-                <Button size="small" type="text" className="wb-text-action" onClick={onOpenLibrary}>
-                    全部场景
-                    {kind === "video" ? <ShotTemplateIcon className="size-4" /> : <SceneTemplateIcon className="size-3.5" />}
-                </Button>
-            }
-        >
-            <button type="button" className="wb-scene-current" onClick={onOpenLibrary} aria-haspopup="dialog" title={tool ? `${tool.name}\n${subtitle}` : "选择出品场景"}>
-                <SceneGlyph tool={tool} kind={kind} size="lg" />
+        <section className="wb-section" aria-label="创作模板库">
+            <button type="button" className="wb-scene-current" onClick={onOpenLibrary} aria-haspopup="dialog" title={tool ? `${tool.name}\n${subtitle}` : subtitle}>
+                {tool ? (
+                    <SceneGlyph tool={tool} kind={kind} size="lg" />
+                ) : (
+                    <span className="wb-template-icon">
+                        <Icon size={24} />
+                    </span>
+                )}
                 <span className="wb-scene-current-copy">
-                    <strong>{tool?.name || "自由创作"}</strong>
-                    <small>{subtitle}</small>
+                    <strong>创作模板库</strong>
+                    <small>{tool ? "当前模板：" + tool.name : "自由创作 · " + subtitle}</small>
                 </span>
-                <span className="wb-scene-current-switch">更换</span>
+                <span className="wb-scene-current-switch">
+                    {tool ? "更换模板" : "浏览模板"}
+                    <ChevronRight size={16} aria-hidden />
+                </span>
             </button>
             {error ? (
                 <div className="wb-inline-error" role="alert">
@@ -114,7 +115,7 @@ export function SceneSection({
                     ))}
                 </div>
             ) : quickTools.length ? (
-                <div className="wb-scene-chips" role="group" aria-label="常用场景">
+                <div className="wb-scene-chips" role="group" aria-label="常用模板">
                     {quickTools.map((item) => (
                         <button key={item.id} type="button" className="wb-chip" aria-pressed={item.id === tool?.id} title={workbenchToolSubtitle(item) || item.name} onClick={() => onChoose(item.id === tool?.id ? null : item)}>
                             {item.name}
@@ -122,7 +123,7 @@ export function SceneSection({
                     ))}
                 </div>
             ) : null}
-        </ComposerSection>
+        </section>
     );
 }
 

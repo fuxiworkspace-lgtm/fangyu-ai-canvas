@@ -456,8 +456,9 @@
     gap: var(--space-3);
     width: 100%;
     min-width: 0;
-    padding: var(--space-2) var(--space-3) var(--space-2) var(--space-2);
-    border: 0;
+    min-height: 76px;
+    padding: var(--space-3) var(--space-4);
+    border: 1px solid var(--wb-selected-line);
     border-radius: var(--r-lg);
     background: var(--wb-muted);
     color: inherit;
@@ -468,15 +469,28 @@
 .wb-scene-current:hover {
     background: var(--wb-hover);
 }
+.wb-scene-current:focus-visible {
+    outline: 2px solid var(--wb-selected-fg);
+    outline-offset: 2px;
+}
+.wb-template-icon {
+    display: grid;
+    place-items: center;
+    width: 42px;
+    height: 42px;
+    border-radius: var(--r-lg);
+    background: var(--wb-panel);
+    color: var(--wb-selected-fg);
+}
 .wb-scene-current-copy {
     display: grid;
-    gap: 2px;
+    gap: var(--space-1);
     min-width: 0;
 }
 .wb-scene-current-copy strong {
     overflow: hidden;
     color: var(--wb-ink);
-    font-size: var(--fs-body);
+    font-size: 17px;
     font-weight: 600;
     line-height: var(--lh-heading);
     text-overflow: ellipsis;
@@ -492,11 +506,17 @@
     -webkit-line-clamp: 2;
 }
 .wb-scene-current-switch {
-    padding: 4px var(--space-3);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-1);
+    min-height: 40px;
+    padding-inline: var(--space-3);
     border-radius: var(--r-full);
     background: var(--wb-panel);
-    color: var(--wb-ink-2);
-    font-size: var(--fs-caption);
+    color: var(--wb-selected-fg);
+    font-size: var(--fs-body);
+    font-weight: 600;
     white-space: nowrap;
 }
 .wb-scene-chips {
@@ -2199,12 +2219,13 @@ html.dark:not([data-skin="longying-ink"]) :is(.wb-kind-switch button.is-active, 
     box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--workspace-accent) 24%, transparent);
 }
 :root:not([data-skin="longying-ink"]) .wb-scene-current {
-    border-color: color-mix(in srgb, var(--wb-line) 74%, transparent);
-    background: color-mix(in srgb, var(--wb-panel) 84%, transparent);
+    border-color: color-mix(in srgb, var(--workspace-accent) 30%, var(--wb-line));
+    background: color-mix(in srgb, var(--workspace-accent) 7%, var(--wb-panel));
     box-shadow: inset 0 1px 0 color-mix(in srgb, #fff 11%, transparent);
 }
 :root:not([data-skin="longying-ink"]) .wb-scene-current:hover {
-    background: color-mix(in srgb, var(--wb-muted) 84%, transparent);
+    border-color: var(--workspace-accent);
+    background: color-mix(in srgb, var(--workspace-accent) 12%, var(--wb-panel));
 }
 :root:not([data-skin="longying-ink"]) .wb-scene-current-switch {
     border: 1px solid color-mix(in srgb, var(--wb-line) 70%, transparent);

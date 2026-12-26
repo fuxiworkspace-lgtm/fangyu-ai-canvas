@@ -456,7 +456,7 @@ export function WorkbenchGallery({
                             description={kind === "image" ? "选择场景模板，或直接描述画面。生成结果在这里按批次保存，可下载或用作下一张图的参考。" : "选好镜头场景，上传商品首帧，一次可并行生成多条。生成的视频按批次保存在这里。"}
                             action={
                                 <Button type="primary" icon={kind === "video" ? <ShotTemplateIcon size={16} /> : <SceneTemplateIcon size={16} />} onClick={onOpenLibrary}>
-                                    选择出品场景
+                                    浏览创作模板库
                                 </Button>
                             }
                         />

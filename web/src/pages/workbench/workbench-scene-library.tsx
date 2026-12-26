@@ -66,16 +66,24 @@ export function SceneLibraryModal({
             <div className="wb-library">
                 <header className="wb-library-head">
                     <div className="wb-library-title">
-                        <h2>选择出品场景</h2>
+                        <h2>{kind === "image" ? "图片创作模板库" : "视频创作模板库"}</h2>
                         <p>{kind === "image" ? "套用提示词模板，查看每个场景需要的参考素材" : "选定后自动套用镜头模板，并提示首帧等素材要求"}</p>
                     </div>
-                    <Input className="wb-library-search" aria-label="搜索场景" prefix={<Search className="size-4" />} allowClear value={query} onChange={(event) => setQuery(event.target.value)} placeholder={kind === "image" ? "搜索角色、场景、分镜或商品" : "搜索场景，如 白底、模特、开箱"} />
+                    <Input
+                        className="wb-library-search"
+                        aria-label="搜索模板"
+                        prefix={<Search className="size-4" />}
+                        allowClear
+                        value={query}
+                        onChange={(event) => setQuery(event.target.value)}
+                        placeholder={kind === "image" ? "搜索角色、场景、分镜或商品" : "搜索场景，如 白底、模特、开箱"}
+                    />
                     <button type="button" className="wb-icon-button" data-icon-only aria-label="关闭" onClick={onClose}>
                         <X />
                     </button>
                 </header>
                 <div className="wb-library-body">
-                    <nav className="wb-library-rail" aria-label="场景分类">
+                    <nav className="wb-library-rail" aria-label="模板分类">
                         {categories.map((item) => (
                             <button
                                 key={item.value}
