@@ -711,8 +711,8 @@ function PersonalAssetsPage({ sources }: { sources: ReactNode }) {
 
     return (
         <>
-            <WorkspacePage grid className="library-page assets-library-page canvas-library-page">
-                <div className="studio-band assets-library-header">
+            <WorkspacePage grid className="library-page assets-library-page canvas-library-page illustrated-library">
+                <div className="studio-band assets-library-header" data-library-art="assets">
                     <div className="assets-header-main">
                         <div className="assets-header-identity">
                             <div className="assets-header-title-row">

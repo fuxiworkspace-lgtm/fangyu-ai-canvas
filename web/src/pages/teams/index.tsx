@@ -43,8 +43,8 @@ export default function TeamsPage() {
         onError: (error) => message.error(error.message),
     });
     return (
-        <WorkspacePage className="studio-collection-page teams-page">
-            <div className="studio-band teams-studio-band">
+        <WorkspacePage className="studio-collection-page teams-page illustrated-library">
+            <div className="studio-band teams-studio-band" data-library-art="teams">
                 <PageHeader
                     title="公司与团队"
                     description="进入已加入的公司和小组，管理成员与共享素材。"

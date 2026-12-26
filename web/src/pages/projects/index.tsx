@@ -116,9 +116,9 @@ export default function DramaListPage() {
     );
 
     return (
-        <WorkspacePage className="studio-collection-page drama-library">
+        <WorkspacePage className="studio-collection-page drama-library illustrated-library">
             <div className="drama-root" {...dragProps}>
-                <div className="studio-band">
+                <div className="studio-band" data-library-art="drama">
                     <PageHeader title="短剧" description="上传一本小说，流水线自动改编、拆集、建角色、出分镜并合成成片。" meta={<span className="app-projects-header-meta">{total} 部</span>} actions={total ? actions : undefined} />
                     {total ? (
                         <CollectionToolbar
