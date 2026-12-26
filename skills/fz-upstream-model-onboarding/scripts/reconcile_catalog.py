@@ -30,7 +30,19 @@ def read_catalog(path):
     models = document.get("data") if isinstance(document, dict) else None
     if not isinstance(models, list) or not all(isinstance(item, dict) for item in models):
         raise ValueError("目录需要 data 数组，每项应含原始 id")
-    return exact_ids([item.get("id") for item in models], "上游目录")
+    if document.get("error") is not None or document.get("success") is False or document.get("code", 0) != 0:
+        raise ValueError("上游返回业务错误，请使用成功读取的完整目录")
+    if document.get("complete") is False or any(document.get(field) for field in (
+        "has_more", "hasMore", "next", "next_page", "nextPageToken", "next_cursor",
+    )):
+        raise ValueError("该文件仍有后续页，请合并完整目录后再核对")
+    if document.get("pagination") is not None:
+        raise ValueError("请先按上游分页协议确认已读取全部页面，再导出完整快照")
+    ids = exact_ids([item.get("id") for item in models], "上游目录")
+    total = document.get("total")
+    if total is not None and (type(total) is not int or total != len(ids)):
+        raise ValueError("上游声明的总数与快照中的精确型号数量不一致")
+    return ids
 
 
 def read_report(path):

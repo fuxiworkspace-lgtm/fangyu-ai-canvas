@@ -1,4 +1,4 @@
 interface:
   display_name: "FZ 漫场 · 上游模型接入"
-  short_description: "按型号核对上游协议、媒体能力、创作工具、分档售价和端到端验收"
-  default_prompt: "用 $fz-upstream-model-onboarding 接入这个 API 网站的指定型号，逐项核对协议、工具和价格，并分别报告模拟与真实验证结果。"
+  short_description: "按 Key 核对模型目录、协议和分档售价，审核上架、巡检与下架清理"
+  default_prompt: "用 $fz-upstream-model-onboarding 复核这个 Key 的模型，列出可上架、待补资料和已移出目录的型号，注明各规格报价及验证依据。"
