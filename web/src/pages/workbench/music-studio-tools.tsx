@@ -32,7 +32,7 @@ export function MusicActionPicker({ action, choose }: { action: MusicAction; cho
             {actions.map(([value, label, Icon]) => (
                 <button key={value} type="button" aria-pressed={value === action} onClick={() => choose(value)}>
                     <Icon aria-hidden="true" />
-                    {label}
+                    <span>{label}</span>
                     {(value === "extend" || value === "cover") && <small>待接入</small>}
                 </button>
             ))}

@@ -85,7 +85,8 @@
     min-width: 0;
 }
 .fz-music-actions {
-    grid-template-columns: repeat(auto-fit, minmax(102px, 1fr));
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 144px), 1fr));
+    grid-auto-rows: 1fr;
 }
 .fz-music-actions button,
 .fz-music-secondary {
@@ -103,6 +104,19 @@
 .fz-music-model select {
     background: var(--studio-tint);
     border-color: var(--studio-accent);
+}
+.fz-music-actions button {
+    justify-content: flex-start;
+    min-height: 38px;
+    white-space: nowrap;
+}
+.fz-audio .fz-music-actions small {
+    margin-inline-start: auto;
+    border-radius: 4px;
+    padding: 2px 4px;
+    background: var(--studio-tint);
+    font-size: 10px;
+    line-height: 1.2;
 }
 .fz-music-secondary {
     color: var(--studio-accent);
