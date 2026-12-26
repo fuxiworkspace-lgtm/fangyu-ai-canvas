@@ -83,7 +83,7 @@ function downloadText(text: string, fileName: string) {
     URL.revokeObjectURL(url);
 }
 
-export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: CreationInspiration) => void; useLabel?: string; onCopied?: () => void }) {
+export function InspirationHall({ onUse, useLabel, onCopied, initialMode = "all" }: { onUse: (item: CreationInspiration) => void; useLabel?: string; onCopied?: () => void; initialMode?: ModeFilter }) {
     const { message, modal } = App.useApp();
     const inspirationSourcesVisible = useUserStore((state) => state.features.inspirationSourcesVisible);
 
@@ -113,7 +113,7 @@ export function InspirationHall({ onUse, useLabel, onCopied }: { onUse: (item: C
     const sectionRef = useRef<HTMLElement>(null);
 
     const [source, setSource] = useState<SourceFilter>("all");
-    const [modeFilter, setModeFilter] = useState<ModeFilter>("all");
+    const [modeFilter, setModeFilter] = useState<ModeFilter>(initialMode);
     const [category, setCategory] = useState("all");
     const [view, setView] = useState<ViewFilter>("all");
     const [sort, setSort] = useState<SortKey>("daily");

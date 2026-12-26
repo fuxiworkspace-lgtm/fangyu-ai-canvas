@@ -5,7 +5,9 @@ import type { WorkbenchTool } from "../src/services/api/workbench";
 
 function renderSection(kinds: WorkbenchReference["kind"][]) {
     const noop = () => {};
-    return renderToStaticMarkup(<ReferenceSection kind="video" tool={null} references={[]} unslottedLimit={kinds.length} supportedKinds={kinds} onPick={noop} onDropFiles={noop} onOpenLibrary={noop} onRemove={noop} onRoleChange={noop} onClear={noop} />);
+    return renderToStaticMarkup(
+        <ReferenceSection kind="video" tool={null} references={[]} unslottedLimit={kinds.length} supportedKinds={kinds} onPick={noop} onDropFiles={noop} onOpenLibrary={noop} onOpenInspirations={noop} onRemove={noop} onRoleChange={noop} onClear={noop} />,
+    );
 }
 
 test("video reference controls describe only the supported media", () => {
@@ -16,6 +18,14 @@ test("video reference controls describe only the supported media", () => {
     expect(clips).toContain("视频 / 音频，支持拖拽");
     expect(clips).not.toContain("图片可设为首帧");
     expect(renderSection([])).not.toContain("从素材库选择");
+});
+
+test("video inspiration appears before the asset library and is available without media inputs", () => {
+    const html = renderSection(["image", "video", "audio"]);
+    expect(html.match(/<small>参考灵感<\/small>/g)).toHaveLength(1);
+    expect(html.indexOf("上传参考素材")).toBeLessThan(html.indexOf("参考灵感"));
+    expect(html.indexOf("参考灵感")).toBeLessThan(html.indexOf("从素材库选择"));
+    expect(renderSection([])).toContain("参考灵感");
 });
 
 test("image inspiration is independent of upload availability and appears once across slots", () => {

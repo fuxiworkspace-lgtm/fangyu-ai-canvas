@@ -156,7 +156,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
     const { message, modal } = App.useApp();
     const navigate = useNavigate();
     const location = useLocation();
-    const inspirationOpen = kind === "image" && location.hash === INSPIRATIONS_HASH;
+    const inspirationOpen = location.hash === INSPIRATIONS_HASH;
     const inspirationTrigger = useRef<HTMLButtonElement | null>(null);
     const inspirationBack = useRef<HTMLButtonElement | null>(null);
     const returningFromHall = useRef(false);
@@ -1495,11 +1495,12 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                 <div className="wb-inspiration-page">
                     <nav className="wb-inspiration-nav" aria-label="灵感大厅导航">
                         <Button ref={inspirationBack} icon={<ArrowLeft className="size-4" />} onClick={returnToWorkbench}>
-                            返回图像工作台
+                            {kind === "video" ? "返回视频工作台" : "返回图像工作台"}
                         </Button>
                     </nav>
                     <Suspense fallback={<p role="status">正在加载灵感大厅…</p>}>
                         <InspirationHall
+                            initialMode={kind === "video" ? "video" : undefined}
                             onCopied={returnToWorkbench}
                             useLabel={prompt.trim() ? "追加到描述并返回" : "填入描述并返回"}
                             onUse={(item) => {
@@ -1576,7 +1577,7 @@ export function WorkbenchPage({ kind }: { kind: WorkbenchKind }) {
                             }}
                             onDropFiles={(files, slotKey) => void addFiles(files, slotKey)}
                             onOpenLibrary={(slotKey) => setAssetPicker({ slotKey })}
-                            onOpenInspirations={kind === "image" ? openInspirations : undefined}
+                            onOpenInspirations={openInspirations}
                             onRemove={removeReference}
                             onRoleChange={(reference, role) => setReferences((current) => withUniqueFrameRole(current, reference.id, role))}
                             onClear={clearReferences}
