@@ -20,6 +20,8 @@ html:root[data-skin="classic"] {
     --studio-action-edge: #47758e;
     --studio-on-action: #fff;
     --studio-action-wash: linear-gradient(112deg, var(--studio-action), var(--studio-action-edge));
+    --studio-selection-wash: linear-gradient(112deg, #c1d5e4, #d4e3ed);
+    --studio-on-selection: #2c495e;
     --studio-hover-wash: linear-gradient(112deg, color-mix(in srgb, var(--studio-glacier) 36%, transparent), color-mix(in srgb, var(--studio-fjord) 10%, transparent));
     --studio-action-muted-bg: var(--studio-ice);
     --studio-action-muted-fg: #506578;
@@ -46,6 +48,8 @@ html:root[data-skin="classic"].dark {
     --studio-action: var(--studio-glacier);
     --studio-action-edge: #c7ddea;
     --studio-on-action: #182b38;
+    --studio-selection-wash: var(--studio-action-wash);
+    --studio-on-selection: var(--studio-on-action);
     --studio-action-muted-bg: #35495a;
     --studio-action-muted-fg: #b2c5d3;
     --studio-hover-wash: linear-gradient(112deg, color-mix(in srgb, var(--studio-glacier) 19%, transparent), color-mix(in srgb, var(--studio-fjord) 9%, transparent));
@@ -94,8 +98,8 @@ html:root[data-skin="classic"] .app-user-workspace .app-workspace-shell .app-wor
 
 /* Give the current navigation row a softer tint than a primary action. */
 html:root[data-skin="classic"]:not(.dark) .app-workspace-sidebar .app-workspace-nav-link.is-active {
-    --studio-action-wash: linear-gradient(112deg, #c1d5e4, #d4e3ed);
-    --studio-on-action: #2c495e;
+    --studio-action-wash: var(--studio-selection-wash);
+    --studio-on-action: var(--studio-on-selection);
 }
 
 html:root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar .app-workspace-nav-active-pill {
@@ -119,6 +123,70 @@ html:root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar .app-w
 
 :root[data-skin="classic"] .app-user-workspace .app-workspace-shell .app-workspace-topbar {
     border-bottom-color: var(--user-border) !important;
+}
+
+/* The wallet opens in a portal. Use the same materials as the surrounding workspace. */
+:root[data-skin="classic"] .workspace-wallet-modal {
+    --user-accent: var(--studio-action);
+    --user-accent-soft: color-mix(in srgb, var(--studio-action) 12%, var(--user-surface));
+    --control-focus-ring: var(--studio-focus);
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .workspace-wallet-shell {
+    background: var(--studio-page-wash) var(--studio-page);
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .ant-modal-container::before,
+:root[data-skin="classic"] .workspace-wallet-shell::before,
+:root[data-skin="classic"] .workspace-wallet-shell::after {
+    content: none;
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal :is(.workspace-wallet-balance, .workspace-wallet-section, .workspace-wallet-content.is-history, .wallet-topup-checkout) {
+    background: var(--studio-panel-wash) var(--user-surface);
+    border: 1px solid var(--user-border);
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .workspace-wallet-tabs {
+    background: var(--user-surface-muted);
+    box-shadow: inset 0 0 0 1px var(--user-border);
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal :is(.workspace-wallet-balance.is-storage:hover, .workspace-wallet-tabs button:hover:not([aria-selected="true"])) {
+    background: var(--studio-hover-wash) var(--user-surface);
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .workspace-wallet-tabs button[aria-selected="true"] {
+    background: var(--studio-selection-wash);
+    color: var(--studio-on-selection);
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .workspace-wallet-tabs button[aria-selected="true"] svg {
+    color: inherit;
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .wallet-topup {
+    --wallet-topup-credits-ink: var(--studio-action);
+    --wallet-topup-storage-ink: var(--studio-focus);
+    --wallet-topup-selected-stroke: var(--studio-focus);
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .wallet-topup .is-membership,
+:root[data-skin="classic"] .workspace-wallet-modal .wallet-membership-card[data-plan] {
+    --wallet-topup-kind-ink: var(--studio-action);
+    --pass-ink: var(--studio-action);
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .workspace-wallet-providers button.is-selected {
+    border-color: var(--studio-focus);
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .wallet-topup-storage-track {
+    background: color-mix(in srgb, var(--studio-fjord) 24%, var(--user-surface));
+}
+
+:root[data-skin="classic"] .workspace-wallet-modal .wallet-topup-storage-track:not(.is-warn, .is-critical) > span {
+    background: var(--studio-action-wash);
 }
 
 /* Paint the panel itself, leaving covers, canvases, video players and thumbnails alone. */
