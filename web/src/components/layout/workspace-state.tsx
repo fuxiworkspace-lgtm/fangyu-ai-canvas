@@ -29,7 +29,7 @@ export function WorkspaceState({
 }: {
     icon?: WorkspaceSignalIconVariant;
     kind?: WorkspaceStateKind;
-    title: string;
+    title: ReactNode;
     description?: ReactNode;
     action?: ReactNode;
     secondaryAction?: ReactNode;

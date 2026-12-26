@@ -404,13 +404,12 @@ function DramaCreateForm({ draft, recommendation }: { draft: DramaDraft; recomme
                         onDrop={onDrop}
                     >
                         {pasteMode ? (
-                            <div className="grid w-full max-w-[860px] gap-3">
+                            <div className="drama-paste-form grid w-full max-w-[860px] gap-3">
                                 <Input.TextArea
                                     autoFocus
                                     value={pasteText}
                                     onChange={(event) => setPasteText(event.target.value)}
                                     placeholder={`${SOURCE_FORMAT_LABEL[sourceFormat].placeholder}\n\n包含“第一章 / 第1集 / Chapter 1”这类标题时会自动拆分；${sourceFormat === "novel" ? "" : "每个标题就是一集，"}也可以只放第 1 集，之后在制作台逐集追加。`}
-                                    autoSize={{ minRows: 14, maxRows: 24 }}
                                 />
                                 <div className="flex justify-end gap-2">
                                     <Button onClick={() => setPasteMode(false)}>取消</Button>

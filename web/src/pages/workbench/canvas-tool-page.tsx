@@ -245,7 +245,7 @@ export default function CanvasToolPage({ kind }: { kind: CanvasTool }) {
         <WorkspacePage>
             <div className="mx-auto w-full max-w-4xl">
                 <PageHeader title={definition.title} description={definition.description} />
-                <section className="mt-4 space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-7" aria-label={definition.title}>
+                <section className="mt-4 space-y-5 rounded-2xl border border-border bg-surface p-5 sm:p-7" data-canvas-tool={kind} aria-label={definition.title}>
                     <div className="flex items-center gap-3">
                         <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-foreground/5">
                             <Icon className="size-5" aria-hidden />

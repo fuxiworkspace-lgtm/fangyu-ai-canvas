@@ -18,6 +18,22 @@ func (r *Repository) ChannelWebsites() ([]model.ChannelWebsite, error) {
 	return rows, err
 }
 
+func (r *Repository) PublicWebsiteSourceLabels(ids []string) (map[string]string, error) {
+	labels := make(map[string]string)
+	if len(ids) == 0 {
+		return labels, nil
+	}
+	var rows []model.ChannelWebsite
+	err := r.db.Select("id", "source_label").Where("scope = ? AND id IN ? AND source_label <> ''", model.ChannelScopeSystem, ids).Find(&rows).Error
+	if err != nil {
+		return nil, err
+	}
+	for _, row := range rows {
+		labels[row.ID] = row.SourceLabel
+	}
+	return labels, nil
+}
+
 func (r *Repository) ChannelWebsite(id string) (*model.ChannelWebsite, error) {
 	var row model.ChannelWebsite
 	err := r.db.Where("id = ? AND scope = ?", id, model.ChannelScopeSystem).First(&row).Error

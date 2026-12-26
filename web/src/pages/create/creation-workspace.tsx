@@ -4,7 +4,7 @@ import { workspaceTeamId } from "@/lib/workspace-routes";
 import { ImageParameterFields } from "@/components/image-parameter-fields";
 import { imageResolutionUsesQuality, imageSizePresets } from "@/lib/image-size-presets";
 import { createPortal } from "react-dom";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type PointerEvent, type ReactNode, type RefObject } from "react";
+import { createElement, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState, type PointerEvent, type ReactNode, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { Button, Popover } from "antd";
 import { useWorkspaceTopBarMount } from "@/components/layout/workspace-top-bar-extension";
@@ -12,9 +12,9 @@ import { Tooltip } from "@/components/ui/base/tooltip";
 import { Reorder, LayoutGroup, motion, useReducedMotion } from "motion/react";
 import { type ThinkingLevel, type ThinkingRequest } from "@/lib/text-thinking";
 import { ThinkingLevelSlider } from "@/components/thinking-level-slider";
-import { ArrowUp, ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Film, Image as ImageIcon, LoaderCircle, Maximize2, MessageSquareText, Minimize2, Plus, SlidersHorizontal, Trash2, Waves, X, Orbit, PenLine } from "lucide-react";
+import { ChevronDown, ChevronLeft, ChevronRight, Clapperboard, Film, Image as ImageIcon, Maximize2, MessageSquareText, Minimize2, Plus, SlidersHorizontal, Trash2, Waves, X, Orbit, PenLine } from "lucide-react";
 
-import { WorkingGlow } from "@/components/ai/working-indicator";
+import "@/components/ui/motion-neon-launch.js";
 import { CanvasResourceMentionTextarea } from "@/components/canvas/canvas-resource-mention-textarea";
 import { VoiceRecordingButton } from "@/components/conversation/voice-recording-button";
 import { SpotlightSurface } from "@/components/ui/aceternity/spotlight-surface";
@@ -200,8 +200,10 @@ type ComposerProps = {
     composerFocusRef: RefObject<HTMLTextAreaElement | null>;
     onPromptFocus: () => void;
     placeholderOverride?: string;
-    onSubmit: () => void;
+    onSubmit: (onAccepted?: () => Promise<void>) => void | Promise<void>;
 };
+
+type LaunchButton = HTMLElement & { launch(): void; confirm(): Promise<void>; reset(): void };
 
 type CreationReferenceFilter = "all" | "image" | "video" | "audio" | "file";
 
@@ -213,6 +215,7 @@ function clampCreationPromptHeight(height: number) {
 }
 
 export function CreationComposer(props: ComposerProps) {
+    const launchRef = useRef<LaunchButton>(null);
     const { t } = useTranslation();
     const [referenceDragOver, setReferenceDragOver] = useState(false);
     const [previewUrl, setPreviewUrl] = useState("");
@@ -274,12 +277,21 @@ export function CreationComposer(props: ComposerProps) {
     const showCost = creditsEnabled && generationCredits !== null && generationCredits !== undefined;
     const formattedCredits = generationCredits?.toLocaleString("zh-CN", { maximumFractionDigits: 6 });
     const actionLabel = props.referenceReplacementBusy ? "正在替换参考图" : interactionBusy || (props.generationActive && !canSubmit) ? "生成中" : showCost ? `${!userId || routeQuote?.estimated ? "预估" : "消耗"} ${formattedCredits} 积分，发送` : "发送";
-    // Send-button working state must span the WHOLE generation (not just the
-    // submit-lock window): spinner + glow stay while a message is pending and
-    // the composer is empty; typing a next prompt returns the arrow so the
-    // user knows a new send is possible.
     const showWorkingSpinner = interactionBusy || (props.generationActive && !canSubmit);
-    const showWorkingGlow = props.generationActive && !canSubmit;
+    const handleLaunch = async (event: CustomEvent<{ label: string }>) => {
+        const button = launchRef.current;
+        if (!button || event.target !== button) return;
+        let accepted = false;
+        try {
+            if (canSubmit)
+                await props.onSubmit(() => {
+                    accepted = true;
+                    return button.confirm();
+                });
+        } finally {
+            if (!accepted) button.reset();
+        }
+    };
     const placeholder = props.mode === "text" ? "描述你的故事、角色或想继续讨论的创意" : props.mode === "image" ? "描述画面、人物、场景、构图与风格" : "描述镜头内容、运动、光线与节奏";
     const emptyPlaceholder = "输入你的镜头、画面或故事。也可以添加参考图开始创作";
     const imageReferencesSupported = props.imageProfile.references.maxImages > 0;
@@ -456,7 +468,7 @@ export function CreationComposer(props: ComposerProps) {
                             sendOnEnter
                             onFocus={props.onPromptFocus}
                             onChange={props.setPrompt}
-                            onSubmit={props.onSubmit}
+                            onSubmit={() => launchRef.current?.launch()}
                             onContentSizeChange={props.variant === "empty" ? handlePromptContentSizeChange : undefined}
                             containerClassName={`creation-chat-mention-container${props.variant === "empty" ? " h-full" : ""}`}
                             className="creation-chat-mention-editor creation-scrollbar"
@@ -627,32 +639,25 @@ export function CreationComposer(props: ComposerProps) {
                     {!embedded && clearButton}
                 </div>
                 {embedded && clearButton}
-                <Button
-                    type="text"
-                    className={`creation-submit ${showCost ? "has-cost" : ""}`}
-                    disabled={interactionBusy || !canSubmit}
-                    style={
-                        {
-                            position: "relative",
-                            color: "var(--user-ink)",
-                        } as CSSProperties
-                    }
-                    onClick={interactionBusy ? undefined : props.onSubmit}
-                    aria-label={actionLabel}
-                    title={!canSubmit && !interactionBusy ? "输入创作想法后即可生成" : actionLabel}
-                >
-                    {showWorkingGlow ? <WorkingGlow active color="var(--creation-text)" radius="var(--button-radius)" /> : null}
+                <div className="creation-submit">
                     {showCost ? (
                         <span className="creation-submit-cost" title={routeQuote ? modelQuoteDescription(routeQuote) : undefined}>
                             <CreditSymbol />
                             <span>{routeQuote?.estimated ? `预估:${formattedCredits}` : formattedCredits}</span>
                         </span>
                     ) : null}
-                    <span className="creation-submit-action" aria-hidden>
-                        {showWorkingSpinner ? <LoaderCircle className="size-4 animate-spin" /> : <ArrowUp className="size-4" />}
-                        <span>{showWorkingSpinner ? "生成中" : "开始创作"}</span>
-                    </span>
-                </Button>
+                    {createElement("motion-neon-launch", {
+                        ref: launchRef,
+                        label: "开始创作",
+                        done: "已发起",
+                        manual: "",
+                        disabled: canSubmit ? undefined : "",
+                        working: showWorkingSpinner ? "生成中" : undefined,
+                        description: actionLabel,
+                        title: !canSubmit && !interactionBusy ? "输入创作想法后即可生成" : actionLabel,
+                        onlaunch: handleLaunch,
+                    })}
+                </div>
             </footer>
             {props.mode === "image" || props.mode === "video" ? (
                 <MediaSettingsNotice

@@ -13,6 +13,7 @@ import (
 
 type ChannelWebsiteRequest struct {
 	Name              string           `json:"name"`
+	SourceLabel       *string          `json:"sourceLabel"`
 	BaseURL           string           `json:"baseUrl"`
 	APIFormat         string           `json:"apiFormat"`
 	ProxyURL          string           `json:"proxyUrl"`
@@ -115,6 +116,15 @@ func (s *Service) SaveAdminChannelWebsite(actor *model.User, id string, req Chan
 		}
 	}
 	site := model.ChannelWebsite{ID: id, Scope: model.ChannelScopeSystem, Name: strings.TrimSpace(req.Name), BaseURL: baseURL, APIFormat: format, ProxyURL: proxy, HeadersJSON: headersJSON}
+	if previous != nil {
+		site.SourceLabel = previous.SourceLabel
+	}
+	if req.SourceLabel != nil {
+		site.SourceLabel = strings.TrimSpace(*req.SourceLabel)
+		if len([]rune(site.SourceLabel)) > 24 || strings.ContainsAny(site.SourceLabel, "\r\n\t") {
+			return nil, BadAuthRequest("前端来源标记最多 24 个字，请使用单行文字")
+		}
+	}
 	if id == "" {
 		site.ID = uuid.NewString()
 	}
@@ -133,6 +143,11 @@ func (s *Service) SaveAdminChannelWebsite(actor *model.User, id string, req Chan
 		channels, err := repo.WebsiteChannels(id)
 		if err != nil {
 			return err
+		}
+		if current.BaseURL == site.BaseURL && current.APIFormat == site.APIFormat && current.ProxyURL == site.ProxyURL && current.HeadersJSON == site.HeadersJSON {
+			site.CreatedAt = current.CreatedAt
+			count = len(channels)
+			return repo.SaveChannelWebsiteVersion(&site, current.UpdatedAt)
 		}
 		ids := make([]string, 0, len(channels))
 		for _, channel := range channels {

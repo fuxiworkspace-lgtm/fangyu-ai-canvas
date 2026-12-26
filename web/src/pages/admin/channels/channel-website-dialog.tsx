@@ -10,7 +10,7 @@ export function ChannelWebsiteDialog({ website, onClose, onSaved }: { website?: 
     const [form] = Form.useForm<ChannelWebsiteInput>();
     const [saving, setSaving] = useState(false);
     useEffect(() => {
-        form.setFieldsValue(website ?? { name: "", baseUrl: "", apiFormat: "openai", proxyUrl: "", headers: [] });
+        form.setFieldsValue({ sourceLabel: "", ...(website ?? { name: "", baseUrl: "", apiFormat: "openai", proxyUrl: "", headers: [] }) });
     }, [website, form]);
     const save = async () => {
         const values = await form.validateFields();
@@ -26,7 +26,11 @@ export function ChannelWebsiteDialog({ website, onClose, onSaved }: { website?: 
                 setSaving(false);
             }
         };
-        if (website && website.keyCount > 0) {
+        if (
+            website &&
+            website.keyCount > 0 &&
+            (values.baseUrl !== website.baseUrl || values.apiFormat !== website.apiFormat || (values.proxyUrl || "") !== website.proxyUrl || JSON.stringify(values.headers || []) !== JSON.stringify(website.headers || []))
+        ) {
             modal.confirm({
                 title: "更新网站公共连接？",
                 content: `将同步 ${website.keyCount} 个 Key 分组的地址、目录格式、代理和公共请求头。各组凭据、私有请求头、模型及价格保留；旧目录会在重新读取时重建基线。`,
@@ -53,6 +57,9 @@ export function ChannelWebsiteDialog({ website, onClose, onSaved }: { website?: 
             <Form form={form} layout="vertical" requiredMark={false}>
                 <Form.Item name="name" label="网站名称" rules={[{ required: true, max: 80 }]}>
                     <Input placeholder="例如：我的 API 网站" />
+                </Form.Item>
+                <Form.Item name="sourceLabel" label="前端来源标记" extra="显示在此网站的模型旁，留空可隐藏标记。" rules={[{ max: 24 }]}>
+                    <Input maxLength={24} placeholder="例如 A6API" />
                 </Form.Item>
                 <Form.Item name="baseUrl" label="API Base URL" rules={[{ required: true }]} extra="保留实际版本及租户路径，不会按域名合并。">
                     <Input placeholder="https://api.example.com/v1" />

@@ -178,6 +178,7 @@ export type ModelCatalogSource = "system";
 
 export type PublicChannelCatalog = {
     id: string;
+    sourceLabel?: string;
     name: string;
     displayName: string;
     sortOrder?: number;

@@ -280,6 +280,10 @@ html:not(.dark) .creation-aurora-orb.is-4 {
     letter-spacing: -0.028em;
     line-height: 1.25;
 }
+.creation-start-heading :is(h1, p) {
+    text-wrap: balance;
+    overflow-wrap: anywhere;
+}
 .creation-start-heading p {
     margin: var(--space-2) 0 0;
     color: var(--user-ink-muted);
@@ -551,7 +555,6 @@ html:not(.dark) .creation-aurora-orb.is-4 {
         padding: var(--space-4) var(--space-4) var(--space-8);
     }
     .creation-start-heading {
-        align-items: flex-start;
         margin-bottom: var(--space-4);
         gap: var(--space-2);
     }
@@ -811,16 +814,6 @@ html:not(.dark) .creation-mode-pill-indicator {
 .creation-home .creation-mode-card .creation-model-picker.canvas-composer-model-picker:hover,
 .creation-home .creation-mode-card .creation-model-picker.canvas-composer-model-picker[aria-expanded="true"] {
     background: color-mix(in srgb, var(--user-ink) 9%, transparent) !important;
-}
-.creation-home .creation-mode-card .creation-submit.ant-btn {
-    flex: 0 0 auto !important;
-}
-.creation-home .creation-mode-card .creation-submit.ant-btn .creation-submit-action {
-    border-radius: 999px !important;
-    padding: 0 16px 0 14px !important;
-}
-.creation-home .creation-mode-card .creation-submit.ant-btn:disabled .creation-submit-action {
-    opacity: 0.72 !important;
 }
 .creation-agent-entry {
     display: grid;
@@ -1274,6 +1267,8 @@ html:not(.dark) .creation-bento-tile:hover {
     margin-left: auto;
     flex: 0 0 auto;
     display: inline-flex;
+    align-items: center;
+    max-width: 100%;
     gap: 8px;
 }
 .creation-submit-cost {
@@ -1282,65 +1277,13 @@ html:not(.dark) .creation-bento-tile:hover {
     gap: 4px;
     color: var(--user-ink-muted);
     font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: 0;
     padding-inline: 8px;
 }
 .creation-submit-cost svg {
     width: 14px;
     height: 14px;
-}
-/* 开始创作：与 composer 里其他控件同高（34px）的统一主按钮，墨色实底 + 内高光，不做胶囊、扫光或加粗。
-   外层 antd 文字按钮只负责点击与禁用语义，视觉全部画在 .creation-submit-action 上。 */
-@layer utilities {
-    .app-product-workspace .creation-home .creation-submit.ant-btn {
-        height: auto;
-        min-height: var(--button-height);
-        padding: 0;
-        border: 0;
-        background: transparent !important;
-        box-shadow: none;
-        border-radius: var(--button-radius);
-        opacity: 1;
-    }
-    .app-product-workspace .creation-home .creation-submit.ant-btn .creation-submit-action {
-        position: relative;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        flex: 0 0 auto;
-        gap: var(--button-gap);
-        width: auto;
-        height: var(--button-height);
-        padding: 0 14px 0 12px;
-        border-radius: var(--button-radius);
-        background: var(--button-primary-bg);
-        color: var(--button-primary-fg);
-        box-shadow: var(--button-primary-shadow);
-        transition:
-            background-color var(--button-motion),
-            box-shadow var(--button-motion),
-            opacity var(--button-motion);
-    }
-    .app-product-workspace .creation-home .creation-submit.ant-btn .creation-submit-action span {
-        font-size: var(--button-font-size);
-        font-weight: var(--button-font-weight);
-    }
-    .app-product-workspace .creation-home .creation-submit.ant-btn .creation-submit-action svg {
-        width: var(--button-icon-size);
-        height: var(--button-icon-size);
-        stroke-width: var(--button-icon-stroke);
-        color: currentColor;
-    }
-    .app-product-workspace .creation-home .creation-submit.ant-btn:disabled .creation-submit-action {
-        box-shadow: none;
-        opacity: var(--button-disabled-opacity);
-    }
-    .app-product-workspace .creation-home .creation-submit.ant-btn:not(:disabled):hover .creation-submit-action {
-        background: var(--button-primary-hover-bg);
-    }
-    .app-product-workspace .creation-home .creation-submit.ant-btn:not(:disabled):active .creation-submit-action {
-        background: var(--button-primary-active-bg);
-        box-shadow: var(--button-primary-active-shadow);
-    }
 }
 .creation-inspiration-filters {
     display: flex;
@@ -1545,8 +1488,7 @@ html:not(.dark) .creation-bento-tile:hover {
     }
     .app-user-workspace .creation-chat-composer,
     .app-user-workspace .creation-chat-control,
-    .app-user-workspace .creation-voice-trigger.ant-btn,
-    .app-user-workspace .creation-submit-action {
+    .app-user-workspace .creation-voice-trigger.ant-btn {
         transition: none !important;
         transform: none !important;
     }

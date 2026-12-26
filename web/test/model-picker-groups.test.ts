@@ -36,6 +36,22 @@ function fixture() {
     return normalizeConfigSnapshot({ config: { ...defaultConfig, channels: systemChannelModelChannels(channels), model: "b::seedance-2.0", videoModel: "b::seedance-2.0" } }).config;
 }
 
+test("platform badges follow the selected channel and group distinct public labels", () => {
+    const rows = ["A6API", "A6API", "openai.fit", undefined].map((sourceLabel, index) => ({
+        id: String(index),
+        name: "内部渠道",
+        displayName: "",
+        sourceLabel,
+        models: [model()],
+    }));
+    const config = normalizeConfigSnapshot({ config: { ...defaultConfig, channels: systemChannelModelChannels(rows) } }).config;
+    const options = selectableModelsByCapability(config, "video");
+    expect(groupModelsForPicker(config, options)[0].sources).toEqual(["A6API", "openai.fit", ""]);
+    expect(groupModelsForPicker(config, options.slice(0, 2))[0].sources).toEqual(["A6API"]);
+    expect(config.channels.map((channel) => channel.sourceLabel)).toEqual(["A6API", "A6API", "openai.fit", undefined]);
+    expect(modelQuoteRequest(config, "2::seedance-2.0", "video")).toMatchObject({ channelId: "2" });
+});
+
 test("same model display name groups all channels and preserves their prices", () => {
     const config = fixture();
     const groups = groupModelsForPicker(config, selectableModelsByCapability(config, "video"));

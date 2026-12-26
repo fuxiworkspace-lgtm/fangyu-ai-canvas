@@ -60,6 +60,7 @@ type PublicModelAvailabilityDay struct {
 // PublicChannelCatalog 公开的渠道目录信息（脱敏）
 type PublicChannelCatalog struct {
 	ID          string               `json:"id"`
+	SourceLabel string               `json:"sourceLabel,omitempty"`
 	Name        string               `json:"name"`
 	DisplayName string               `json:"displayName"`
 	SortOrder   int                  `json:"sortOrder"`
@@ -157,6 +158,16 @@ func (s *Service) publicSystemChannelCatalog(access *userGroupAccess, intent *Mo
 		return nil, err
 	}
 
+	var siteIDs []string
+	for _, channel := range channels {
+		if channel.WebsiteID != "" && channel.Enabled && access.allowsChannel(channel.ID) {
+			siteIDs = append(siteIDs, channel.WebsiteID)
+		}
+	}
+	labels, err := s.repo.PublicWebsiteSourceLabels(siteIDs)
+	if err != nil {
+		slog.Warn("public website source labels unavailable", "error", err)
+	}
 	result := make([]PublicChannelCatalog, 0, len(channels))
 	for _, channel := range channels {
 		if !channel.Enabled || !access.allowsChannel(channel.ID) {
@@ -207,6 +218,7 @@ func (s *Service) publicSystemChannelCatalog(access *userGroupAccess, intent *Mo
 			// 不得通过普通用户可访问的创作目录泄漏。前端只依赖 ID 做分组，名称留空后由客户端统一展示为“系统模型”。
 			result = append(result, PublicChannelCatalog{
 				ID:          channel.ID,
+				SourceLabel: labels[channel.WebsiteID],
 				Name:        "",
 				DisplayName: "",
 				SortOrder:   channel.SortOrder,

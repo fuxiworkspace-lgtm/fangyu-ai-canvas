@@ -1,6 +1,6 @@
 import { workspacePath, workspaceTeamId } from "@/lib/workspace-routes";
 import { migrateCanvasNodeModel } from "@/lib/canvas/migrate-canvas-node-model";
-import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createElement, lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router";
 import { keepPreviousData, useInfiniteQuery, useQuery } from "@tanstack/react-query";
 import { App, Button, Dropdown, Modal } from "antd";
@@ -11,6 +11,8 @@ import { ListSearchInput } from "@/components/ui/base/list-search-input";
 import { CollectionGrid, PageHeader, WorkspacePage } from "@/components/layout/workspace-page";
 import { CollectionToolbar } from "@/components/layout/collection-toolbar";
 import { WorkspaceErrorState, WorkspaceLoadingState, WorkspaceNoResultsState, WorkspaceState } from "@/components/layout/workspace-state";
+import "@/components/ui/motion-ink-stream.js";
+import "./canvas-ink-empty.css";
 
 import { readZip } from "@/lib/zip";
 import { setMediaBlob } from "@/services/file-storage";
@@ -322,12 +324,13 @@ export default function CanvasPage() {
                     />
                 ) : (
                     <WorkspaceState
+                        className="canvas-ink-empty"
                         icon="canvas"
-                        title="让第一个想法落在画布上"
-                        description="图片、分镜和灵感，都可以在这里自由组织。"
+                        title={createElement("motion-ink-stream", { text: "让第一个想法落在画布上" })}
+                        description={createElement("motion-ink-stream", { text: "图片、分镜和灵感，都可以在这里自由组织。" })}
                         action={
-                            <Button type="primary" icon={<Plus />} disabled={!hydrated} title={hydrated ? undefined : "正在恢复本地画布，完成后可新建"} onClick={createAndEnter}>
-                                新建画布
+                            <Button type="primary" icon={<Plus className="size-6" />} aria-label="新建画布" disabled={!hydrated} title={hydrated ? undefined : "正在恢复本地画布，完成后可新建"} onClick={createAndEnter}>
+                                {createElement("motion-ink-stream", { text: "新建画布" })}
                             </Button>
                         }
                     />

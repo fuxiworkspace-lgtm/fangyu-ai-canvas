@@ -264,6 +264,7 @@ export function ModelPicker({
                                     <span className="canvas-model-picker-brand-copy">
                                         <span className="flex items-center gap-2 min-w-0">
                                             <strong className="truncate">{group.label}</strong>
+                                            <ModelSourceBadge sources={group.sources} />
                                             {group.scope === "我的模型" ? (
                                                 <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">个人渠道</span>
                                             ) : null}
@@ -293,6 +294,7 @@ export function ModelPicker({
                                         <span className="canvas-model-picker-brand-copy">
                                             <span className="flex items-center gap-2 min-w-0">
                                                 <strong className="truncate">{group.label}</strong>
+                                                <ModelSourceBadge sources={group.sources} />
                                                 {group.scope === "我的模型" ? (
                                                     <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">个人渠道</span>
                                                 ) : null}
@@ -495,6 +497,7 @@ export function ModelPicker({
                                 placeholder
                             )}
                         </span>
+                        {current && currentChannel?.sourceLabel && <ModelSourceBadge sources={[currentChannel.sourceLabel]} />}
                         {isCurrentCustomChannel ? <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">个人</span> : null}
                         {showSelectedPrice && creditsEnabled ? <ModelPrice price={currentPrice} quote={routeQuote} compact /> : null}
                     </span>
@@ -522,6 +525,16 @@ function emptyModelLabel(config: AiConfig, capability?: ModelCapability) {
     const label = capability === "image" ? "生图" : capability === "video" ? "视频" : capability === "text" ? "文本" : capability === "audio" ? "音频" : "";
     if (capability && config.models.length) return `暂无支持当前输入的${label}模型`;
     return config.models.length ? `暂无匹配的${label}模型` : "当前没有可用模型，请联系管理员或检查模型配置";
+}
+
+function ModelSourceBadge({ sources }: { sources: string[] }) {
+    if (!sources.some(Boolean)) return null;
+    const description = "接入平台：" + sources.map((value) => value || "未标记").join("、");
+    return (
+        <span className="model-picker-source-badge" title={description} aria-label={description}>
+            {sources.length === 1 ? sources[0] : "多来源"}
+        </span>
+    );
 }
 
 export function ModelLabel({
@@ -571,6 +584,7 @@ export function ModelLabel({
                         <span className="canvas-model-picker-option-name text-[var(--fs-label)] font-medium leading-none truncate !flex-initial max-w-full" title={label || pickerModelDisplayName(config, model, showConfiguredModelName)}>
                             {label || pickerModelDisplayName(config, model, showConfiguredModelName)}
                         </span>
+                        {channel.sourceLabel && <ModelSourceBadge sources={[channel.sourceLabel]} />}
                         {channel.scope !== "system" ? <span className="shrink-0 rounded px-2 py-0.5 text-[var(--fs-label)] font-medium leading-none bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-500/25">个人</span> : null}
                         {showPrice ? (
                             <span className="canvas-model-picker-option-price">

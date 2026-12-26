@@ -15,6 +15,7 @@ type ChannelWebsite struct {
 	ID          string         `json:"id" gorm:"primaryKey;size:36"`
 	Scope       ChannelScope   `json:"-" gorm:"size:24;index"`
 	Name        string         `json:"name" gorm:"size:80"`
+	SourceLabel string         `json:"sourceLabel" gorm:"size:24;not null;default:''"`
 	BaseURL     string         `json:"baseUrl"`
 	APIFormat   string         `json:"apiFormat" gorm:"size:24"`
 	ProxyURL    string         `json:"proxyUrl" gorm:"size:512"`

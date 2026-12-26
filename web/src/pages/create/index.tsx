@@ -356,6 +356,8 @@ export default function CreatePage() {
         [addedSkills, attachments, draftReferences, canUseSkills],
     );
     const isEmpty = !activeConversation?.messages.length;
+    const [launchPreviewId, setLaunchPreviewId] = useState<string | null>(null);
+    const showHome = isEmpty || (launchPreviewId !== null && launchPreviewId === activeId);
 
     // 空首页从顶部开始；有消息的对话由跟随消息逻辑管理滚动。
     useLayoutEffect(() => {
@@ -557,13 +559,13 @@ export default function CreatePage() {
     }, []);
 
     useEffect(() => {
-        if (isEmpty || !followLatestMessageRef.current) return;
+        if (showHome || !followLatestMessageRef.current) return;
         const frame = window.requestAnimationFrame(() => {
             const container = threadScrollRef.current;
             if (container) container.scrollTop = container.scrollHeight;
         });
         return () => window.cancelAnimationFrame(frame);
-    }, [activeConversation?.id, activeConversation?.messages, isEmpty]);
+    }, [activeConversation?.id, activeConversation?.messages, showHome]);
 
     const updateActive = useCallback(
         (updater: (conversation: CreationConversation) => CreationConversation) => {
@@ -1049,7 +1051,7 @@ export default function CreatePage() {
         [addAsset, busy, referenceReplacementBusy, replaceAttachmentReference, requireCreationLogin, toast],
     );
 
-    const submit = async (retryContext?: CreationRetryContext, retryLockKey?: string) => {
+    const submit = async (retryContext?: CreationRetryContext, retryLockKey?: string, onAccepted?: () => Promise<void>) => {
         const releaseRetryLock = () => {
             if (retryLockKey) retryPreparingRef.current.delete(retryLockKey);
         };
@@ -1143,6 +1145,13 @@ export default function CreatePage() {
         const userMessage = newMessage("user", text, { mode, model: selectedModel, attachments, references, settings });
         const assistantMessage = newMessage("assistant", "", { mode, model: selectedModel, status: mode === "text" && textStreaming ? "streaming" : "pending", settings, ...retryContext });
         const originConversationId = activeConversation.id;
+        if (onAccepted) {
+            const animation = onAccepted();
+            if (isEmpty) {
+                setLaunchPreviewId(originConversationId);
+                void animation.then(() => setLaunchPreviewId((current) => (current === originConversationId ? null : current)));
+            }
+        }
         const updateOriginAssistant = (updater: (item: CreationMessage) => CreationMessage) => updateConversationMessage(originConversationId, assistantMessage.id, updater);
         const boundTaskIds = new Set<string>();
         const boundTaskIdsByBatchIndex = new Map<number, string>();
@@ -1726,9 +1735,9 @@ export default function CreatePage() {
         promptOptimizerProvider,
         composerFocusRef,
         onPromptFocus: loadAddedSkills,
-        onSubmit: () => {
+        onSubmit: (onAccepted?: () => Promise<void>) => {
             if (prompt.trim() && !busy && !referenceReplacementBusy) trackSiteTrafficAction(mode === "text" ? "creation_submit_text" : mode === "image" ? "creation_submit_image" : "creation_submit_video");
-            void submit();
+            return submit(undefined, undefined, onAccepted);
         },
     };
 
@@ -1768,7 +1777,7 @@ export default function CreatePage() {
                         </button>
                     </p>
                 ) : null}
-                {isEmpty ? (
+                {showHome ? (
                     <>
                         <AnimatePresence>
                             {launchpadCondensed && !agentMode ? (

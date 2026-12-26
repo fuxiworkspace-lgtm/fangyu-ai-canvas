@@ -1,38 +1,114 @@
 /* The default FZ workspace. Custom skins continue to own their materials. */
-:root[data-skin="classic"] {
-    --studio-sidebar: #f1f4f7;
-    --studio-blue: #7095c0;
-    --studio-teal: #73b4ab;
-    --studio-focus: #40658a;
+html:root[data-skin="classic"] {
+    --studio-snow: #f1f5f9;
+    --studio-mist: #eaf2f8;
+    --studio-ice: #d7e5f2;
+    --studio-glacier: #a9c5dd;
+    --studio-fjord: #6e8ea8;
+    --studio-silver: #cbd5e1;
+    --studio-slate: #8e99a7;
+    --studio-graphite: #222831;
+    --studio-page: var(--studio-mist);
+    --studio-light: var(--studio-snow);
+    --studio-mid: var(--studio-ice);
+    --studio-edge: var(--studio-glacier);
+    --studio-sidebar: var(--studio-ice);
+    --studio-seam: color-mix(in srgb, white 55%, transparent);
+    --studio-shade: color-mix(in srgb, var(--studio-fjord) 17%, transparent);
+    --studio-focus: #496982;
+    --studio-action: #305f7a;
+    --studio-action-edge: #47758e;
+    --studio-on-action: #fff;
+    --studio-action-wash: linear-gradient(112deg, var(--studio-action), var(--studio-action-edge));
+    --studio-hover-wash: linear-gradient(112deg, color-mix(in srgb, var(--studio-glacier) 36%, transparent), color-mix(in srgb, var(--studio-fjord) 10%, transparent));
+    --studio-action-muted-bg: var(--studio-ice);
+    --studio-action-muted-fg: #506578;
     --button-secondary-border: var(--border);
     --button-secondary-hover-border: var(--input);
-    --studio-page-wash: linear-gradient(120deg, color-mix(in srgb, var(--studio-blue) 14%, transparent), transparent 52%, color-mix(in srgb, var(--studio-teal) 10%, transparent));
-    --studio-panel-wash: linear-gradient(135deg, color-mix(in srgb, var(--studio-blue) 9%, transparent), transparent 52%, color-mix(in srgb, var(--studio-teal) 6%, transparent));
+    /* Two broad elliptical edges recall the overlapping sheets in the palette. */
+    --studio-folds:
+        radial-gradient(ellipse 125% 140% at 9% -48%, transparent 96%, var(--studio-seam) 99.8%, var(--studio-shade) 100%, transparent 104%),
+        radial-gradient(ellipse 146% 128% at 2% -18%, transparent 97%, var(--studio-seam) 99.8%, var(--studio-shade) 100%, transparent 105%);
+    --studio-page-wash: var(--studio-folds), linear-gradient(148deg, var(--studio-light) 3%, var(--studio-page) 43%, var(--studio-mid) 78%, var(--studio-edge));
+    --studio-panel-wash: linear-gradient(145deg, color-mix(in srgb, var(--studio-light) 34%, transparent), transparent 48%, color-mix(in srgb, var(--studio-mid) 24%, transparent));
+    --studio-sidebar-wash: linear-gradient(165deg, var(--studio-light), var(--studio-sidebar) 78%, color-mix(in srgb, var(--studio-sidebar) 78%, var(--studio-edge)));
 }
 
-:root[data-skin="classic"].dark {
-    --studio-sidebar: #1c2025;
-    --studio-blue: #7896b6;
-    --studio-teal: #688f89;
-    --studio-focus: #9bbde0;
+html:root[data-skin="classic"].dark {
+    --studio-page: var(--studio-graphite);
+    --studio-light: color-mix(in srgb, var(--studio-graphite) 85%, var(--studio-slate));
+    --studio-mid: color-mix(in srgb, var(--studio-graphite) 78%, var(--studio-fjord));
+    --studio-edge: color-mix(in srgb, var(--studio-graphite) 68%, var(--studio-fjord));
+    --studio-sidebar: color-mix(in srgb, var(--studio-graphite) 88%, black);
+    --studio-seam: color-mix(in srgb, var(--studio-glacier) 10%, transparent);
+    --studio-shade: rgb(0 0 0 / 18%);
+    --studio-focus: var(--studio-glacier);
+    --studio-action: var(--studio-glacier);
+    --studio-action-edge: #c7ddea;
+    --studio-on-action: #182b38;
+    --studio-action-muted-bg: #35495a;
+    --studio-action-muted-fg: #b2c5d3;
+    --studio-hover-wash: linear-gradient(112deg, color-mix(in srgb, var(--studio-glacier) 19%, transparent), color-mix(in srgb, var(--studio-fjord) 9%, transparent));
 }
 
-/* The shell is behind the transparent studio routes. Other routes paint their own page. */
-:root[data-skin="classic"] .app-user-workspace .app-workspace-shell,
-:root[data-skin="classic"] .app-user-workspace .app-workspace-stage,
-:root[data-skin="classic"] .app-user-workspace .app-user-content,
-:root[data-skin="classic"] .app-user-workspace .creation-home {
-    background-image: var(--studio-page-wash) !important;
-    background-color: var(--user-page-bg);
+:root[data-skin="classic"] :is(.app-user-workspace, .app-user-overlays) {
+    --user-page-bg: var(--studio-page);
+    --user-surface-muted: color-mix(in srgb, var(--studio-mist) 62%, white);
+    --user-surface-hover: var(--studio-ice);
+    --user-ink: var(--studio-graphite);
+    --user-ink-muted: #445463;
+    --user-ink-soft: #536373;
+    --user-border: color-mix(in srgb, var(--studio-silver) 65%, var(--studio-fjord));
+    --user-border-strong: color-mix(in srgb, var(--studio-fjord) 80%, var(--studio-slate));
+}
+
+:root[data-skin="classic"].dark :is(.app-user-workspace, .app-user-overlays) {
+    --user-surface: var(--studio-light);
+    --user-surface-raised: color-mix(in srgb, var(--studio-graphite) 78%, var(--studio-slate));
+    --user-surface-muted: var(--studio-graphite);
+    --user-surface-hover: var(--studio-edge);
+    --user-ink: var(--studio-snow);
+    --user-ink-muted: var(--studio-silver);
+    --user-ink-soft: color-mix(in srgb, var(--studio-slate) 48%, var(--studio-silver));
+    --user-border: color-mix(in srgb, var(--studio-slate) 46%, var(--studio-graphite));
+    --user-border-strong: color-mix(in srgb, var(--studio-slate) 74%, var(--studio-graphite));
+}
+
+/* Paint one continuous backdrop across the route instead of restarting it on each wrapper. */
+html:root[data-skin="classic"] .app-user-workspace .app-workspace-shell .app-workspace-stage {
+    background: var(--studio-page-wash) var(--studio-page) !important;
+}
+
+:root[data-skin="classic"] .app-user-workspace .app-workspace-shell :is(.app-user-content, .creation-home, .app-workspace-grid) {
+    background: transparent !important;
 }
 
 :root[data-skin="classic"] .app-user-workspace .app-workspace-shell .app-workspace-sidebar {
-    background: var(--studio-panel-wash), var(--studio-sidebar) !important;
+    background: var(--studio-sidebar-wash) var(--studio-sidebar) !important;
     border-inline-end: 1px solid var(--user-border) !important;
 }
 
 :root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar :is(.app-workspace-sidebar-nav, .app-workspace-sidebar-footer) {
     background: transparent !important;
+}
+
+html:root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar .app-workspace-nav-active-pill {
+    background: var(--studio-action-wash) !important;
+}
+
+html:root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar .app-workspace-nav-link.is-active,
+html:root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar .app-workspace-sidebar-nav .app-workspace-nav-link.is-active :is(.app-workspace-nav-icon, .app-workspace-nav-title) {
+    color: var(--studio-on-action) !important;
+}
+
+html:root[data-skin="classic"] .app-user-workspace .app-workspace-sidebar .app-workspace-nav-link:not(.is-active):is(:hover, :focus-visible) {
+    background: var(--studio-hover-wash) !important;
+    color: var(--user-ink) !important;
+}
+
+:root[data-skin="classic"] .app-workspace-sidebar .app-workspace-nav-link:focus-visible {
+    outline: 2px solid var(--studio-focus);
+    outline-offset: -2px;
 }
 
 :root[data-skin="classic"] .app-user-workspace .app-workspace-shell .app-workspace-topbar {
@@ -47,8 +123,184 @@
     background-image: var(--studio-panel-wash);
 }
 
+/* The two batch redraw panels sit on the normal workspace backdrop. */
+:root[data-skin="classic"] .app-user-workspace .app-user-content:has(#br-series) section.bg-card.border-border {
+    background-image: linear-gradient(120deg, color-mix(in srgb, var(--user-surface) 50%, var(--studio-light)), color-mix(in srgb, var(--studio-mid) 76%, var(--studio-edge)));
+}
+
 :root[data-skin="classic"] .app-user-workspace .creation-aurora-backdrop {
-    opacity: 0.38;
+    display: none;
+}
+
+/* Only the empty gallery carries the contour; generated artwork sits on a quiet panel. */
+:root[data-skin="classic"] .app-user-workspace .app-workspace-shell :is(.wb-gallery:has(.wb-empty), .fz-audio-monitor:has(.fz-audio-idle)) {
+    background-image: var(--studio-folds), linear-gradient(155deg, var(--user-surface) 18%, color-mix(in srgb, var(--user-surface) 78%, var(--studio-mid)) 64%, color-mix(in srgb, var(--user-surface) 34%, var(--studio-edge)));
+}
+
+:root[data-skin="classic"] :is(.wb-shell, [data-canvas-tool="audio-studio"], .drama-library, .drama-create-page) {
+    --button-primary-bg: var(--studio-action);
+    --button-primary-hover-bg: #264f69;
+    --button-primary-active-bg: #1d4056;
+    --button-primary-fg: var(--studio-on-action);
+}
+
+:root[data-skin="classic"].dark :is(.wb-shell, [data-canvas-tool="audio-studio"], .drama-library, .drama-create-page) {
+    --button-primary-hover-bg: #bdd6e9;
+    --button-primary-active-bg: #97b6d0;
+}
+
+:root[data-skin="classic"] :is(.wb-shell, [data-canvas-tool="audio-studio"], .drama-library, .drama-create-page) .ant-btn-color-primary.ant-btn-variant-solid:is(:disabled, .ant-btn-disabled) {
+    --button-primary-bg: var(--studio-action-muted-bg);
+    --button-primary-fg: var(--studio-action-muted-fg);
+    --button-disabled-opacity: 1;
+}
+
+:root[data-skin="classic"] .fz-audio {
+    --studio-accent: var(--studio-action);
+    --studio-tint: color-mix(in srgb, var(--studio-glacier) 16%, var(--user-surface));
+    --studio-muted: var(--user-ink-soft);
+    color: var(--user-ink);
+}
+
+:root[data-skin="classic"] :is(.fz-audio-card, [data-canvas-tool="audio-studio"]) {
+    background: var(--studio-panel-wash), var(--user-surface);
+    border-color: var(--user-border);
+}
+
+:root[data-skin="classic"] :is([data-canvas-tool="audio-studio"], .drama-library, .drama-create-page) {
+    --button-primary-bg: var(--studio-action-wash);
+}
+
+:root[data-skin="classic"] [data-canvas-tool="audio-studio"] :is(h2, a) {
+    color: var(--studio-action);
+}
+
+:root[data-skin="classic"] :is(.fz-audio-tabs button[aria-pressed="true"], .fz-audio-primary:enabled) {
+    background: var(--studio-action-wash);
+    color: var(--studio-on-action);
+}
+
+:root[data-skin="classic"] .fz-audio-primary:enabled:hover {
+    background: var(--studio-action);
+}
+
+:root[data-skin="classic"] .fz-audio-primary:disabled {
+    background: var(--studio-action-muted-bg);
+    color: var(--studio-action-muted-fg);
+    opacity: 1;
+}
+
+:root[data-skin="classic"] :is(.fz-audio-tabs button[aria-pressed="false"]:hover:not(:disabled), .fz-audio-clip button:hover, .fz-audio-section-head button:hover, .fz-audio-heading a:hover, .fz-audio-recent li button[aria-pressed="true"]) {
+    background: var(--studio-hover-wash);
+}
+
+:root[data-skin="classic"] :is(.fz-audio-signal, .fz-upscale-drop, [data-canvas-tool="audio-studio"] label:has(input[type="file"])) {
+    background: var(--studio-hover-wash), var(--user-surface);
+    border-color: var(--studio-focus);
+    color: var(--studio-action);
+}
+
+:root[data-skin="classic"] [data-canvas-tool="audio-studio"] input::file-selector-button {
+    margin-inline-end: 8px;
+    padding: 3px 9px;
+    border: 1px solid var(--user-border);
+    border-radius: var(--user-radius-button-sm);
+    background: var(--user-surface);
+    color: var(--user-ink);
+    cursor: pointer;
+}
+
+:root[data-skin="classic"] [data-canvas-tool="audio-studio"] label:focus-within:has(input[type="file"]) {
+    outline: 2px solid var(--studio-focus);
+    outline-offset: 2px;
+}
+
+/* Keep the same direction of light from the short-drama library through setup. */
+html:root[data-skin="classic"] :is(.drama-library, .drama-create-page) .drama-root {
+    --workspace-accent: var(--studio-action);
+    --workspace-accent-soft: color-mix(in srgb, var(--studio-action) 12%, var(--user-surface));
+    --drama-muted: var(--user-ink-muted);
+    --drama-faint: var(--user-ink-soft);
+    --drama-line: var(--user-border);
+    --drama-line-strong: var(--user-border-strong);
+    --drama-card-wash: linear-gradient(112deg, var(--user-surface), color-mix(in srgb, var(--user-surface) 60%, var(--studio-mid)) 72%, color-mix(in srgb, var(--user-surface) 54%, var(--studio-edge)));
+    --drama-selected-wash: linear-gradient(112deg, var(--workspace-accent-soft), color-mix(in srgb, var(--studio-action) 23%, var(--user-surface)));
+    color: var(--user-ink);
+}
+
+html:root[data-skin="classic"] .drama-library .studio-band .app-page-header {
+    background: transparent;
+}
+
+html:root[data-skin="classic"] :is(.drama-library, .drama-create-page) .drama-drop {
+    background: var(--studio-folds), var(--drama-card-wash);
+    border-color: var(--drama-line-strong);
+}
+
+html:root[data-skin="classic"] :is(.drama-library, .drama-create-page) .drama-drop.is-over {
+    background: var(--drama-selected-wash);
+    border-color: var(--studio-focus);
+    box-shadow: inset 0 0 0 2px var(--studio-focus);
+}
+
+html:root[data-skin="classic"] :is(.drama-library, .drama-create-page) :is(.drama-drop-icon, .drama-drop-steps span, .drama-library-card, .drama-compose-models, .drama-compose-estimate > div, .drama-stat, .drama-compose-text, .drama-sbrules-level-card) {
+    background: var(--drama-card-wash);
+    border-color: var(--drama-line);
+}
+
+html:root[data-skin="classic"] :is(.drama-library, .drama-create-page) .drama-drop-steps b {
+    background: var(--studio-action-wash);
+    color: var(--studio-on-action);
+}
+
+html:root[data-skin="classic"] .drama-create-page :is(.drama-compose-novel, .drama-compose-side, .drama-compose-launch) {
+    background: var(--studio-panel-wash), var(--user-surface-muted);
+}
+
+html:root[data-skin="classic"] .drama-create-page .drama-root :is(.drama-review-mode, .drama-media-mode, .drama-ratio, .drama-style-composition-form, .drama-style-composition-theme) {
+    background: var(--drama-card-wash);
+    color: var(--user-ink);
+    border: 1px solid var(--drama-line);
+
+    &:enabled:hover {
+        background: var(--studio-hover-wash), var(--drama-card-wash);
+        border-color: var(--drama-line-strong);
+    }
+
+    &:is([aria-pressed="true"], [aria-checked="true"]) {
+        background: var(--drama-selected-wash);
+        color: var(--studio-action);
+        border-color: var(--studio-focus);
+        box-shadow: inset 0 0 0 1px var(--studio-focus);
+    }
+
+    &:focus-visible {
+        outline: 2px solid var(--studio-focus);
+        outline-offset: 2px;
+    }
+}
+
+html:root[data-skin="classic"] .drama-create-page .drama-review-mode .drama-radio {
+    display: grid;
+    margin-top: 1px;
+}
+
+html:root[data-skin="classic"] .drama-create-page .drama-review-mode strong {
+    color: var(--user-ink);
+}
+
+html:root[data-skin="classic"] .drama-create-page .drama-style-composition-form span {
+    color: var(--drama-muted);
+}
+
+html:root[data-skin="classic"] .drama-create-page .drama-media-mode em {
+    color: var(--studio-on-action);
+}
+
+html:root[data-skin="classic"] .drama-create-page .drama-chapter-row[aria-current="true"],
+html:root[data-skin="classic"] .drama-library .drama-library-status-item[aria-checked="true"] {
+    background: var(--drama-selected-wash);
+    color: var(--user-ink);
 }
 
 /* Ant v6 draws outlined controls on their wrapper. Nested, borderless, validation

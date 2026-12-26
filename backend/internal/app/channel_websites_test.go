@@ -14,6 +14,42 @@ import (
 	"yingce/backend/internal/model"
 )
 
+func TestChannelWebsitePublicSourceLabel(t *testing.T) {
+	t.Setenv("CANVAS_ALLOWED_PRIVATE_UPSTREAM_HOSTS", "127.0.0.1")
+	svc, _ := newChannelModelTestService(t)
+	admin := &model.User{ID: "admin", Role: model.UserRoleAdmin}
+	label := " A6API "
+	req := ChannelWebsiteRequest{Name: "private operator note", BaseURL: "http://127.0.0.1:18486/v1", APIFormat: "openai", SourceLabel: &label}
+	site, err := svc.SaveAdminChannelWebsite(admin, "", req)
+	if err != nil {
+		t.Fatal(err)
+	}
+	key, err := svc.CreateSystemChannel(admin, ChannelRequest{WebsiteID: site.ID, Name: "private key group", APIKey: "fixture"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, value := range []*string{nil, &label} {
+		want := "A6API"
+		if value != nil {
+			label = ""
+			want = ""
+		}
+		req.SourceLabel, req.ExpectedUpdatedAt = value, site.UpdatedAt
+		site, err = svc.SaveAdminChannelWebsite(admin, site.ID, req)
+		if err != nil {
+			t.Fatal(err)
+		}
+		labels, err := svc.repo.PublicWebsiteSourceLabels([]string{site.ID})
+		if err != nil || labels[site.ID] != want {
+			t.Fatalf("public label %v: %v", labels, err)
+		}
+		saved, err := svc.repo.AdminSystemChannel(key.ID)
+		if err != nil || !saved.UpdatedAt.Equal(key.UpdatedAt) {
+			t.Fatalf("label edit changed key version: %v", err)
+		}
+	}
+}
+
 func TestChannelWebsiteVersionsSurviveMicrosecondRoundTrip(t *testing.T) {
 	t.Setenv("CANVAS_ALLOWED_PRIVATE_UPSTREAM_HOSTS", "127.0.0.1")
 	svc, db := newChannelModelTestService(t)

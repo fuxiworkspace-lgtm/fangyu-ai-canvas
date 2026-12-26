@@ -5,6 +5,7 @@ import type { ChannelHeader } from "@/stores/use-config-store";
 export type ChannelWebsite = {
     id: string;
     name: string;
+    sourceLabel?: string;
     baseUrl: string;
     apiFormat: "openai" | "gemini";
     proxyUrl: string;
@@ -14,7 +15,7 @@ export type ChannelWebsite = {
     updatedAt: string;
 };
 
-export type ChannelWebsiteInput = Pick<ChannelWebsite, "name" | "baseUrl" | "apiFormat" | "proxyUrl" | "headers"> & { expectedUpdatedAt?: string };
+export type ChannelWebsiteInput = Pick<ChannelWebsite, "name" | "sourceLabel" | "baseUrl" | "apiFormat" | "proxyUrl" | "headers"> & { expectedUpdatedAt?: string };
 
 export function listAdminChannelWebsites() {
     return http.get<{ websites: ChannelWebsite[] }>("/admin/channel-websites");

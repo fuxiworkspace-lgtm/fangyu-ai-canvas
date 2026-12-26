@@ -2028,6 +2028,9 @@
 /* ---------- 响应式 ---------- */
 @media (min-width: 1024px) {
     .wb-shell[data-kind="image"] {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+    .wb-shell[data-kind="video"] {
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
     }
 }
