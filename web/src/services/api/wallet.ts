@@ -527,7 +527,13 @@ export function importAdminChannelModels(channelId: string, models: string[]) {
     return http.post<{ models: string[]; added: number }>(`/admin/channels/${encodeURIComponent(channelId)}/models/import`, { models });
 }
 
-export function testAdminChannelModel(channelId: string, input: Pick<ChannelModel, "modelKey" | "providerModelKey" | "capability" | "protocol" | "protocolRelease"> & { capabilityConfig?: ChannelModel["capabilityConfig"] }) {
+type ChannelModelTestInput = Pick<ChannelModel, "modelKey" | "providerModelKey" | "capability" | "protocol" | "protocolRelease"> & { capabilityConfig?: ChannelModel["capabilityConfig"] };
+
+export function checkAdminMusicProtocol(channelId: string, input: ChannelModelTestInput) {
+    return http.post<{ checks: string[] }>(`/admin/channels/${encodeURIComponent(channelId)}/models/check-music`, input);
+}
+
+export function testAdminChannelModel(channelId: string, input: ChannelModelTestInput) {
     return http.post<{ durationMs: number }>(`/admin/channels/${encodeURIComponent(channelId)}/models/test`, input, { timeout: 10 * 60 * 1000 });
 }
 

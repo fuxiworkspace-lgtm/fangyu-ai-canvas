@@ -51,6 +51,16 @@ func TestOpenAIFitMusicContract(t *testing.T) {
 	}
 }
 
+func TestMusicStudioOfflineCheck(t *testing.T) {
+	a := imageParameterTestAdapter(t, "openai-fit", "openai-fit-music")
+	for model, want := range map[string]int{"suno-v6": 6, "suno-aladfar": 7} {
+		checks, err := checkMusicContract(t.Context(), a, model)
+		if err != nil || len(checks) != want {
+			t.Fatalf("%s: checks=%v err=%v", model, checks, err)
+		}
+	}
+}
+
 func TestOpenAIFitMusicDownloadsEveryVersion(t *testing.T) {
 	t.Setenv("CANVAS_ALLOWED_PRIVATE_UPSTREAM_HOSTS", "127.0.0.1")
 	a := imageParameterTestAdapter(t, "openai-fit", "openai-fit-music")

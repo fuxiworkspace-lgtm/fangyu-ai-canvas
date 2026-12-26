@@ -33,6 +33,7 @@ export function MusicActionPicker({ action, choose }: { action: MusicAction; cho
                 <button key={value} type="button" aria-pressed={value === action} onClick={() => choose(value)}>
                     <Icon aria-hidden="true" />
                     {label}
+                    {(value === "extend" || value === "cover") && <small>待接入</small>}
                 </button>
             ))}
         </div>
@@ -240,7 +241,7 @@ export function MusicStemTool({ recent }: { recent: GenerationTask[] }) {
                     </select>
                 </label>
             )}
-            <small>由本机分离人声与伴奏，支持不超过 3 分钟的音频。首次运行需加载分离模型。</small>
+            <small>本机分离，0 积分。支持 3 分钟以内的音频，首次使用会加载分离模型。</small>
             {(error || query.isError) && <p role="alert">{error || "无法加载这首源音乐"}</p>}
             <button type="button" className="fz-audio-primary" disabled={!!progress || !(source ? clip : file)} onClick={() => void separate()}>
                 <GitFork />

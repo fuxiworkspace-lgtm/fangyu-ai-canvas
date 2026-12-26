@@ -4610,6 +4610,30 @@ paths:
         "200": {description: 返回 items、total、stale，无法发现时 unsupported 为 true}
         "403": {$ref: "#/components/responses/Error"}
         "502": {$ref: "#/components/responses/Error"}
+  /admin/channels/{id}/models/check-music:
+    post:
+      tags: [admin]
+      summary: 使用所选 Suno 协议发行版离线校验创建、轮询与结果解析
+      parameters:
+        - {in: path, name: id, required: true, schema: {type: string}}
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [modelKey, protocol, capability]
+              properties:
+                modelKey: {type: string}
+                providerModelKey: {type: string}
+                protocol: {type: string, enum: [openai-fit-music]}
+                capability: {type: string, enum: [audio]}
+                protocolRelease: {type: string}
+                capabilityConfig: {type: object}
+      responses:
+        "200": {description: 返回通过检查的项目列表 checks}
+        "400": {$ref: "#/components/responses/Error"}
+        "403": {$ref: "#/components/responses/Error"}
   /admin/channels/{id}/models/{modelId}/merchant-listings:
     parameters:
       - {in: path, name: id, required: true, schema: {type: string}}

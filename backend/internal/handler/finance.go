@@ -368,28 +368,41 @@ func RegisterFinanceRoutes(r *gin.RouterGroup, svc *service.Service) {
 		}
 		ok(c, result)
 	})
-	r.POST("/admin/channels/:id/models/test", func(c *gin.Context) {
-		user, err := currentUser(c, svc)
-		if err != nil {
-			failService(c, err)
-			return
+	modelCheck := func(offlineMusic bool) gin.HandlerFunc {
+		return func(c *gin.Context) {
+			user, err := currentUser(c, svc)
+			if err != nil {
+				failService(c, err)
+				return
+			}
+			if !enforceRateLimit(c, c.FullPath()+":"+user.ID+":"+c.Param("id"), 5, time.Minute) {
+				return
+			}
+			c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 64<<10)
+			var req service.ChannelModelRequest
+			if err := c.ShouldBindJSON(&req); err != nil {
+				fail(c, http.StatusBadRequest, err)
+				return
+			}
+			if offlineMusic {
+				checks, err := svc.CheckAdminMusicProtocol(c.Request.Context(), user, c.Param("id"), req)
+				if err != nil {
+					failService(c, err)
+					return
+				}
+				ok(c, gin.H{"checks": checks})
+				return
+			}
+			result, err := svc.TestAdminChannelModel(c.Request.Context(), user, c.Param("id"), req)
+			if err != nil {
+				failService(c, err)
+				return
+			}
+			ok(c, result)
 		}
-		if !enforceRateLimit(c, "admin-channel-model-test:"+user.ID+":"+c.Param("id"), 5, time.Minute) {
-			return
-		}
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 64<<10)
-		var req service.ChannelModelRequest
-		if err := c.ShouldBindJSON(&req); err != nil {
-			fail(c, http.StatusBadRequest, err)
-			return
-		}
-		result, err := svc.TestAdminChannelModel(c.Request.Context(), user, c.Param("id"), req)
-		if err != nil {
-			failService(c, err)
-			return
-		}
-		ok(c, result)
-	})
+	}
+	r.POST("/admin/channels/:id/models/test", modelCheck(false))
+	r.POST("/admin/channels/:id/models/check-music", modelCheck(true))
 	r.POST("/admin/channels/:id/models", func(c *gin.Context) {
 		saveChannelModel(c, svc, "")
 	})

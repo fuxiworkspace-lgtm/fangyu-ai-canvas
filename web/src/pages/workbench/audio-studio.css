@@ -231,6 +231,36 @@
     color: var(--studio-accent);
     margin-top: -10px;
 }
+.fz-audio-page .fz-audio-settings {
+    display: block;
+    margin-top: 6px;
+}
+.fz-audio-form label.fz-music-instrumental {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 12px;
+    border-radius: 8px;
+    background: var(--studio-tint);
+}
+.fz-audio-form .fz-music-instrumental input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+    accent-color: var(--studio-accent);
+}
+@media (min-width: 851px) and (min-height: 600px) {
+    .fz-audio-page .fz-audio-form {
+        max-height: calc(100dvh - 150px);
+        overflow-y: auto;
+        scrollbar-gutter: stable;
+    }
+    .fz-audio-page .fz-audio-submit {
+        position: sticky;
+        bottom: -1px;
+        background: var(--card);
+        padding-bottom: 8px;
+    }
+}
 .fz-audio-monitor {
     display: flex;
     flex-direction: column;

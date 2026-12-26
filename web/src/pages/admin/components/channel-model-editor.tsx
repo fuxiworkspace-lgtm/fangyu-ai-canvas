@@ -12,7 +12,7 @@ import { MediaTransportFields } from "./media-transport-fields";
 import { ModelCapabilityEditor } from "@/components/model-capability-editor";
 import { defaultModelCapabilityConfig, normalizeModelCapabilityConfig, type ModelCapabilityConfig } from "@/lib/model-capabilities";
 import { definitionForRelease, type ModelProtocolDefinition } from "@/lib/model-protocols";
-import { createAdminChannelModel, getAdminChannelProtocolSuggestion, testAdminChannelModel, updateAdminChannelModel, type ChannelModel, type ChannelProtocolSuggestion } from "@/services/api/wallet";
+import { checkAdminMusicProtocol, createAdminChannelModel, getAdminChannelProtocolSuggestion, testAdminChannelModel, updateAdminChannelModel, type ChannelModel, type ChannelProtocolSuggestion } from "@/services/api/wallet";
 import type { ModelChannel } from "@/stores/use-config-store";
 import { priceCurrencyOptions } from "@/services/api/user-groups";
 import { defaultPriceTier, normalizeUpstreamModelKey, priceTierPayloadFromForm } from "./channel-model-price-tier-form";
@@ -260,7 +260,7 @@ export function ChannelModelEditor({
         }
     };
 
-    const testModel = async () => {
+    const testModel = async (offlineMusic = false) => {
         if (busyRef.current) return;
         const values = await validateEditor(["modelKey", "providerModelKey", "capability", "protocol", "protocolRelease", "capabilityConfig"]);
         if (!values || useUserStore.getState().user?.id !== openedBy) return;
@@ -274,15 +274,21 @@ export function ChannelModelEditor({
         busyRef.current = true;
         setTesting(true);
         try {
-            const result = await testAdminChannelModel(channel.id, {
+            const input = {
                 modelKey: values.modelKey.trim(),
                 providerModelKey: upstreamModel,
                 capability: values.capability,
                 protocol: values.protocol,
                 protocolRelease: values.protocolRelease,
                 capabilityConfig,
-            });
-            message.success(`模型测试通过，耗时 ${(result.durationMs / 1000).toFixed(2)} 秒`);
+            };
+            if (offlineMusic) {
+                const result = await checkAdminMusicProtocol(channel.id, input);
+                modal.info({ title: "音乐协议检查通过", content: `已在本机验证 ${upstreamModel} 的 ${result.checks.join("、")}。上游调用次数为 0。` });
+            } else {
+                const result = await testAdminChannelModel(channel.id, input);
+                message.success(`模型测试通过，耗时 ${(result.durationMs / 1000).toFixed(2)} 秒`);
+            }
         } catch (error) {
             message.error(error instanceof Error ? error.message : "模型测试失败");
         } finally {
@@ -330,12 +336,17 @@ export function ChannelModelEditor({
                         <small id={enabledHintId}>保存后生效</small>
                     </label>
                     <div className="admin-model-editor-footer-primary">
+                        {modelCapability === "audio" && modelProtocol === "openai-fit-music" && (
+                            <Button disabled={busy || protocolLoading || Boolean(protocolError)} onClick={() => void testModel(true)}>
+                                免费协议检查
+                            </Button>
+                        )}
                         <Button
                             type="text"
                             icon={<FlaskConical className="size-4" />}
                             loading={testing}
                             disabled={saving || protocolLoading || Boolean(protocolError)}
-                            onClick={() => modal.confirm({ title: "测试模型连接？", content: "测试会向上游发送真实请求，可能产生供应商费用；不会保存当前修改。", okText: "开始测试", cancelText: "取消", onOk: testModel })}
+                            onClick={() => modal.confirm({ title: "测试模型连接？", content: "测试会向上游发送真实请求，可能产生供应商费用；不会保存当前修改。", okText: "开始测试", cancelText: "取消", onOk: () => testModel() })}
                         >
                             测试模型
                         </Button>
@@ -561,7 +572,11 @@ export function ChannelModelEditor({
                                             name={["capabilityConfig", "audio", "studioMode"]}
                                             getValueProps={modelProtocol === "openai-fit-music" ? () => ({ value: "music" }) : undefined}
                                             label="音频工作室用途"
-                                            extra="工作室按用途展示已上线的模型。请根据上游接口实际支持的能力选择。"
+                                            extra={
+                                                modelProtocol === "openai-fit-music"
+                                                    ? `${modelUpstream === "suno-aladfar" ? "Aladfar 支持描述、自填歌词、创作助手，自填歌词或纯音乐可设置 10–360 秒。" : "Suno V6 支持描述创作和自填歌词，时长由模型决定。"}在「积分定价」填写按次售价并开启价格档，再启用模型。可先点击下方「免费协议检查」。`
+                                                    : "工作室按用途展示已上线的模型。请根据上游接口实际支持的能力选择。"
+                                            }
                                         >
                                             <Select
                                                 allowClear
