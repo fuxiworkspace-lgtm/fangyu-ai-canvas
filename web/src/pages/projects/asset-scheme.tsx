@@ -3,8 +3,9 @@ import { memo, useRef, useState, type ReactNode } from "react";
 import { useQuery } from "@tanstack/react-query";
 import { App, Button, Input } from "antd";
 import type { TextAreaRef } from "antd/es/input/TextArea";
-import { BookMarked, Check, Eye, FileText, PenLine, RotateCcw, TriangleAlert, Blocks } from "lucide-react";
+import { BookMarked, Check, Eye, FileText, RotateCcw, TriangleAlert, Blocks } from "lucide-react";
 
+import { CompareIcon as ThreeViewsIcon, EditPencilIcon, FourViewGridIcon, PortraitScanIcon, VoiceprintIcon } from "@/components/icons/workbench-actions";
 import { AppModal } from "@/components/ui/product/app-modal";
 import { CHARACTER_VARIABLES, PROP_VARIABLES, renderAssetPrompt, SCENE_VARIABLES, unknownAssetVariables } from "@/lib/drama/asset-prompt";
 import { cn } from "@/lib/utils";
@@ -44,35 +45,14 @@ const FALLBACK_SAMPLE: AssetPreviewSample = {
 type AssetTab = "character" | "scene" | "prop";
 const TAB_SUBJECT: Record<AssetTab, "角色" | "场景" | "道具"> = { character: "角色", scene: "场景", prop: "道具" };
 
-/** 方案示意：用色块画出版式，比文字更快看懂差别。 */
+const schemeIcons = { portrait: PortraitScanIcon, turnaround: ThreeViewsIcon, fourview: FourViewGridIcon, custom: EditPencilIcon } satisfies Record<DramaAssetMode, typeof PortraitScanIcon>;
+
 function SchemeGlyph({ mode }: { mode: DramaAssetMode }) {
-    if (mode === "portrait")
-        return (
-            <span className="drama-glyph is-portrait">
-                <i />
-            </span>
-        );
-    if (mode === "turnaround")
-        return (
-            <span className="drama-glyph is-turnaround">
-                <i />
-                <i />
-                <i />
-            </span>
-        );
-    if (mode === "fourview")
-        return (
-            <span className="drama-glyph is-fourview">
-                <i className="is-face" />
-                <i />
-                <i />
-                <i />
-                <b />
-            </span>
-        );
+    const Icon = schemeIcons[mode];
     return (
-        <span className="drama-glyph is-custom">
-            <PenLine className="size-4" />
+        <span className="drama-glyph" aria-hidden="true">
+            <Icon size={mode === "fourview" ? 28 : 32} />
+            {mode === "fourview" && <VoiceprintIcon size={16} />}
         </span>
     );
 }

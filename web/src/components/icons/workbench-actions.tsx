@@ -95,3 +95,7 @@ export const SourceLinkIcon = actionIcon("link");
 export const DeviceIcon = actionIcon("desktop");
 export const SwitchSpaceIcon = actionIcon("arrow-left-right");
 export const CapacityIcon = actionIcon("hard-drive");
+export const PortraitScanIcon = actionIcon("scan-face");
+export const FourViewGridIcon = actionIcon("grid");
+export const VoiceprintIcon = actionIcon("audio-lines");
+export const EditPencilIcon = actionIcon("pencil");

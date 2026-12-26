@@ -3660,51 +3660,19 @@
     background: var(--workspace-accent);
     color: var(--background);
 }
-/* 方案版式示意：用色块表达定妆照 / 三视图 / 四格 + 声纹 */
 .drama-glyph {
-    display: grid;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
     width: 56px;
     height: 56px;
-    gap: 2px;
-    padding: 8px;
     border-radius: 12px;
     background: var(--drama-sunken);
-}
-.drama-glyph i {
-    display: block;
-    border-radius: 4px;
-    background: color-mix(in oklab, var(--workspace-accent) 30%, var(--drama-line-strong));
-}
-.drama-glyph.is-portrait {
-    padding: 8px 12px;
-}
-.drama-glyph.is-portrait i {
-    border-radius: 8px 8px 4px 4px;
-}
-.drama-glyph.is-turnaround {
-    grid-template-columns: repeat(3, 1fr);
-    padding: 12px 8px;
-}
-.drama-glyph.is-turnaround i {
-    border-radius: 8px 8px 4px 4px;
-}
-.drama-glyph.is-fourview {
-    grid-template-columns: 1.2fr 1fr 1fr 1fr;
-    grid-template-rows: 1fr 6px;
-    padding: 12px 8px 8px;
-}
-.drama-glyph.is-fourview i.is-face {
-    background: var(--workspace-accent);
-    border-radius: 50% 50% 4px 4px;
-}
-.drama-glyph.is-fourview b {
-    grid-column: 1 / -1;
-    border-radius: 4px;
-    background: repeating-linear-gradient(90deg, color-mix(in oklab, var(--workspace-accent) 60%, transparent) 0 2px, transparent 2px 4px);
-}
-.drama-glyph.is-custom {
-    place-items: center;
     color: var(--drama-muted);
+}
+.drama-assets-scheme[aria-checked="true"] .drama-glyph {
+    color: var(--workspace-accent);
 }
 .drama-assets-ratio {
     display: flex;

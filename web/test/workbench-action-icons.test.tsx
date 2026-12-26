@@ -9,7 +9,7 @@ test("all approved workbench icons render distinct drawings, animate their own l
     const dom = new Window();
     try {
         const entries = Object.entries(icons);
-        expect(entries).toHaveLength(32);
+        expect(entries).toHaveLength(36);
         dom.document.body.innerHTML = renderToStaticMarkup(
             <>
                 {entries.map(([name, Icon]) => (
